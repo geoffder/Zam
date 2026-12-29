@@ -28,6 +28,7 @@
         "build:mediaremote": "node scripts/build-mediaremote-adapter.mjs",
         "test": "vitest run",
         "test:watch": "vitest",
+        "check:phone": "node scripts/phone-checks/run.mjs",
         "dev:https": "vite dev --mode https --port 5443 --strictPort"
     },
     "build": {
