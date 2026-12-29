@@ -1172,6 +1172,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.alreadyInYourPack": "已在你的图片包中。",
     "imagePackEditor.editDetails": "编辑详情",
     "imagePackEditor.deletePack": "删除图片包",
+    "imagePackEditor.removeImageDetail":
+        "使用此表情包的所有人都将无法再使用它。已发送的消息中仍会显示。",
     "imagePackEditor.deletePackDetail": "将删除此表情包及其所有图片。",
     "imagePackEditor.useInAllRooms": "在我所有的房间中使用",
     "imagePackEditor.useInAllRoomsHint":

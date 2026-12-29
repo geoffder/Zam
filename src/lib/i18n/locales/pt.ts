@@ -1252,6 +1252,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.alreadyInYourPack": "Já está no seu pacote.",
     "imagePackEditor.editDetails": "Editar detalhes",
     "imagePackEditor.deletePack": "Excluir pacote",
+    "imagePackEditor.removeImageDetail":
+        "A imagem deixará de estar disponível para todos que usam este pacote. As mensagens já enviadas continuarão a exibi-la.",
     "imagePackEditor.deletePackDetail":
         "O pacote e todas as suas imagens serão excluídos.",
     "imagePackEditor.useInAllRooms": "Usar em todas as minhas salas",

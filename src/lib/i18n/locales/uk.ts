@@ -1277,6 +1277,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.alreadyInYourPack": "Уже у вашому наборі.",
     "imagePackEditor.editDetails": "Редагувати подробиці",
     "imagePackEditor.deletePack": "Видалити набір",
+    "imagePackEditor.removeImageDetail":
+        "Зображення зникне в усіх, хто використовує цей набір. У вже надісланих повідомленнях воно залишиться.",
     "imagePackEditor.deletePackDetail":
         "Набір і всі його зображення буде видалено.",
     "imagePackEditor.useInAllRooms": "Використовувати в усіх моїх кімнатах",

@@ -1,5 +1,6 @@
 <script lang="ts">
     import ConfirmDialog from "$lib/components/ui/ConfirmDialog.svelte";
+    import SearchField from "$lib/components/ui/SearchField.svelte";
     import Select from "$lib/components/ui/Select.svelte";
     import { t } from "$lib/i18n";
     import type { Room } from "matrix-js-sdk";
@@ -282,6 +283,31 @@
             emoteActionPending = null;
         }
     }
+
+    // Asked about first: it goes for everyone who uses the pack.
+    let imageToRemove = $state<{
+        pack: CustomImagePack;
+        item: CustomPackImage;
+    } | null>(null);
+
+    // The search field, once there are enough images to look through.
+    const SEARCH_FROM = 12;
+    let query = $state("");
+    const searchable = $derived(
+        emotePacks.reduce((n, pack) => n + pack.images.length, 0) > SEARCH_FROM,
+    );
+    const shownPacks = $derived.by(() => {
+        const q = normalizeImageShortcodeName(query).toLowerCase();
+        if (!searchable || !q) return emotePacks;
+        return emotePacks
+            .map((pack) => ({
+                ...pack,
+                images: pack.images.filter((item) =>
+                    item.shortcode.toLowerCase().includes(q),
+                ),
+            }))
+            .filter((pack) => pack.images.length > 0);
+    });
 
     async function doRemoveEmote(pack: CustomImagePack, shortcode: string) {
         const stateKey = packKey(pack);
@@ -577,8 +603,21 @@
         </p>{/if}
     {#if notice}<p class="text-sm text-zam-textMuted">{notice}</p>{/if}
 
+    {#if searchable}
+        <SearchField
+            bind:value={query}
+            placeholder={t("emojiPicker.searchEmoji")}
+            class="w-full"
+        />
+        {#if shownPacks.length === 0}
+            <p class="text-sm text-zam-textMuted text-center py-4">
+                {t("common.noResults")}
+            </p>
+        {/if}
+    {/if}
+
     <div class="space-y-4">
-        {#each emotePacks as pack (pack.id)}
+        {#each shownPacks as pack (pack.id)}
             <div>
                 <PackHeader
                     name={pack.name}
@@ -792,8 +831,7 @@
                                 {t("common.rename")}
                             </button>
                             <button
-                                onclick={() =>
-                                    doRemoveEmote(pack, item.shortcode)}
+                                onclick={() => (imageToRemove = { pack, item })}
                                 disabled={emoteActionPending ===
                                     `${packKey(pack)}:${item.shortcode}:remove`}
                                 class="icon-button p-1"
@@ -813,6 +851,18 @@
             </p>{/if}
     </div>
 </div>
+
+{#if imageToRemove}
+    {@const { pack, item } = imageToRemove}
+    <ConfirmDialog
+        danger
+        title={t("common.deleteNamed", { name: `:${item.shortcode}:` })}
+        message={t("imagePackEditor.removeImageDetail")}
+        confirmLabel={t("common.delete")}
+        onConfirm={() => void doRemoveEmote(pack, item.shortcode)}
+        onClose={() => (imageToRemove = null)}
+    />
+{/if}
 
 {#if packToDelete}
     {@const pack = packToDelete}
