@@ -409,6 +409,9 @@
             bind:value={name}
             disabled={disabled || uploading}
             placeholder={namePlaceholder}
+            autocapitalize={kind === "image" ? "off" : undefined}
+            autocorrect={kind === "image" ? "off" : undefined}
+            spellcheck={kind === "image" ? false : undefined}
             class="field min-w-0"
         />
     </label>
