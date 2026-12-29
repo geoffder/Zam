@@ -1290,6 +1290,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.avatarReady":
         "Піктограму вивантажено, збережіть, щоб застосувати.",
     "sharedPackSettings.yourPackDetails": "Подробиці вашого набору",
+    "sharedPackSettings.serverPacks": "Спільні для всіх на цьому сервері",
+    "sharedPackSettings.serverPacksHint":
+        "Усі на цьому сервері можуть використовувати їх у будь-якій кімнаті. Нічого вмикати не потрібно.",
     "sharedPackSettings.enabledEverywhere": "Набори, ввімкнені в усіх кімнатах",
     "sharedPackSettings.enabledEverywhereHint":
         "Набори з кімнат, у яких ви перебуваєте, можна використовувати в кожній кімнаті, а не лише в тій, якій вони належать. Якщо надіслати емодзі, ввівши його :назву:, його набір увімкнеться.",

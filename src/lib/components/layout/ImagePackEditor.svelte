@@ -631,25 +631,29 @@
                         {/if}
                     </div>
                 </PackHeader>
-                <label class="setting-row gap-2 text-xs text-zam-textPrimary">
-                    <input
-                        type="checkbox"
-                        checked={!!pack.global}
-                        onchange={(e) =>
-                            toggleGlobal(
-                                pack,
-                                (e.target as HTMLInputElement).checked,
-                            )}
-                        disabled={packBusy === packBusyKey(pack, "global")}
-                        class="accent-zam-accent"
-                    />
-                    <span class="flex-1 min-w-0">
-                        {t("imagePackEditor.useInAllRooms")}
-                        <span class="text-zam-textMuted">
-                            {t("imagePackEditor.useInAllRoomsHint")}
+                {#if !pack.shared}
+                    <label
+                        class="setting-row gap-2 text-xs text-zam-textPrimary"
+                    >
+                        <input
+                            type="checkbox"
+                            checked={!!pack.global}
+                            onchange={(e) =>
+                                toggleGlobal(
+                                    pack,
+                                    (e.target as HTMLInputElement).checked,
+                                )}
+                            disabled={packBusy === packBusyKey(pack, "global")}
+                            class="accent-zam-accent"
+                        />
+                        <span class="flex-1 min-w-0">
+                            {t("imagePackEditor.useInAllRooms")}
+                            <span class="text-zam-textMuted">
+                                {t("imagePackEditor.useInAllRoomsHint")}
+                            </span>
                         </span>
-                    </span>
-                </label>
+                    </label>
+                {/if}
                 {#if editingKey === pack.id}
                     <div class="setting-row grid gap-2 py-2 sm:grid-cols-2">
                         <input

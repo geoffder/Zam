@@ -1096,6 +1096,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.avatarReady":
         "アイコンをアップロードしました。保存して適用してください。",
     "sharedPackSettings.yourPackDetails": "パックの詳細",
+    "sharedPackSettings.serverPacks": "このサーバーの全員と共有",
+    "sharedPackSettings.serverPacksHint":
+        "このサーバーの全員が、すべてのルームで使用できます。有効にする操作は不要です。",
     "sharedPackSettings.enabledEverywhere": "すべてのルームで有効なパック",
     "sharedPackSettings.enabledEverywhereHint":
         "参加中のルームのパックを、そのパックを所有するルームだけでなく、すべてのルームで使用できます。絵文字の :名前: を入力して送信すると、そのパックが有効になります。",

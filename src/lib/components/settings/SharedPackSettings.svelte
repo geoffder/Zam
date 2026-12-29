@@ -19,7 +19,8 @@
         void roomsState.roomsTick;
         const packs = getJoinedRoomPacks();
         return {
-            enabled: packs.filter((p) => p.global),
+            // The server's shared packs are in ServerPackSettings.
+            enabled: packs.filter((p) => p.global && !p.shared),
             available: packs.filter((p) => !p.global),
             stale: getStaleEmoteSubscriptions(),
             mine: getUserPackInfo(),

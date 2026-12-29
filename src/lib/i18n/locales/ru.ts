@@ -1271,6 +1271,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.avatarReady":
         "Значок загружен, сохраните, чтобы применить.",
     "sharedPackSettings.yourPackDetails": "Сведения о вашем наборе",
+    "sharedPackSettings.serverPacks": "Общие для всех на этом сервере",
+    "sharedPackSettings.serverPacksHint":
+        "Все на этом сервере могут использовать их в любой комнате. Включать ничего не нужно.",
     "sharedPackSettings.enabledEverywhere":
         "Наборы, включённые во всех комнатах",
     "sharedPackSettings.enabledEverywhereHint":

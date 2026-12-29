@@ -1259,6 +1259,9 @@ export const en = {
     "imagePackEditor.removePackAvatar": "Remove icon",
     "imagePackEditor.avatarReady": "Icon uploaded, save to apply.",
     "sharedPackSettings.yourPackDetails": "Your pack details",
+    "sharedPackSettings.serverPacks": "Shared with everyone on this server",
+    "sharedPackSettings.serverPacksHint":
+        "Everyone on this server can use these in every room. There is nothing to turn on.",
     "sharedPackSettings.enabledEverywhere": "Packs enabled in all rooms",
     "sharedPackSettings.enabledEverywhereHint":
         "Packs from rooms you are in can be used in every room, not just the room that owns them. Sending an emoji by typing its :name: enables its pack.",

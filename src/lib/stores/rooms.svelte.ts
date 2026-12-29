@@ -8,6 +8,7 @@ import {
     getRoomTags,
     isAcceptingInvite,
     isRoomLandable,
+    isSharedEmojiRoom,
     isVideoRoom,
     markRoomPendingArrival,
     roomTypeIsKnown,
@@ -347,6 +348,16 @@ function sidebarOrderedIds(rooms: readonly Room[]): string[] {
     );
 }
 
+/** Nobody opens the app to look at the shared emoji room, but an emoji added
+ *  to it can make it the most recent one: land there only if nothing else is
+ *  left. */
+function emojiRoomLast(ids: string[]): string[] {
+    return [
+        ...ids.filter((id) => !isSharedEmojiRoom(id)),
+        ...ids.filter(isSharedEmojiRoom),
+    ];
+}
+
 /** The Home rooms the landing chain may pick from: the section on screen when
  *  Home is split, otherwise all of Home. */
 function homeLandingIds(): string[] {
@@ -442,12 +453,12 @@ export function resolveLandingSurface(): void {
             ? isRoomLandable(roomsState.activeRoomId)
             : false,
         spaceRoomIds: spaceId
-            ? sidebarOrderedIds(getRoomsInSpace(spaceId))
+            ? emojiRoomLast(sidebarOrderedIds(getRoomsInSpace(spaceId)))
             : [],
         // The sidebar renders the DM section after the room groups, so Home's
         // order is the two lists sorted separately and concatenated — never one
         // sort over both, which would interleave a favourited DM into the rooms.
-        homeRoomIds: homeLandingIds(),
+        homeRoomIds: emojiRoomLast(homeLandingIds()),
     });
 
     switch (target.kind) {

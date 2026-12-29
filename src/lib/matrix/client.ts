@@ -186,7 +186,14 @@ import {
     type EmoteRoomsContent,
     type PackMetaUpdate,
 } from "$lib/utils/emotePacks";
+import { runtimeConfig } from "$lib/runtimeConfig";
 import { renameImagePackEntry } from "$lib/utils/packRename";
+import {
+    forgetSharedEmojiRoom,
+    knownSharedEmojiRoom,
+    rememberSharedEmojiRoom,
+    sharedEmojiAliasFor,
+} from "$lib/utils/sharedEmojiRoom";
 import { isMxcPreviewMedia } from "$lib/utils/linkPreviewPolicy";
 import { safePreviewCanonicalUrl } from "$lib/utils/previewCanonicalUrl";
 import { serializeServerAcl, type ServerAcl } from "$lib/utils/serverAcl";
@@ -12716,6 +12723,9 @@ export interface CustomImagePack {
     /** Enabled globally via m.image_pack.rooms / im.ponies.emote_rooms
      *  (usable in every room). */
     global?: boolean;
+    /** From the deployment's shared emoji room: on in every room for everyone
+     *  on the server, so there is nothing to enable or disable. */
+    shared?: boolean;
     /** Room packs: our power level covers every event an edit writes. */
     editable?: boolean;
     images: CustomPackImage[];
@@ -12961,9 +12971,11 @@ function roomEmoteContentToImages(
 
 function getRoomEmotePacksBase(room: Room): CustomImagePack[] {
     const globals = emoteRoomsContent();
+    const shared = room.roomId === getSharedEmojiRoom()?.roomId;
     return roomPackStates(room)
         .map((state) => {
             const pack = roomPackFromState(room, state);
+            if (shared) return { ...pack, global: true, shared: true };
             return hasEmoteRoom(globals, room.roomId, pack.stateKey ?? "")
                 ? { ...pack, global: true }
                 : pack;
@@ -13726,8 +13738,101 @@ export async function setPackGlobal(
     );
 }
 
-/** Packs the user enabled globally that we can still read (joined rooms). */
+// ── The deployment's shared emoji room (config.json `shared_emoji_room`) ─────
+
+/** The shared emoji room, when one is set up for this account's server and
+ *  the account is in it. */
+export function getSharedEmojiRoom(): Room | null {
+    const userId = matrixClient?.getUserId();
+    const alias = sharedEmojiAliasFor(runtimeConfig().sharedEmojiRoom, userId);
+    if (!matrixClient || !userId || !alias) return null;
+    const roomId = knownSharedEmojiRoom(userId, alias);
+    const room = roomId ? matrixClient.getRoom(roomId) : null;
+    return room?.getMyMembership() === "join" ? room : null;
+}
+
+/** Whether `roomId` is the shared emoji room, also before it has been resolved
+ *  on this device (by its main address). */
+export function isSharedEmojiRoom(roomId: string): boolean {
+    const userId = matrixClient?.getUserId();
+    const alias = sharedEmojiAliasFor(runtimeConfig().sharedEmojiRoom, userId);
+    if (!matrixClient || !userId || !alias) return false;
+    return (
+        knownSharedEmojiRoom(userId, alias) === roomId ||
+        matrixClient.getRoom(roomId)?.getCanonicalAlias() === alias
+    );
+}
+
+/** Find the shared emoji room and join it if the account isn't in it yet.
+ *  Nothing happens without one configured for the account's server. */
+export async function ensureSharedEmojiRoom(): Promise<void> {
+    const userId = matrixClient?.getUserId();
+    if (!matrixClient || !userId) return;
+    const alias = sharedEmojiAliasFor(runtimeConfig().sharedEmojiRoom, userId);
+    if (!alias) return;
+    const owner = captureClient();
+    let roomId: string;
+    try {
+        ({ roomId } = await getRoomIdForAlias(alias));
+    } catch (err) {
+        // The room is gone, as opposed to the server not answering.
+        if ((err as { errcode?: string })?.errcode === "M_NOT_FOUND")
+            forgetSharedEmojiRoom(userId);
+        throw err;
+    }
+    const client = ownedClient(owner);
+    if (!client) return;
+    if (client.getRoom(roomId)?.getMyMembership() !== "join") {
+        await joinRoom(roomId);
+        if (!ownedClient(owner)) return;
+    }
+    rememberSharedEmojiRoom(userId, alias, roomId);
+}
+
+/** Whether we may add a pack to the room (a new one goes under either name,
+ *  see packWriteTypes). */
+export function mayCreateRoomPack(room: Room): boolean {
+    return mayWriteRoomPack(room, {});
+}
+
+/**
+ * Calls `callback` (at most once per 100 ms) when an emoji or sticker pack
+ * changes in any room, so what someone else just added shows up. Ordinary
+ * state events do not bump roomsTick. Returns the unsubscribe function.
+ */
+export function onRoomPacksChanged(callback: () => void): () => void {
+    if (!matrixClient) return () => {};
+    const client = matrixClient;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const onEvents = (event: MatrixEvent) => {
+        const type = event.getType();
+        if (type !== ROOM_PACK_TYPE && type !== LEGACY_ROOM_PACK_TYPE) return;
+        if (timer !== null) return;
+        timer = setTimeout(() => {
+            timer = null;
+            callback();
+        }, 100);
+    };
+    client.on(RoomStateEvent.Events as never, onEvents as never);
+    return () => {
+        client.off(RoomStateEvent.Events as never, onEvents as never);
+        if (timer !== null) clearTimeout(timer);
+        timer = null;
+    };
+}
+
+/** Packs usable in every room that we can read (joined rooms): those of the
+ *  shared emoji room, then the ones the user enabled. */
 export function getGlobalEmotePacks(): CustomImagePack[] {
+    if (!matrixClient) return [];
+    const room = getSharedEmojiRoom();
+    return uniquePacks([
+        ...(room ? getRoomEmotePacks(room) : []),
+        ...getEnabledEmotePacks(),
+    ]);
+}
+
+function getEnabledEmotePacks(): CustomImagePack[] {
     if (!matrixClient) return [];
     try {
         return getEmoteRoomSubscriptions().flatMap((ref) => {

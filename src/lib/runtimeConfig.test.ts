@@ -37,6 +37,7 @@ describe("parseRuntimeConfig", () => {
                 webpush_app_id: "org.example.zam.webpush",
                 update_check: false,
                 klipy_api_key: "abc_123",
+                shared_emoji_room: "#emoji:example.org",
             }),
         ).toEqual({
             defaultHomeserver: "https://matrix.example.org",
@@ -46,6 +47,7 @@ describe("parseRuntimeConfig", () => {
             webPushAppId: "org.example.zam.webpush",
             updateCheck: false,
             klipyApiKey: "abc_123",
+            sharedEmojiRoom: "#emoji:example.org",
         });
     });
 

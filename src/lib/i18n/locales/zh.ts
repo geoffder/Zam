@@ -1182,6 +1182,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.removePackAvatar": "移除图标",
     "imagePackEditor.avatarReady": "图标已上传，保存后生效。",
     "sharedPackSettings.yourPackDetails": "你的图片包详情",
+    "sharedPackSettings.serverPacks": "与此服务器上的所有人共享",
+    "sharedPackSettings.serverPacksHint":
+        "此服务器上的所有人都可以在任何房间使用，无需启用。",
     "sharedPackSettings.enabledEverywhere": "在所有房间启用的图片包",
     "sharedPackSettings.enabledEverywhereHint":
         "你所在房间中的图片包可以在每个房间使用，而不仅限于拥有它们的房间。输入表情的 :名称: 并发送，就会启用它所在的图片包。",

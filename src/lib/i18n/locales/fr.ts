@@ -5439,6 +5439,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.avatarReady":
         "Icône téléversée, enregistrez pour l'appliquer.",
     "sharedPackSettings.yourPackDetails": "Détails de votre pack",
+    "sharedPackSettings.serverPacks":
+        "Partagés avec tout le monde sur ce serveur",
+    "sharedPackSettings.serverPacksHint":
+        "Tout le monde sur ce serveur peut les utiliser dans tous les salons. Il n'y a rien à activer.",
     "sharedPackSettings.enabledEverywhere":
         "Packs activés dans tous les salons",
     "sharedPackSettings.enabledEverywhereHint":

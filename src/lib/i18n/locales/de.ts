@@ -5457,6 +5457,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.avatarReady":
         "Symbol hochgeladen, zum Übernehmen speichern.",
     "sharedPackSettings.yourPackDetails": "Details deines Pakets",
+    "sharedPackSettings.serverPacks": "Mit allen auf diesem Server geteilt",
+    "sharedPackSettings.serverPacksHint":
+        "Alle auf diesem Server können sie in jedem Raum verwenden. Nichts muss aktiviert werden.",
     "sharedPackSettings.enabledEverywhere": "In allen Räumen aktivierte Pakete",
     "sharedPackSettings.enabledEverywhereHint":
         "Pakete aus Räumen, in denen du bist, können in jedem Raum verwendet werden, nicht nur im Raum, dem sie gehören. Wenn du den :Namen: eines Emojis eingibst und sendest, wird sein Paket aktiviert.",

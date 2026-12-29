@@ -1166,6 +1166,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.removePackAvatar": "Quitar el icono",
     "imagePackEditor.avatarReady": "Icono subido; guarda para aplicarlo.",
     "sharedPackSettings.yourPackDetails": "Detalles de tu paquete",
+    "sharedPackSettings.serverPacks": "Compartidos con todos en este servidor",
+    "sharedPackSettings.serverPacksHint":
+        "Todos en este servidor pueden usarlos en cualquier sala. No hay que activar nada.",
     "sharedPackSettings.enabledEverywhere":
         "Paquetes activados en todas las salas",
     "sharedPackSettings.enabledEverywhereHint":
