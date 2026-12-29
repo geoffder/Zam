@@ -3786,8 +3786,6 @@
             : canLoadMore(roomId);
     }
 
-    // Messages loaded above the viewport, i.e. what the user can scroll up
-    // into without waiting.
     const olderBufferRows = nativeAnchoring
         ? BACKFILL_BUFFER_ROWS
         : BACKFILL_BUFFER_ROWS_SPACER;
@@ -3795,6 +3793,8 @@
         ? BACKFILL_ROWS_PER_PAGE
         : BACKFILL_ROWS_PER_PAGE_SPACER;
 
+    // Messages loaded above the viewport, i.e. what the user can scroll up
+    // into without waiting.
     function rowsAboveViewport(): number {
         if (!scrollEl) return 0;
         // Rows before the window are all above it.
