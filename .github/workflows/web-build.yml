@@ -1,0 +1,83 @@
+name: Web build
+
+# This fork only: tests and builds the web client on every push to the branch
+# the site runs, and publishes it as the `web-build` pre-release. The server
+# picks it up from there within a few minutes (deploy/README.md).
+
+on:
+    push:
+        branches: [shared-emoji-room]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: web-build
+    cancel-in-progress: false
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+              env:
+                  ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+            - run: npm run check
+            - run: npm test
+            - run: npm run build
+              env:
+                  NODE_OPTIONS: --max-old-space-size=4096
+                  VITE_TG_PROXY_URL: "off"
+                  VITE_DISCORD_REFRESH_URL: "off"
+            - name: Pack
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  mkdir out
+                  # served as they are to browsers that accept gzip
+                  find build -type f -size +1k \
+                    \( -name '*.js' -o -name '*.css' -o -name '*.wasm' -o -name '*.html' \
+                       -o -name '*.json' -o -name '*.svg' -o -name '*.webmanifest' \) \
+                    -exec gzip -9 -k -n {} +
+                  tar -czf "out/zam-$GITHUB_SHA.tar.gz" -C build .
+                  sum=$(sha256sum "out/zam-$GITHUB_SHA.tar.gz" | cut -d' ' -f1)
+                  printf '{"commit":"%s","sha256":"%s"}\n' "$GITHUB_SHA" "$sum" > out/latest.json
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: web-build
+                  path: out/
+                  retention-days: 7
+
+    publish:
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        env:
+            GH_TOKEN: ${{ github.token }}
+            GH_REPO: ${{ github.repository }}
+        steps:
+            - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+              with:
+                  name: web-build
+                  path: out
+            - name: Publish
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  gh release view web-build >/dev/null 2>&1 ||
+                    gh release create web-build --prerelease --target "$GITHUB_SHA" \
+                      --title "Web build" \
+                      --notes "The newest build of the site. Replaced on every push."
+                  # latest.json names the archive, so it goes last
+                  gh release upload web-build "out/zam-$GITHUB_SHA.tar.gz" --clobber
+                  gh release upload web-build out/latest.json --clobber
+                  gh release view web-build --json assets \
+                    --jq '[.assets[] | select(.name | startswith("zam-"))] | sort_by(.createdAt) | reverse | .[3:][].name' |
+                    while read -r old; do gh release delete-asset web-build "$old" --yes; done

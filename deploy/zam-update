@@ -1,0 +1,56 @@
+#!/bin/bash
+# Every 3 minutes (zam-update.timer): install the newest web build of the fork,
+# if there is one. See deploy/README.md in the fork. Does nothing while
+# /srv/zam/hold exists.
+set -euo pipefail
+builds=https://github.com/geoffder/Zam/releases/download/web-build
+cd /srv/zam
+[ ! -e hold ] || exit 0
+umask 022
+
+rm -rf .incoming.*
+work=$(mktemp -d .incoming.XXXXXX)
+trap 'rm -rf "/srv/zam/$work"' EXIT
+fetch() { curl -fsSL --proto '=https' --retry 3 -m "$1" -o "$work/$2" "$builds/$2"; }
+
+fetch 30 latest.json
+read -r commit sum < <(python3 -Ic '
+import json, sys
+build = json.load(open(sys.argv[1]))
+print(build["commit"], build["sha256"])' "$work/latest.json")
+[[ $commit =~ ^[0-9a-f]{40}$ && $sum =~ ^[0-9a-f]{64}$ ]] || {
+  echo "latest.json makes no sense" >&2
+  exit 1
+}
+[ "$(readlink current || true)" != "releases/$commit" ] || exit 0
+
+echo "Installing $commit"
+fetch 600 "zam-$commit.tar.gz"
+echo "$sum  $work/zam-$commit.tar.gz" | sha256sum --check --quiet
+site=$work/site
+mkdir "$site"
+tar -xzmf "$work/zam-$commit.tar.gz" -C "$site" --no-same-owner --no-same-permissions
+for file in index.html sw.js _app/version.json; do
+  [ -s "$site/$file" ] || { echo "the build has no $file" >&2; exit 1; }
+done
+
+# Pages that are still open keep loading the hashed files of the version they
+# started with, so those stay for 60 days after that version was replaced.
+mkdir -p assets/_app/immutable releases
+rsync -a --ignore-existing "$site/_app/immutable/" assets/_app/immutable/
+for version in current "$site"; do
+  [ -d "$version/_app/immutable" ] || continue
+  (cd "$version/_app/immutable" && find . -type f -print0) |
+    (cd assets/_app/immutable && xargs -0r touch -c)
+done
+
+rm -rf "releases/$commit"
+chmod 755 "$site"
+mv "$site" "releases/$commit"
+ln -sfn "releases/$commit" current.new
+mv -T current.new current
+
+find assets -type f -mtime +60 -delete
+find releases -mindepth 1 -maxdepth 1 -printf '%T@ %f\n' | sort -rn | tail -n +4 | cut -d' ' -f2 |
+  while read -r old; do [ "$old" = "$commit" ] || rm -rf "releases/$old"; done
+echo "Now serving $commit"

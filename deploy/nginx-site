@@ -1,0 +1,76 @@
+server {
+    listen 80;
+    listen [::]:80;
+    server_name chat.shakeandwake.xyz;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name chat.shakeandwake.xyz;
+
+    ssl_certificate /etc/letsencrypt/live/chat.shakeandwake.xyz/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/chat.shakeandwake.xyz/privkey.pem;
+    # Same as the other sites.
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:le_nginx_SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # Zam web client, installed by /usr/local/sbin/zam-update.
+    root /srv/zam/current;
+    index index.html;
+    gzip_static on;
+
+    # A location with its own add_header loses these, hence the expires below.
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options nosniff always;
+    # Only the origin, but not nothing: YouTube players and OpenStreetMap tiles
+    # refuse requests with no Referer.
+    add_header Referrer-Policy strict-origin always;
+
+    # Everything has to revalidate, or browsers keep running an old build...
+    expires -1;
+
+    # ...except the hashed files. This folder also has those of older versions.
+    location ^~ /_app/immutable/ {
+        root /srv/zam/assets;
+        expires 1y;
+        try_files $uri =404;
+    }
+
+    # Our settings, kept out of the build.
+    location = /config.json {
+        alias /etc/zam/config.json;
+    }
+
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
+    }
+
+    # The app itself, which no other site may put in a frame. Its helper pages
+    # are left out: Zam frames those from sandboxed pages.
+    location = /index.html {
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy strict-origin always;
+        add_header X-Frame-Options SAMEORIGIN always;
+    }
+
+    # No plugins for everyone here (SELF_HOSTING.md, "Plugins").
+    location ^~ /plugins/ {
+        return 404;
+    }
+
+    location ~ \.(js|css|wasm|json)$ {
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
