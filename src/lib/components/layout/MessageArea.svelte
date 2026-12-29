@@ -296,9 +296,15 @@
         room: Room;
         isMobile?: boolean;
         onMenuOpen?: () => void;
+        onOpenRoomSettings?: (room: Room) => void;
     }
 
-    let { room, isMobile = false, onMenuOpen }: Props = $props();
+    let {
+        room,
+        isMobile = false,
+        onMenuOpen,
+        onOpenRoomSettings,
+    }: Props = $props();
 
     // Let the room's own content (timeline, avatars) claim connections first,
     // then warm its custom emoji in the background.
@@ -5214,6 +5220,9 @@
         pluginRows={pluginOverflowRows}
         onChoose={chooseOverflowItem}
         onChoosePlugin={choosePluginOverflow}
+        onOpenSettings={isMobile && onOpenRoomSettings
+            ? () => onOpenRoomSettings(room)
+            : undefined}
         onClose={closeModal}
     />
 {/if}
@@ -5225,6 +5234,9 @@
         {topic}
         iconKind={headerIconKind}
         {isMobile}
+        onOpenSettings={onOpenRoomSettings
+            ? () => onOpenRoomSettings(room)
+            : undefined}
         onClose={closeModal}
     />
 {/if}
