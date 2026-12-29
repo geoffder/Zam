@@ -2,6 +2,7 @@
     "default_homeserver": "https://shakeandwake.xyz",
     "disable_custom_homeserver": true,
     "disable_registration": true,
+    "disable_federation": true,
     "push_gateway_url": "https://chat.shakeandwake.xyz/_matrix/push/v1/notify",
     "webpush_vapid_public_key": "BB4Lvj5qF20H-qL2kzKQHWErVt0NxGuqdNk7bfmABz5NVLgQUuCB-KMCN5mqZ6RLO3CyH2FZMgeA6NdKkj8bWJk",
     "webpush_app_id": "xyz.shakeandwake.chat.webpush",

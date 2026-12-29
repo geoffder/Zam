@@ -92,6 +92,7 @@ function prepareSite() {
             webpush_vapid_public_key: "",
             update_check: false,
             shared_emoji_room: `#emoji:${SERVER_NAME}`,
+            disable_federation: true,
         }),
     );
     return site;
