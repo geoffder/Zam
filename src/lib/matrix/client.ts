@@ -3805,7 +3805,7 @@ export function getRoomsUnderSpace(spaceId: string): Room[] {
 }
 
 function joinedRoomsOf(childIds: readonly string[]): Room[] {
-    const hidden = getSoftIgnoredRoomIds();
+    const hidden = getUnlistedRoomIds();
     return childIds
         .map((id) => lookupRoom(id))
         .filter(
@@ -3937,10 +3937,10 @@ function isDirectRoomId(roomId: string): boolean {
     return ids.has(roomId);
 }
 
-/** Joined DMs, without those hidden by a soft ignore (which must not ring). */
+/** Joined DMs, without unlisted ones (a soft-ignored DM must not ring). */
 export function getDirectRooms(): Room[] {
     const directIds = getDirectRoomIds();
-    const hidden = getSoftIgnoredRoomIds();
+    const hidden = getUnlistedRoomIds();
     return getRooms().filter(
         (r) =>
             directIds.has(r.roomId) &&
@@ -4004,7 +4004,7 @@ export function getRoomClassification(
             : [],
     });
     // Only now: a hidden space must still keep its rooms from being orphans.
-    const hidden = getSoftIgnoredRoomIds();
+    const hidden = getUnlistedRoomIds();
     if (hidden.size === 0) return buckets;
     const shown = (list: Room[]) => list.filter((r) => !hidden.has(r.roomId));
     return {
@@ -13751,16 +13751,35 @@ export function getSharedEmojiRoom(): Room | null {
     return room?.getMyMembership() === "join" ? room : null;
 }
 
-/** Whether `roomId` is the shared emoji room, also before it has been resolved
- *  on this device (by its main address). */
-export function isSharedEmojiRoom(roomId: string): boolean {
+/** The shared emoji room's id, also before it has been resolved on this device
+ *  (by its main address). */
+function getSharedEmojiRoomId(): string | null {
     const userId = matrixClient?.getUserId();
     const alias = sharedEmojiAliasFor(runtimeConfig().sharedEmojiRoom, userId);
-    if (!matrixClient || !userId || !alias) return false;
+    if (!userId || !alias) return null;
     return (
-        knownSharedEmojiRoom(userId, alias) === roomId ||
-        matrixClient.getRoom(roomId)?.getCanonicalAlias() === alias
+        knownSharedEmojiRoom(userId, alias) ??
+        listRooms().find((r) => r.getCanonicalAlias() === alias)?.roomId ??
+        null
     );
+}
+
+export function isSharedEmojiRoom(roomId: string): boolean {
+    return getSharedEmojiRoomId() === roomId;
+}
+
+/** Whether `roomId` is the shared emoji room and we can't add emoji to it.
+ *  Everyone is in that room, but only those who manage it need to see it.
+ *  Unlisted while its power levels are unknown, so it never flashes by. */
+export function isUnlistedEmojiRoom(roomId: string): boolean {
+    if (!isSharedEmojiRoom(roomId)) return false;
+    const room = lookupRoom(roomId);
+    return !room || !hasPowerLevelsEvent(room) || !mayCreateRoomPack(room);
+}
+
+/** getRooms() for lists the user picks a room from. */
+export function getPickableRooms(): Room[] {
+    return getRooms().filter((r) => !isUnlistedEmojiRoom(r.roomId));
 }
 
 /** Find the shared emoji room and join it if the account isn't in it yet.
@@ -15016,6 +15035,16 @@ export async function setSoftIgnoreContent(
         SOFT_IGNORE_TYPE as never,
         content as never,
     );
+}
+
+/** Rooms kept out of the room lists: soft-ignored ones, and the shared emoji
+ *  room for whoever can't add to it. */
+function getUnlistedRoomIds(): Set<string> {
+    const hidden = getSoftIgnoredRoomIds();
+    const emojiRoomId = getSharedEmojiRoomId();
+    if (emojiRoomId && isUnlistedEmojiRoom(emojiRoomId))
+        hidden.add(emojiRoomId);
+    return hidden;
 }
 
 /** Rooms a soft ignore keeps out of the room lists (DMs and ignored rooms). */

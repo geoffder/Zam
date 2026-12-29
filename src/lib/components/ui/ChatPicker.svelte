@@ -13,7 +13,7 @@
         getDirectRoomIds,
         getRoomAvatar,
         getRoomDisplayName,
-        getRooms,
+        getPickableRooms,
         getSpaceRoomIds,
         getSpaces,
         getTombstone,
@@ -64,7 +64,7 @@
             getSpaceRoomIds,
         );
         const directIds = getDirectRoomIds();
-        return getRooms()
+        return getPickableRooms()
             .filter(
                 (room) =>
                     !room.isSpaceRoom() &&

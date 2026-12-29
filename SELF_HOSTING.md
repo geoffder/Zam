@@ -255,6 +255,10 @@ To set it up:
 3. Add emoji and stickers in Settings > Emotes, where the shared packs now have
    their own section, or in the room's settings.
 
+The room only shows up in the room list of people who may manage its emoji. To
+let someone help, make them a moderator of the room (or lower that permission).
+Everyone else has the emoji but never sees the room.
+
 Zam joins the room for each account at start, including one that left it, and
 only for accounts on the same server as the address. A pack holds a few hundred
 images (Matrix limits an event to 64 KB); add another pack to the room when one

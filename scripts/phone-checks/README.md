@@ -20,7 +20,7 @@ npm run check:phone -- --reset            # start over with a new server and new
 | `rooms`    | Opens rooms and checks that they stay at the newest message while pictures load                                         |
 | `reply`    | Taps a quoted message from far back three times, and goes back to the newest message                                    |
 | `keyboard` | Pretends that a keyboard covers the page, also one that gets its height late, and checks that the message box shows     |
-| `emoji`    | A new account joins the shared emoji room, sends an emoji, and searches, renames and deletes in the settings            |
+| `emoji`    | A new account joins the shared emoji room unseen, sends an emoji, and searches, renames and deletes in the settings     |
 
 A failed check leaves a screenshot in `~/.cache/zam-phone-checks/checks/out/`.
 

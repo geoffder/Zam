@@ -339,6 +339,7 @@
         onMentionGroupsChanged,
         onRoomPacksChanged,
         ensureSharedEmojiRoom,
+        isUnlistedEmojiRoom,
         onThreadSummaryChange,
         clearReadThreadCounts,
         onTimelineEvent,
@@ -1509,6 +1510,7 @@
         // (the master push rule only silences the server's pushes).
         if (settingsState.doNotDisturb) return notShown("Do Not Disturb");
         if (hiddenSender(event.getSender())) return;
+        if (isUnlistedEmojiRoom(room.roomId)) return;
         // A hidden-history placeholder ("_") shows its real text only once the
         // edit carrying it arrives: wait up to 3 s, then fall back to the
         // generic "sent a message" body. Never the "_".

@@ -1,5 +1,6 @@
-// A new account gets the shared emoji room by itself and can use, search, rename and
-// delete its emoji. Needs the fork's `shared_emoji_room` setting.
+// A new account gets the shared emoji room by itself, without seeing it. Once it may
+// manage emoji, the room shows up and it can use, search, rename and delete them.
+// Needs the fork's `shared_emoji_room` setting.
 import {
     api,
     composer,
@@ -14,16 +15,30 @@ import { PASSWORD } from "../ports.mjs";
 
 const enc = encodeURIComponent;
 const username = `new${Date.now()}`;
-const { access_token: token } = await api(null, "POST", "/register", {
-    username,
-    password: PASSWORD,
-    auth: { type: "m.login.dummy" },
-});
+const { access_token: token, user_id: userId } = await api(
+    null,
+    "POST",
+    "/register",
+    {
+        username,
+        password: PASSWORD,
+        auth: { type: "m.login.dummy" },
+    },
+);
 for (const room of [seed.space, seed.rooms.random])
     await api(token, "POST", `/join/${enc(room)}`, {});
 // as it was, whatever the last run did
 const packPath = `/rooms/${enc(seed.emojiRoom)}/state/m.room.image_pack/main`;
 await api(seed.me.access_token, "PUT", packPath, seed.emojiPack);
+const levelsPath = `/rooms/${enc(seed.emojiRoom)}/state/m.room.power_levels/`;
+const levels = await api(seed.me.access_token, "GET", levelsPath);
+const setLevel = (level) =>
+    api(seed.me.access_token, "PUT", levelsPath, {
+        ...levels,
+        events: { ...levels.events, "m.room.image_pack": 50 },
+        users: { ...levels.users, [userId]: level },
+    });
+await setLevel(0);
 const packNames = async () =>
     Object.keys((await api(seed.me.access_token, "GET", packPath)).images);
 
@@ -36,6 +51,16 @@ await onPhone(
             joined_rooms.includes(seed.emojiRoom),
             "a new account joins the emoji room",
         );
+
+        const home = await openDrawer(page);
+        await home.locator('button[aria-label="Home"]').first().tap();
+        await page.waitForTimeout(1500);
+        const listed = () =>
+            home.getByText("Emoji", { exact: true }).locator("visible=true");
+        expect((await listed().count()) === 0, "the room is not in its list");
+        await setLevel(50);
+        await page.waitForTimeout(3000);
+        expect((await listed().count()) > 0, "it is, once a moderator");
 
         await openCommunity(page);
         await openRoom(page, "random");

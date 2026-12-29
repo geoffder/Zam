@@ -17,6 +17,7 @@
         getMemberAvatar,
         getRoomMembers,
         getRoom,
+        getPickableRooms,
         getRooms,
         findSpaceForRoom,
         getJoinedSubspaceIds,
@@ -667,7 +668,7 @@
             }
             if (kind === "in") {
                 return filterRoomSuggestions(
-                    getRooms().map((r) => ({
+                    getPickableRooms().map((r) => ({
                         roomId: r.roomId,
                         name: getRoomDisplayName(r),
                         alias: r.getCanonicalAlias(),

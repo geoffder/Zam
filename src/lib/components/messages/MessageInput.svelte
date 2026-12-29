@@ -16,7 +16,7 @@
     import { onMount, tick, untrack, type Snippet } from "svelte";
     import type { MatrixEvent, Room } from "matrix-js-sdk";
     import {
-        getRooms,
+        getPickableRooms,
         getSpaces,
         getSpaceRoomIds,
         getDirectRoomIds,
@@ -733,7 +733,7 @@
         );
         const direct = getDirectRoomIds();
         const active = roomsState.activeSpaceId;
-        return getRooms()
+        return getPickableRooms()
             .filter(
                 (r) =>
                     r.getMyMembership() === "join" &&

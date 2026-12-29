@@ -5,7 +5,7 @@
     import { onMount } from "svelte";
     import type { Room } from "matrix-js-sdk";
     import {
-        getRooms,
+        getPickableRooms,
         getRoom,
         getRoomDisplayName,
         getRoomAvatar,
@@ -51,7 +51,7 @@
     const entries: Entry[] = (() => {
         void roomsState.unreadTick;
         const dmIds = getDirectRoomIds();
-        return getRooms().map((room) => {
+        return getPickableRooms().map((room) => {
             const space = room.isSpaceRoom();
             const spaceId = space ? null : findSpaceForRoom(room.roomId);
             const spaceRoom = spaceId ? getRoom(spaceId) : null;
