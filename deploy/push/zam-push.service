@@ -1,0 +1,25 @@
+[Unit]
+Description=Push gateway for Zam (Sygnal)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=zam-push
+Environment=SYGNAL_CONF=/etc/zam-push/sygnal.yaml PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/venvs/zam-push/bin/sygnal
+Restart=always
+RestartSec=5
+MemoryMax=250M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

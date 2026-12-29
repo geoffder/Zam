@@ -61,6 +61,14 @@ server {
         add_header X-Frame-Options SAMEORIGIN always;
     }
 
+    # Push gateway (push/sygnal.yaml): only Synapse, on this same server, may use it.
+    location = /_matrix/push/v1/notify {
+        allow 162.213.253.153;
+        allow 127.0.0.1;
+        deny all;
+        proxy_pass http://127.0.0.1:5000;
+    }
+
     # No plugins for everyone here (SELF_HOSTING.md, "Plugins").
     location ^~ /plugins/ {
         return 404;

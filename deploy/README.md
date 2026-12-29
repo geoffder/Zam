@@ -35,3 +35,26 @@ sudo ln -sfn releases/<version> /srv/zam/current
 # follow new builds again
 sudo rm /srv/zam/hold
 ```
+
+## Push notifications
+
+`zam-push` is [Sygnal](https://github.com/element-hq/sygnal). When a message arrives, Synapse posts the
+room and event ids to it (never the text), and it passes them on, encrypted for the one browser they are
+meant for, to that browser's push service (Apple, Google, Mozilla or Microsoft). Zam then fetches the
+message itself. nginx lets only this server post to it. It needs about 70 MB of memory.
+
+| Here                             | On the server                          |
+| -------------------------------- | -------------------------------------- |
+| `push/sygnal.yaml`               | `/etc/zam-push/sygnal.yaml`            |
+| `push/zam-push.service`          | `/etc/systemd/system/zam-push.service` |
+| `push/requirements.txt`          | installed in `/opt/venvs/zam-push`     |
+| nowhere: it is the site's secret | `/etc/zam-push/vapid_private_key.pem`  |
+
+- Its public key is `webpush_vapid_public_key` in `config.json`. With a new key every device has to
+  register again, which happens the next time Zam is opened there.
+- Sygnal 0.17.0 sends nothing with `pywebpush` 2.5 or Twisted 26, so those two are held back.
+
+```bash
+journalctl -u zam-push -n 50
+systemctl status zam-push
+```
