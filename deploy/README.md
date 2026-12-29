@@ -15,6 +15,10 @@ The server's files, copied from this folder by hand:
 | `nginx-site`                      | `/etc/nginx/sites-available/zam` |
 | `config.json` (`SELF_HOSTING.md`) | `/etc/zam/config.json`           |
 
+The certificate came from
+`certbot certonly --nginx -d chat.shakeandwake.xyz --deploy-hook "systemctl reload nginx"` and renews
+by itself.
+
 `/srv/zam` holds the last three versions in `releases/`, `current` pointing at the live one, and
 `assets/` with the hashed files of older versions that open pages may still ask for. It belongs to
 the user `zam-deploy`, which can write nowhere else.
