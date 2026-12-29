@@ -189,6 +189,9 @@
     } from "$lib/utils/historyEdge";
     import {
         BACKFILL_BUFFER_ROWS,
+        BACKFILL_BUFFER_ROWS_SPACER,
+        BACKFILL_ROWS_PER_PAGE,
+        BACKFILL_ROWS_PER_PAGE_SPACER,
         BACKFILL_MIN_EVENTS,
         INITIAL_VISIBLE_RATIO,
         countRowsAbove,
@@ -197,6 +200,7 @@
         shouldTryIndexJump,
         updateVisibleRatio,
     } from "$lib/utils/backfillSizing";
+    import { isWebKitEngine } from "$lib/utils/webmPlayback";
     import {
         DEFAULT_ROW_HEIGHT,
         INITIAL_WINDOW_ROWS,
@@ -1667,10 +1671,15 @@
 
     // Native scroll anchoring (Chromium, Firefox) cancels shifts from rows
     // mounting above the viewport by itself, adjusting a running wheel or
-    // fling animation rather than cutting it off. WebKit has none.
+    // fling animation rather than cutting it off. Older WebKit has none, and
+    // newer versions that list `overflow-anchor` as supported let the timeline
+    // jump all the same (measured in 27.2: 40 jumps of up to 700px in 15
+    // seconds of scrolling back, none in Chromium). So on WebKit it is turned
+    // off (see the timeline element) and shifts are always cancelled here.
     const nativeAnchoring =
         typeof CSS !== "undefined" &&
-        !!CSS.supports?.("overflow-anchor", "auto");
+        !!CSS.supports?.("overflow-anchor", "auto") &&
+        !isWebKitEngine(navigator.userAgent);
 
     // Pixels the top spacer is off from its estimate (WebKit only). Rows
     // mounting above the viewport rarely measure what the spacer assumed (and
@@ -1720,6 +1729,9 @@
             topSpacerEl &&
             canWindow &&
             !nativeAnchoring &&
+            // A jump re-aims when its target moves in the list, which the
+            // spacer would hide. No fling to protect then.
+            intervalId === undefined &&
             rowWindow.start > 0
         ) {
             const h = topSpacerEl.getBoundingClientRect().height;
@@ -1749,8 +1761,9 @@
     function settleTopSlack() {
         if (!scrollEl || !topSpacerEl || touching) return;
         if (topSlack.key !== slackKey || topSlack.px === 0) return;
-        // A load or jump in progress positions the view itself; try later.
-        if (loadingOlder || intervalId !== undefined) {
+        // A load (with native anchoring) or jump in progress positions the
+        // view itself; try later.
+        if ((loadingOlder && nativeAnchoring) || intervalId !== undefined) {
             scheduleSettle();
             return;
         }
@@ -1758,8 +1771,8 @@
         const next = Math.max(0, spacerHeights.estTop);
         topSlack = { key: slackKey, px: 0 };
         topSpacerEl.style.height = `${next}px`;
-        // At the bottom the stick-to-bottom observer keeps the view there.
         if (!isAtBottom) scrollEl.scrollTop += next - h;
+        else if (stickToBottom) scrollEl.scrollTop = scrollEl.scrollHeight;
         captureScrollAnchor();
     }
 
@@ -1782,6 +1795,10 @@
                     entry.contentRect.height;
                 if (k) recordRowHeight(k, h);
             }
+            // A row can grow without the list changing (an image taking its
+            // height), which the mutation observer below doesn't see. This
+            // runs before the frame is painted, so the shift never shows.
+            if (!nativeAnchoring) restoreScrollAnchor();
         });
         rowKeyOf.set(node, key);
         rowObserver.observe(node);
@@ -2914,6 +2931,7 @@
 
     function scrollToBottom(instant: boolean) {
         if (!scrollEl) return;
+        userScrolled = false;
         if (moveWindowToTail()) {
             isAtBottom = true;
             void tick().then(() => {
@@ -2946,6 +2964,7 @@
     // bottom-sticking, backfill's own scroll preservation, or a jump animation.
     let anchorEl: HTMLElement | null = null;
     let anchorOffset = 0;
+    let anchorScrollTop = 0;
 
     // scrollTop captured when a touch message-selection appeared; the baseline the
     // scroll-dismiss delta is measured from. Adjusted by restoreScrollAnchor so a
@@ -2956,7 +2975,10 @@
         return (
             !!scrollEl &&
             !stickToBottom &&
-            !loadingOlder &&
+            // Where shifts are cancelled here, that has to go on while history
+            // loads: scrolling back loads nearly all the time, and rows keep
+            // mounting above the view meanwhile.
+            (!loadingOlder || !nativeAnchoring) &&
             intervalId === undefined &&
             jumpingToEventId === null
         );
@@ -3039,7 +3061,8 @@
         anchorEl = found;
         // Kept in content coordinates (offset + scrollTop), so a user scroll
         // that lands before the next scroll event isn't mistaken for a shift.
-        anchorOffset = foundOffset + scrollEl.scrollTop;
+        anchorScrollTop = scrollEl.scrollTop;
+        anchorOffset = foundOffset + anchorScrollTop;
     }
 
     // If the anchored message moved (content above/within it changed size),
@@ -3074,8 +3097,17 @@
             if (++correctionsThisFrame > MAX_CORRECTIONS_PER_FRAME) return;
             if (correctionsThisFrame === 1)
                 requestAnimationFrame(() => (correctionsThisFrame = 0));
+            // Rows shorter than estimated can leave too little below the view
+            // near the bottom, and the browser moves the position up to fit.
+            const at = scrollEl!.scrollTop;
+            const pulledUp =
+                delta < 0 &&
+                at < anchorScrollTop &&
+                scrollEl!.scrollHeight - at - scrollEl!.clientHeight < 1;
             // Usually absorbed by the top spacer without scrolling at all.
             const scrolled = cancelShift(delta);
+            if (pulledUp)
+                scrollEl!.scrollTop = Math.min(anchorScrollTop, at - delta);
             // What scrolling covered is still off in content coordinates:
             // move the baseline so it isn't corrected again.
             anchorOffset += scrolled;
@@ -3086,11 +3118,35 @@
         }
     }
 
+    let lastScrollHeight = 0;
+    // Touch, wheel or keys since the view was last flush with the bottom.
+    let userScrolled = false;
+
     function onScroll() {
         if (!scrollEl) return;
         const { scrollTop, clientHeight, scrollHeight } = scrollEl;
         const wasAtBottom = isAtBottom;
-        const nowAtBottom = isNearBottom(scrollTop, clientHeight, scrollHeight);
+        let nowAtBottom = isNearBottom(scrollTop, clientHeight, scrollHeight);
+        // At the bottom, content that changes size moves the position too, and
+        // the event can arrive when more has been added below (images loading
+        // one after another). That looks like having scrolled up, and without
+        // native anchoring the view was left there. Leave the bottom only if
+        // the user scrolled, or if nothing changed size.
+        if (
+            !nativeAnchoring &&
+            stickToBottom &&
+            !nowAtBottom &&
+            !userScrolled &&
+            scrollHeight !== lastScrollHeight &&
+            intervalId === undefined &&
+            jumpingToEventId === null
+        ) {
+            nowAtBottom = true;
+            scrollEl.scrollTop = scrollHeight;
+        }
+        lastScrollHeight = scrollHeight;
+        if (!touching && scrollHeight - scrollTop - clientHeight < 2)
+            userScrolled = false;
         // Scrolled there in one go (scrollbar, End key).
         if (nowAtBottom && !wasAtBottom) moveWindowToTail();
         isAtBottom = nowAtBottom;
@@ -3269,9 +3325,10 @@
         try {
             if (isContextView && contextWindow) {
                 const limit = nextBackfillLimit(
-                    BACKFILL_BUFFER_ROWS - rowsAboveViewport(),
+                    olderBufferRows - rowsAboveViewport(),
                     contextBackRatio,
                     contextBackEmptyStreak,
+                    olderPageRows,
                 );
                 const prevCount = contextMessages?.length ?? 0;
                 await paginateContextWindow(contextWindow, false, limit);
@@ -3311,9 +3368,10 @@
                         eventsRequested = 30;
                     } else {
                         eventsRequested = nextBackfillLimit(
-                            BACKFILL_BUFFER_ROWS - rowsAboveViewport(),
+                            olderBufferRows - rowsAboveViewport(),
                             visibleRatio,
                             emptyStreak,
+                            olderPageRows,
                         );
                         hasMore = await loadPreviousMessages(
                             room,
@@ -3323,9 +3381,10 @@
                     }
                 } else {
                     eventsRequested = nextBackfillLimit(
-                        BACKFILL_BUFFER_ROWS - rowsAboveViewport(),
+                        olderBufferRows - rowsAboveViewport(),
                         visibleRatio,
                         emptyStreak,
+                        olderPageRows,
                     );
                     hasMore = await loadPreviousMessages(room, eventsRequested);
                     if (room.roomId !== rid) return;
@@ -3375,11 +3434,17 @@
                 prevTop !== undefined
             ) {
                 const el = scrollEl.querySelector(`[data-event-id="${refId}"]`);
-                // Native anchoring usually leaves nothing to fix; skip the
-                // no-op write, since any programmatic scroll can cut off a
-                // running wheel or fling animation.
+                // Native anchoring, or restoreScrollAnchor without it, usually
+                // leaves nothing to fix; skip the no-op write, since any
+                // programmatic scroll can cut off a running wheel or fling
+                // animation. cancelShift avoids one where it can.
                 const shift = el ? el.getBoundingClientRect().top - prevTop : 0;
-                if (shift >= 1 || shift <= -1) scrollEl.scrollTop += shift;
+                if (!nativeAnchoring && stickToBottom) {
+                    scrollEl.scrollTop = scrollEl.scrollHeight;
+                } else if (shift >= 1 || shift <= -1) {
+                    cancelShift(shift);
+                    captureScrollAnchor();
+                }
             }
         } finally {
             // Only release the lock for our own room. On a mid-load switch the
@@ -3667,6 +3732,13 @@
 
     // Messages loaded above the viewport, i.e. what the user can scroll up
     // into without waiting.
+    const olderBufferRows = nativeAnchoring
+        ? BACKFILL_BUFFER_ROWS
+        : BACKFILL_BUFFER_ROWS_SPACER;
+    const olderPageRows = nativeAnchoring
+        ? BACKFILL_ROWS_PER_PAGE
+        : BACKFILL_ROWS_PER_PAGE_SPACER;
+
     function rowsAboveViewport(): number {
         if (!scrollEl) return 0;
         // Rows before the window are all above it.
@@ -3706,8 +3778,7 @@
     // joins the old rule stopped after a single visible message.
     function needsOlderMessages(): boolean {
         return (
-            isTopSentinelNearViewport() ||
-            rowsAboveViewport() < BACKFILL_BUFFER_ROWS
+            isTopSentinelNearViewport() || rowsAboveViewport() < olderBufferRows
         );
     }
 
@@ -3839,6 +3910,7 @@
         // scrolling: settling then would yank the view under it.
         const onTouchStart = () => {
             touching = true;
+            userScrolled = true;
             clearTimeout(settleTimer);
         };
         const onTouchEnd = (e: TouchEvent) => {
@@ -3851,6 +3923,10 @@
         // Chromium wait for the main thread before scrolling each notch, so
         // scrolling stuttered whenever history or rows were loading.
         root.addEventListener("wheel", stopScrollIntoView, { passive: true });
+        const onScrollInput = () => (userScrolled = true);
+        const scrollInputs = ["wheel", "pointerdown", "keydown"];
+        for (const type of scrollInputs)
+            root.addEventListener(type, onScrollInput, { passive: true });
         root.addEventListener("touchstart", onTouchStart, { passive: true });
         root.addEventListener("touchend", onTouchEnd, { passive: true });
         root.addEventListener("touchcancel", onTouchEnd, { passive: true });
@@ -3858,6 +3934,8 @@
             mo.disconnect();
             root.removeEventListener("load", onMediaLoad, true);
             root.removeEventListener("wheel", stopScrollIntoView);
+            for (const type of scrollInputs)
+                root.removeEventListener(type, onScrollInput);
             root.removeEventListener("touchstart", onTouchStart);
             root.removeEventListener("touchend", onTouchEnd);
             root.removeEventListener("touchcancel", onTouchEnd);
@@ -4388,6 +4466,7 @@
             aria-label={t("messageArea.messageTimeline")}
             aria-live="off"
             class="overflow-y-auto overflow-x-hidden flex flex-1 flex-col *:[overflow-anchor:none]"
+            style:overflow-anchor={nativeAnchoring ? undefined : "none"}
         >
             <!-- Pushes a short timeline down so it hugs the composer, like
                  flex-col-reverse used to. -->
