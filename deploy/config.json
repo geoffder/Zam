@@ -1,5 +1,7 @@
 {
     "default_homeserver": "https://shakeandwake.xyz",
+    "disable_custom_homeserver": true,
+    "disable_registration": true,
     "webpush_vapid_public_key": "",
     "update_check": false,
     "shared_emoji_room": "#emoji:matrix.shakeandwake.xyz"
