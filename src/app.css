@@ -1224,13 +1224,6 @@ details[open] > summary > .disclosure-arrow {
         background-color: var(--zam-bg);
         pointer-events: auto;
     }
-    /* iOS keeps twice as much clear as its home indicator takes. Android needs
-       all of it, its navigation buttons can be there. */
-    @supports (-webkit-touch-callout: none) {
-        .pb-composer {
-            --composer-gap: max(0.5rem, min(1rem, var(--safe-bottom)));
-        }
-    }
 
     .pt-safe {
         padding-top: env(safe-area-inset-top, 0px);
