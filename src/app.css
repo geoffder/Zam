@@ -1213,6 +1213,9 @@ details[open] > summary > .disclosure-arrow {
         --composer-gap: max(0.5rem, var(--safe-bottom));
         padding-bottom: var(--composer-gap);
     }
+    [data-keyboard-open] .pb-composer {
+        --composer-gap: 0.625rem;
+    }
     /* Only a cut-off strip of text would show there, so it is solid, up to where
        the box's corners start. */
     .pb-composer::before {
