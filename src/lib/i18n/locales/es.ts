@@ -137,6 +137,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "aboutSettings.failedToCheckForUpdates":
         "No se pudieron buscar actualizaciones.",
     "aboutSettings.sourceCodeOnGitHub": "Código fuente en GitHub",
+    "aboutSettings.pushGatewaySource":
+        "Código fuente de la pasarela push (Zygnal)",
     "links.website": "Sitio web",
     "links.github": "GitHub",
     "links.downloadApps": "Descargar las aplicaciones",
@@ -2015,6 +2017,21 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Este dispositivo no recibe avisos push: no se pueden enviar por esta ruta. Elige otra.",
     "pushRoute.shell":
         "Este dispositivo no recibe avisos push: la app instalada es demasiado antigua para descifrarlos. Actualízala o elige otra ruta.",
+    "pushRoute.autoHintFcm":
+        "Directa si tu servidor la ofrece y funciona. Si no, el relay. Si los avisos cifrados no llegan a tiempo a este dispositivo, los de Google.",
+    "pushRoute.fcm": "Google (Firebase), sin cifrar",
+    "pushRoute.fcmHint":
+        "Tu servidor → relay → Google → este dispositivo. Tanto el relay ({host}) como Google pueden leerlos.",
+    "pushRoute.slow":
+        "El relay no marca sus avisos cifrados como urgentes, así que pueden llegar tarde mientras este dispositivo está en reposo. Si ocurre, elige otra ruta.",
+    "pushRoute.slowDirect":
+        "Tu servidor no marca los push directos como urgentes, así que pueden llegar tarde mientras este dispositivo está en reposo. La ruta automática usa el relay en su lugar.",
+    "pushRoute.lost":
+        "El aviso de prueba cifrado del relay no llegó, así que puede que no recibas notificaciones por esta ruta. Elige otra.",
+    "pushRoute.noAddress":
+        "Google no dio a este dispositivo una dirección para avisos cifrados, así que no recibe ninguno por esta ruta. Elige otra.",
+    "pushRoute.plain":
+        "Los avisos cifrados no llegan a tiempo a este dispositivo, así que Zam usa los de Google, que no están cifrados. Lo intentará de nuevo más tarde.",
     "pushRoute.switchFailed": "No se pudo cambiar la ruta de los avisos push",
     "notificationSettings.thisDevice": "Este dispositivo",
     "notificationSettings.systemPermission": "Permiso del sistema",

@@ -140,6 +140,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "aboutSettings.failedToCheckForUpdates":
         "Impossible de rechercher des mises à jour.",
     "aboutSettings.sourceCodeOnGitHub": "Code source sur GitHub",
+    "aboutSettings.pushGatewaySource":
+        "Code source de la passerelle push (Zygnal)",
     "links.website": "Site web",
     "links.github": "GitHub",
     "links.downloadApps": "Télécharger les applications",
@@ -1971,6 +1973,21 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Cet appareil ne reçoit aucun push : ils ne peuvent pas être envoyés par ce trajet. Choisissez-en un autre.",
     "pushRoute.shell":
         "Cet appareil ne reçoit aucun push : l’app installée est trop ancienne pour les déchiffrer. Mettez-la à jour ou choisissez un autre trajet.",
+    "pushRoute.autoHintFcm":
+        "Direct si votre serveur le propose et que cela fonctionne. Sinon, le relais. Si les pushs chiffrés n’arrivent pas à temps sur cet appareil, ceux de Google.",
+    "pushRoute.fcm": "Google (Firebase), non chiffré",
+    "pushRoute.fcmHint":
+        "Votre serveur → relais → Google → cet appareil. Le relais ({host}) et Google peuvent tous deux les lire.",
+    "pushRoute.slow":
+        "Le relais ne marque pas ses pushs chiffrés comme urgents : ils peuvent arriver en retard quand cet appareil est en veille. Si c’est le cas, choisissez un autre trajet.",
+    "pushRoute.slowDirect":
+        "Votre serveur ne marque pas les push directs comme urgents ; ils peuvent donc arriver en retard quand cet appareil est en veille. Le mode automatique utilise le relais à la place.",
+    "pushRoute.lost":
+        "Le push de test chiffré du relais n’est pas arrivé : vous risquez de ne recevoir aucune notification par ce trajet. Choisissez-en un autre.",
+    "pushRoute.noAddress":
+        "Google n’a pas donné à cet appareil d’adresse pour les pushs chiffrés : il n’en reçoit aucun par ce trajet. Choisissez-en un autre.",
+    "pushRoute.plain":
+        "Les pushs chiffrés n’arrivent pas à temps sur cet appareil. Zam utilise donc ceux de Google, qui ne sont pas chiffrés, et réessaiera plus tard.",
     "pushRoute.switchFailed": "Impossible de changer le trajet des pushs",
     "notificationSettings.thisDevice": "Cet appareil",
     "notificationSettings.systemPermission": "Autorisation système",

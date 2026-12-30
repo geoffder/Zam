@@ -134,6 +134,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "aboutSettings.installFailed": "Falha na instalação",
     "aboutSettings.failedToCheckForUpdates": "Falha ao verificar atualizações.",
     "aboutSettings.sourceCodeOnGitHub": "Código-fonte no GitHub",
+    "aboutSettings.pushGatewaySource":
+        "Código-fonte do gateway de push (Zygnal)",
     "links.website": "Site",
     "links.github": "GitHub",
     "links.downloadApps": "Baixar os aplicativos",
@@ -2116,6 +2118,21 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Este dispositivo não recebe pushes: eles não podem ser enviados por esta rota. Escolha outra.",
     "pushRoute.shell":
         "Este dispositivo não recebe pushes: o app instalado é antigo demais para descriptografá-los. Atualize-o ou escolha outra rota.",
+    "pushRoute.autoHintFcm":
+        "Direta se o seu servidor oferecer e funcionar. Caso contrário, a retransmissão. Se os pushes criptografados não chegarem a tempo neste dispositivo, os do Google.",
+    "pushRoute.fcm": "Google (Firebase), sem criptografia",
+    "pushRoute.fcmHint":
+        "Seu servidor → retransmissão → Google → este dispositivo. A retransmissão ({host}) e o Google podem lê-los.",
+    "pushRoute.slow":
+        "A retransmissão não marca os pushes criptografados como urgentes, então eles podem atrasar enquanto este dispositivo está em repouso. Se isso acontecer, escolha outra rota.",
+    "pushRoute.slowDirect":
+        "Seu servidor não marca os pushes diretos como urgentes, então eles podem chegar atrasados enquanto este dispositivo está em repouso. O modo automático usa a retransmissão no lugar.",
+    "pushRoute.lost":
+        "O push de teste criptografado da retransmissão não chegou, então talvez você não receba notificações por esta rota. Escolha outra.",
+    "pushRoute.noAddress":
+        "O Google não deu a este dispositivo um endereço para pushes criptografados, então ele não recebe nenhum por esta rota. Escolha outra.",
+    "pushRoute.plain":
+        "Os pushes criptografados não chegam a tempo neste dispositivo, então o Zam usa os do Google, que não são criptografados. Ele tentará de novo mais tarde.",
     "pushRoute.switchFailed": "Não foi possível mudar a rota dos pushes",
     "notificationSettings.thisDevice": "Este dispositivo",
     "notificationSettings.systemPermission": "Permissão do sistema",

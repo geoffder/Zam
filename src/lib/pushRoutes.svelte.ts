@@ -13,13 +13,17 @@ import {
     parsePushRoutePref,
     PUBLIC_PUSH_GATEWAY,
     pusherSpec,
+    relayTestDue,
+    relayTestRequest,
     routeVapid,
     serverWebPush,
     type PushAddress,
     type PushRoute,
     type PushRoutePref,
+    type RelayTest,
     type ServerWebPush,
 } from "$lib/utils/pushRoute";
+import { testRelayPush } from "$lib/unifiedPush";
 import {
     readScoped,
     removeScoped,
@@ -37,6 +41,10 @@ const SERVER_KEY = "pushServerWebPush";
 /** When its test push last did not arrive, and for which server key. */
 const FAILED_KEY = "pushDirectFailed";
 
+/** How the last test push through the relay came. For the whole device: it says
+ *  something of the relay and of Google, not of an account. */
+const RELAY_TEST_KEY = "pushRelayTest";
+
 const CAPABILITIES_TIMEOUT_MS = 8000;
 const RETRY_DIRECT_AFTER_MS = 24 * 60 * 60_000;
 // The homeserver sends its test push at once. A minute in all.
@@ -53,9 +61,20 @@ function readPref(): PushRoutePref {
 /** Why pushes of the open account do not take the chosen route.
  *  `unsupported`: its homeserver has no Web Push. `mixed`: this browser has
  *  accounts on several homeservers. `unconfirmed`: the test push did not
- *  arrive. `shell`: the installed app is too old to decrypt. */
+ *  arrive. `shell`: the installed app is too old to decrypt. With Google:
+ *  `slow` and `lost` are how the relay's test push came, `noAddress` that Google
+ *  gave none for Web Push, and `plain` that Automatic therefore uses plain FCM.
+ *  `slowDirect`: the homeserver's own would come late (ServerWebPush.slow). */
 export type PushRouteProblem =
-    "unsupported" | "mixed" | "unconfirmed" | "shell";
+    | "unsupported"
+    | "mixed"
+    | "unconfirmed"
+    | "shell"
+    | "slow"
+    | "lost"
+    | "noAddress"
+    | "plain"
+    | "slowDirect";
 
 export const pushRouteState = $state<{
     pref: PushRoutePref;
@@ -87,6 +106,11 @@ export function setPushRoutePref(pref: PushRoutePref): void {
     // Picking a route is asking for it to be tried.
     for (const { userId } of accountsState.registry.accounts)
         removeScoped(FAILED_KEY, userId);
+    try {
+        localStorage.removeItem(RELAY_TEST_KEY);
+    } catch {
+        // Tried again within a day.
+    }
 }
 
 /** Requests to an account's homeserver: over the client for the open one. */
@@ -116,7 +140,10 @@ export function serverOf(userId: string): ServerWebPush | null {
 
 /** Ask every account's homeserver. One that does not answer counts as it did
  *  the last time, so that an outage changes no route. */
-export async function loadServers(client: MatrixClient): Promise<void> {
+export async function loadServers(
+    client: MatrixClient,
+    google = false,
+): Promise<void> {
     const userIds = new Set(
         accountsState.registry.accounts.map((a) => a.userId),
     );
@@ -139,6 +166,8 @@ export async function loadServers(client: MatrixClient): Promise<void> {
                     ),
                 ]);
                 const server = serverWebPush(answer.capabilities);
+                if (server && google && (await isContinuwuity(userId, client)))
+                    server.slow = true;
                 servers.set(userId, server);
                 writeScoped(SERVER_KEY, userId, JSON.stringify(server));
             } catch {
@@ -147,6 +176,21 @@ export async function loadServers(client: MatrixClient): Promise<void> {
         }),
     );
     pushRouteState.directOffered = !!open && !!serverOf(open);
+}
+
+async function isContinuwuity(
+    userId: string,
+    client: MatrixClient,
+): Promise<boolean> {
+    const timeout = new Promise<null>((resolve) =>
+        setTimeout(() => resolve(null), CAPABILITIES_TIMEOUT_MS),
+    );
+    // Other servers don't know the path.
+    const answer = await Promise.race([
+        askAs(userId, client)("/_continuwuity/server_version"),
+        timeout,
+    ]).catch(() => null);
+    return answer?.name === "continuwuity";
 }
 
 function storedServer(userId: string): ServerWebPush | null {
@@ -178,9 +222,64 @@ function noteDirectFailed(userId: string): void {
     );
 }
 
+const relayId = () => `${webPushGatewayUrl()} ${vapidPublicKey()}`;
+
+function lastRelayTest(): RelayTest | null {
+    try {
+        return JSON.parse(localStorage.getItem(RELAY_TEST_KEY) ?? "null");
+    } catch {
+        return null;
+    }
+}
+
+/** How the test push through the relay in use came; null before there was one. */
+function relayResult() {
+    const last = lastRelayTest();
+    return last?.relay === relayId() ? last.result : null;
+}
+
+/**
+ * Before pushes through Google go by the relay, see that they come, and as
+ * urgent ones. True when a test was made, so that routes may have changed.
+ */
+export async function testRelayIfDue(address: PushAddress): Promise<boolean> {
+    if (
+        !address.p256dh ||
+        !address.auth ||
+        !address.vapid ||
+        address.vapid !== vapidPublicKey() ||
+        !relayTestDue(lastRelayTest(), relayId(), Date.now())
+    )
+        return false;
+    const relay = relayId();
+    const nonce = crypto.randomUUID();
+    const result = await testRelayPush({
+        userId: address.userId,
+        url: webPushGatewayUrl(),
+        nonce,
+        body: relayTestRequest(address, webPushAppId(), nonce),
+    }).catch(() => "unsent" as const);
+    // Says nothing of the pushes: what was known stays.
+    if (result === "unsent") return false;
+    const test: RelayTest = { relay, result, at: Date.now() };
+    try {
+        localStorage.setItem(RELAY_TEST_KEY, JSON.stringify(test));
+    } catch {
+        return false;
+    }
+    return true;
+}
+
+const isGoogle = (address: PushAddress | undefined) =>
+    address?.fcmToken !== undefined;
+
 const decrypts = (address: PushAddress | undefined) =>
     // Not registered yet: the shell will say.
     !address || !!(address.p256dh && address.auth);
+
+/** Whether Automatic passes over the homeserver's own Web Push. */
+const skipsDirect = (userId: string, address?: PushAddress) =>
+    directFailed(userId) || (isGoogle(address) && !!serverOf(userId)?.slow);
 
 /** The route of an account's UnifiedPush registration. */
 export function unifiedPushRoute(
@@ -189,12 +288,18 @@ export function unifiedPushRoute(
 ): PushRoute | null {
     return chooseRoute(pushRouteState.pref, {
         server: serverOf(userId),
-        directFailed: directFailed(userId),
+        directFailed: skipsDirect(userId, address),
         decrypts: decrypts(address),
-        relay: !!vapidPublicKey(),
-        ownGateway: address?.gateway
-            ? address.gateway !== PUBLIC_PUSH_GATEWAY
-            : null,
+        relay:
+            !!vapidPublicKey() &&
+            (!isGoogle(address) ||
+                pushRouteState.pref === "relay" ||
+                relayResult() === "ok"),
+        ownGateway: isGoogle(address)
+            ? false
+            : address?.gateway
+              ? address.gateway !== PUBLIC_PUSH_GATEWAY
+              : null,
         plain: true,
     });
 }
@@ -204,6 +309,21 @@ export function unifiedPushVapid(
     userId: string,
     address?: PushAddress,
 ): string | null {
+    if (isGoogle(address)) {
+        // Google gives no address without a key. When pushes come plain, it is
+        // the relay's, to try that with.
+        const direct = chooseRoute(pushRouteState.pref, {
+            server: serverOf(userId),
+            directFailed: skipsDirect(userId, address),
+            decrypts: true,
+            relay: true,
+            ownGateway: false,
+            plain: true,
+        });
+        return direct === "direct"
+            ? (serverOf(userId)?.vapid ?? null)
+            : vapidPublicKey();
+    }
     return routeVapid(
         unifiedPushRoute(userId, address),
         serverOf(userId),
@@ -242,10 +362,11 @@ export function accountPusher(
     return {
         userId,
         pusher,
-        confirmed: async () => {
+        confirmed: async (again) => {
             const done = await isConfirmed(
                 askAs(userId, client),
                 pusher.pushkey,
+                again,
             );
             if (done) return true;
             // The homeserver could not be asked, which says nothing of its push.
@@ -267,7 +388,11 @@ export function accountPusher(
 
 /** The test push is answered where it arrives (UnifiedPushService.java,
  *  static/sw.js, confirmDirect below); the homeserver knows whether it was. */
-async function isConfirmed(ask: Ask, pushkey: string): Promise<boolean | null> {
+async function isConfirmed(
+    ask: Ask,
+    pushkey: string,
+    again: () => Promise<unknown>,
+): Promise<boolean | null> {
     let answered = false;
     for (const delay of CONFIRM_POLL_MS) {
         await new Promise((resolve) => setTimeout(resolve, delay));
@@ -275,11 +400,10 @@ async function isConfirmed(ask: Ask, pushkey: string): Promise<boolean | null> {
             () => ({ pushers: null }),
         );
         answered = Array.isArray(pushers);
-        if (
-            Array.isArray(pushers) &&
-            pushers.some((p) => p?.pushkey === pushkey && p.activated === true)
-        )
-            return true;
+        if (!Array.isArray(pushers)) continue;
+        const own = pushers.find((p) => p?.pushkey === pushkey);
+        if (own?.activated === true) return true;
+        if (!own) await again().catch(() => {});
     }
     return answered ? false : null;
 }
@@ -307,11 +431,23 @@ export function showRoute(
     Object.assign(pushRouteState, { route, address, problem, confirming });
 }
 
-/** Automatic took another route because the direct one did not work. */
+/** Automatic took another route because the direct one did not work, or the
+ *  route in use has a problem of its own. */
 export function fallbackProblem(
     userId: string,
     route: PushRoute,
+    address?: PushAddress,
 ): PushRouteProblem | null {
+    if (isGoogle(address)) {
+        if (route === "direct" && serverOf(userId)?.slow) return "slowDirect";
+        const result = relayResult();
+        const failed = result === "slow" || result === "lost" ? result : null;
+        if (route === "relay" && failed) return failed;
+        if (route === "gateway" && pushRouteState.pref === "auto" && failed)
+            return "plain";
+        if (pushRouteState.pref === "auto" && serverOf(userId)?.slow)
+            return "slowDirect";
+    }
     return route !== "direct" &&
         pushRouteState.pref === "auto" &&
         serverOf(userId) &&

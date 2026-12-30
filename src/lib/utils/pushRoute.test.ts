@@ -5,6 +5,7 @@ import {
     parsePushRoutePref,
     pushProtection,
     pusherSpec,
+    relayTestDue,
     routeHops,
     routeVapid,
     serverWebPush,
@@ -181,6 +182,15 @@ describe("routeHops", () => {
         expect(pushProtection(fixedHops("applePwa", {}))).toBe("partial");
     });
 
+    it("calls Google by its name", () => {
+        const endpoint = "https://fcm.googleapis.com/fcm/send/abc";
+        expect(routeHops("relay", { endpoint })[2]).toEqual({
+            role: "Google",
+            host: "fcm.googleapis.com",
+            sees: "sealed",
+        });
+    });
+
     it("knows the services without a choice", () => {
         const roles = (route: Parameters<typeof fixedHops>[0]) =>
             fixedHops(route, {}).map((h) => `${h.role}:${h.sees}`);
@@ -191,5 +201,43 @@ describe("routeHops", () => {
             "device:full",
         ]);
         expect(roles("applePwa")[2]).toBe("Apple:sealed");
+    });
+});
+
+describe("addresses from Google", () => {
+    const google = { ...address, gateway: ids.relayUrl };
+
+    it("send plain messages to the FCM token", () => {
+        const plain = { ...google, fcmToken: "TOKEN" };
+        expect(pusherSpec("gateway", plain, ids)).toMatchObject({
+            app_id: "app",
+            pushkey: "TOKEN",
+            data: { url: ids.relayUrl },
+        });
+        expect(pusherSpec("relay", plain, ids)?.pushkey).toBe("KEY");
+    });
+
+    it("have no plain pusher before there is a token", () => {
+        expect(
+            pusherSpec("gateway", { ...google, fcmToken: null }, ids),
+        ).toBeNull();
+    });
+});
+
+describe("relayTestDue", () => {
+    const DAY = 24 * 60 * 60_000;
+    const test = { relay: "r", result: "ok", at: 0 } as const;
+
+    it("tries again after a week, or a day when it failed", () => {
+        expect(relayTestDue(null, "r", 0)).toBe(true);
+        expect(relayTestDue(test, "r", 6 * DAY)).toBe(false);
+        expect(relayTestDue(test, "r", 8 * DAY)).toBe(true);
+        const slow = { ...test, result: "slow" } as const;
+        expect(relayTestDue(slow, "r", DAY / 2)).toBe(false);
+        expect(relayTestDue(slow, "r", 2 * DAY)).toBe(true);
+    });
+
+    it("tries another relay at once", () => {
+        expect(relayTestDue(test, "other", 1)).toBe(true);
     });
 });
