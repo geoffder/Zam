@@ -1216,6 +1216,13 @@ details[open] > summary > .disclosure-arrow {
     [data-keyboard-open] .pb-composer {
         --composer-gap: 0.625rem;
     }
+    /* iOS 26 (the first with anchor-name) floats a bar with arrows and a check mark
+       above the keyboard, which a web page can't remove. It has that gap already. */
+    @supports (-webkit-touch-callout: none) and (anchor-name: --a) {
+        [data-keyboard-open] .pb-composer {
+            --composer-gap: 0px;
+        }
+    }
     /* Only a cut-off strip of text would show there, so it is solid, up to where
        the box's corners start. */
     .pb-composer::before {
