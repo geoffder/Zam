@@ -1,5 +1,5 @@
 // A custom emoji shows in the message box in place of its code, and typing, deleting,
-// copying and sending around it work. Needs the emoji of the shared emoji room.
+// copying and sending around it work. Needs the emoji of the test space.
 import {
     api,
     composer,
@@ -16,7 +16,7 @@ const room = encodeURIComponent(seed.rooms.random);
 await api(
     token,
     "PUT",
-    `/rooms/${encodeURIComponent(seed.emojiRoom)}/state/m.room.image_pack/main`,
+    `/rooms/${encodeURIComponent(seed.space)}/state/m.room.image_pack/main`,
     seed.emojiPack,
 );
 

@@ -1285,18 +1285,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.avatarReady":
         "Значок загружен, сохраните, чтобы применить.",
     "sharedPackSettings.yourPackDetails": "Сведения о вашем наборе",
-    "sharedPackSettings.serverPacks": "Общие для всех на этом сервере",
-    "sharedPackSettings.serverPacksHint":
-        "Все на этом сервере могут использовать их в любой комнате. Включать ничего не нужно.",
-    "sharedPackSettings.setUp": "Настроить общие эмодзи",
-    "sharedPackSettings.setUpHint":
-        "Эмодзи и стикеры, доступные всем на этом сервере. Их ещё никто не настроил. Тот, кто это сделает, будет ими управлять и сможет разрешить другим добавлять новые.",
-    "sharedPackSettings.setUpFailed": "Не удалось настроить общие эмодзи",
-    "sharedPackSettings.whoCanAdd": "Кто может добавлять эмодзи",
-    "sharedPackSettings.everyoneCanAdd": "Все могут добавлять эмодзи",
-    "sharedPackSettings.addPerson": "Разрешить кому-то добавлять эмодзи…",
-    "sharedPackSettings.addPersonHint":
-        "Здесь можно найти тех, кто уже открывал Zam.",
     "sharedPackSettings.enabledEverywhere":
         "Наборы, включённые во всех комнатах",
     "sharedPackSettings.enabledEverywhereHint":
@@ -4257,7 +4245,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "Этот домашний сервер не поддерживает sliding sync, поэтому используется классическая синхронизация.",
     "client.notLoggedIn": "Вход не выполнен",
-    "client.sharedEmojiRoom": "Общие эмодзи",
     "client.creatorsNeedRoomV12":
         "Дополнительным создателям нужна комната версии 12 или новее, а этот сервер её не предоставляет.",
     "client.oauthProviderChanged":

@@ -4,7 +4,7 @@
  * `matrix-widget-api` and `ZamWidgetDriver` before a widget is opened.
  */
 import { RoomStateEvent, type MatrixEvent } from "matrix-js-sdk";
-import { getPickableRooms, getRoomDisplayName } from "$lib/matrix/client";
+import { getRoomDisplayName, getRooms } from "$lib/matrix/client";
 import { approveOwnWidget } from "$lib/stores/widgets.svelte";
 import {
     captureClient,
@@ -97,7 +97,7 @@ export function canManageWidgets(roomId: string): boolean {
  * sorted by name. Used by pickers that add a widget to a chosen room.
  */
 export function listWidgetTargetRooms(): { roomId: string; name: string }[] {
-    return getPickableRooms()
+    return getRooms()
         .filter((r) => canManageWidgets(r.roomId))
         .map((r) => ({ roomId: r.roomId, name: getRoomDisplayName(r) }))
         .sort((a, b) => a.name.localeCompare(b.name));

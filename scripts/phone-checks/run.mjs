@@ -91,7 +91,6 @@ function prepareSite() {
             default_homeserver: `http://127.0.0.1:${SLOW_PORT}`,
             webpush_vapid_public_key: "",
             update_check: false,
-            shared_emoji_room: `#emoji:${SERVER_NAME}`,
             disable_federation: true,
             appearance: {
                 floating_message_box: true,

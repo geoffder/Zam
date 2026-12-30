@@ -5,12 +5,9 @@
         addRoomEmote,
         addUserEmoji,
         addUserSticker,
-        ensureRoomFullState,
         getAvailableRoomEmotePacks,
         getRoom,
-        getSharedEmojiRoom,
         getUserEmotePack,
-        getWritableSharedPacks,
         uploadContent,
     } from "$lib/matrix/client";
     import { roomsState } from "$lib/stores/rooms.svelte";
@@ -47,8 +44,7 @@
 
     interface Props {
         kind: "emoji" | "sticker";
-        /** The room whose packs are offered besides the personal and the server's
-         *  shared ones; null for none. */
+        /** The room whose packs are offered; null when only the personal pack is. */
         roomId: string | null;
         /** Runs after an image is added. Not called when the dialog was closed. */
         onDone?: () => void;
@@ -89,10 +85,9 @@
     });
     const destinations = $derived.by(() => {
         void roomsState.roomsTick;
-        return packDestinations([
-            ...(room ? getAvailableRoomEmotePacks(room, true) : []),
-            ...getWritableSharedPacks(),
-        ]);
+        return room
+            ? packDestinations(getAvailableRoomEmotePacks(room, true))
+            : [];
     });
     const personalTaken = $derived.by(() => {
         void roomsState.roomsTick;
@@ -273,13 +268,6 @@
         // The tap that opened the dialog usually still counts as a gesture.
         // Where the browser blocks it, the Choose button does the same.
         fileInput?.click();
-        // Says whether we may add to its packs; not there yet with sliding sync.
-        const shared = getSharedEmojiRoom();
-        if (shared)
-            void ensureRoomFullState(shared).then(
-                () => roomsState.roomsTick++,
-                () => {},
-            );
     });
 
     onDestroy(() => {

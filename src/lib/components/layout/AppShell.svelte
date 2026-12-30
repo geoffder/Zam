@@ -341,9 +341,6 @@
         onThreadNameChange,
         onPermissionStateChanged,
         onMentionGroupsChanged,
-        onRoomPacksChanged,
-        ensureSharedEmojiRoom,
-        isSharedEmojiRoom,
         onThreadSummaryChange,
         clearReadThreadCounts,
         onTimelineEvent,
@@ -1514,7 +1511,6 @@
         // (the master push rule only silences the server's pushes).
         if (settingsState.doNotDisturb) return notShown("Do Not Disturb");
         if (hiddenSender(event.getSender())) return;
-        if (isSharedEmojiRoom(room.roomId)) return;
         // A hidden-history placeholder ("_") shows its real text only once the
         // edit carrying it arrives: wait up to 3 s, then fall back to the
         // generic "sent a message" body. Never the "_".
@@ -2839,26 +2835,6 @@
                 listingWarmTimer = setTimeout(warm, 15_000);
             else void warmSpaceListings();
         }, 15_000);
-        // Join the deployment's shared emoji room, once the room list says
-        // whether the account is already in it. Offline starts try again.
-        let sharedEmojiTries = 0;
-        let sharedEmojiTimer = setTimeout(function join() {
-            if (isRoomListLoading()) {
-                sharedEmojiTimer = setTimeout(join, 1000);
-                return;
-            }
-            ensureSharedEmojiRoom().then(
-                () => roomsState.roomsTick++,
-                (err) => {
-                    console.warn("Shared emoji room not available:", err);
-                    // Most answers from the server won't change by asking again.
-                    const final =
-                        err?.errcode && err.errcode !== "M_LIMIT_EXCEEDED";
-                    if (final || ++sharedEmojiTries >= 5) return;
-                    sharedEmojiTimer = setTimeout(join, 30_000);
-                },
-            );
-        }, 1000);
         // Room updates that resolved between the first refreshRooms() and
         // this subscription (e.g. state seeding right after PREPARED) would
         // otherwise never re-derive the lists — catch up once.
@@ -3426,8 +3402,6 @@
         const unsubMentionGroups = onMentionGroupsChanged(
             () => roomsState.roomsTick++,
         );
-        // Emoji someone else adds or removes reach the pickers and suggestions.
-        const unsubRoomPacks = onRoomPacksChanged(() => roomsState.roomsTick++);
         // A message you just sent is a local echo until the server accepts it;
         // the DM preview shows it from the moment it is sent.
         const unsubLocalEcho = onLocalEchoUpdated(() => bumpUnreadTick());
@@ -3605,8 +3579,6 @@
             unsubThreadNames();
             unsubPermissions();
             unsubMentionGroups();
-            unsubRoomPacks();
-            clearTimeout(sharedEmojiTimer);
             unsubThreadSummaries();
             unsubUpdateWatch();
             stopDesktopPushOpen();

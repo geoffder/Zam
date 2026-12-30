@@ -4255,7 +4255,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "Dieser Heimserver unterstützt kein Sliding Sync, daher wird stattdessen die klassische Synchronisierung verwendet.",
     "client.notLoggedIn": "Nicht angemeldet",
-    "client.sharedEmojiRoom": "Geteilte Emojis",
     "client.creatorsNeedRoomV12":
         "Zusätzliche Ersteller erfordern Raumversion 12 oder neuer, und dieser Server bietet sie nicht an.",
     "client.oauthProviderChanged":
@@ -5545,19 +5544,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.avatarReady":
         "Symbol hochgeladen, zum Übernehmen speichern.",
     "sharedPackSettings.yourPackDetails": "Details deines Pakets",
-    "sharedPackSettings.serverPacks": "Mit allen auf diesem Server geteilt",
-    "sharedPackSettings.serverPacksHint":
-        "Alle auf diesem Server können sie in jedem Raum verwenden. Nichts muss aktiviert werden.",
-    "sharedPackSettings.setUp": "Geteilte Emojis einrichten",
-    "sharedPackSettings.setUpHint":
-        "Emojis und Sticker, die alle auf diesem Server verwenden können. Noch hat sie niemand eingerichtet. Wer das tut, verwaltet sie und kann andere welche hinzufügen lassen.",
-    "sharedPackSettings.setUpFailed":
-        "Geteilte Emojis konnten nicht eingerichtet werden",
-    "sharedPackSettings.whoCanAdd": "Wer Emojis hinzufügen kann",
-    "sharedPackSettings.everyoneCanAdd": "Alle können Emojis hinzufügen",
-    "sharedPackSettings.addPerson": "Jemanden Emojis hinzufügen lassen…",
-    "sharedPackSettings.addPersonHint":
-        "Du findest hier alle, die Zam schon einmal geöffnet haben.",
     "sharedPackSettings.enabledEverywhere": "In allen Räumen aktivierte Pakete",
     "sharedPackSettings.enabledEverywhereHint":
         "Pakete aus Räumen, in denen du bist, können in jedem Raum verwendet werden, nicht nur im Raum, dem sie gehören. Wenn du den :Namen: eines Emojis eingibst und sendest, wird sein Paket aktiviert.",

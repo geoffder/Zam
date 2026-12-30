@@ -1274,18 +1274,6 @@ export const en = {
     "imagePackEditor.removePackAvatar": "Remove icon",
     "imagePackEditor.avatarReady": "Icon uploaded, save to apply.",
     "sharedPackSettings.yourPackDetails": "Your pack details",
-    "sharedPackSettings.serverPacks": "Shared with everyone on this server",
-    "sharedPackSettings.serverPacksHint":
-        "Everyone on this server can use these in every room. There is nothing to turn on.",
-    "sharedPackSettings.setUp": "Set up shared emoji",
-    "sharedPackSettings.setUpHint":
-        "Emoji and stickers everyone on this server can use. Nobody has set them up yet. Whoever does manages them, and can let others add some.",
-    "sharedPackSettings.setUpFailed": "Couldn't set up shared emoji",
-    "sharedPackSettings.whoCanAdd": "Who can add emoji",
-    "sharedPackSettings.everyoneCanAdd": "Everyone can add emoji",
-    "sharedPackSettings.addPerson": "Let someone add emoji…",
-    "sharedPackSettings.addPersonHint":
-        "You can find people here once they have opened Zam.",
     "sharedPackSettings.enabledEverywhere": "Packs enabled in all rooms",
     "sharedPackSettings.enabledEverywhereHint":
         "Packs from rooms you are in can be used in every room, not just the room that owns them. Sending an emoji by typing its :name: enables its pack.",
@@ -4213,7 +4201,6 @@ export const en = {
     "client.thisHomeserverDoesnTSupportSliding":
         "This homeserver doesn't support sliding sync, so classic sync is being used instead.",
     "client.notLoggedIn": "Not logged in",
-    "client.sharedEmojiRoom": "Shared emoji",
     "client.creatorsNeedRoomV12":
         "Additional creators need room version 12 or newer, and this server doesn't offer it.",
     "client.oauthProviderChanged":

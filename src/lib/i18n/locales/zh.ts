@@ -1196,17 +1196,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.removePackAvatar": "移除图标",
     "imagePackEditor.avatarReady": "图标已上传，保存后生效。",
     "sharedPackSettings.yourPackDetails": "你的图片包详情",
-    "sharedPackSettings.serverPacks": "与此服务器上的所有人共享",
-    "sharedPackSettings.serverPacksHint":
-        "此服务器上的所有人都可以在任何房间使用，无需启用。",
-    "sharedPackSettings.setUp": "设置共享表情",
-    "sharedPackSettings.setUpHint":
-        "此服务器上所有人都可以使用的表情和贴纸。目前还没有人设置。设置的人将负责管理，并可以允许其他人添加。",
-    "sharedPackSettings.setUpFailed": "无法设置共享表情",
-    "sharedPackSettings.whoCanAdd": "谁可以添加表情",
-    "sharedPackSettings.everyoneCanAdd": "所有人都可以添加表情",
-    "sharedPackSettings.addPerson": "允许某人添加表情…",
-    "sharedPackSettings.addPersonHint": "打开过 Zam 的人会出现在这里。",
     "sharedPackSettings.enabledEverywhere": "在所有房间启用的图片包",
     "sharedPackSettings.enabledEverywhereHint":
         "你所在房间中的图片包可以在每个房间使用，而不仅限于拥有它们的房间。输入表情的 :名称: 并发送，就会启用它所在的图片包。",
@@ -3872,7 +3861,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "此主服务器不支持滑动同步，因此改用经典同步。",
     "client.notLoggedIn": "未登录",
-    "client.sharedEmojiRoom": "共享表情",
     "client.creatorsNeedRoomV12":
         "额外的创建者需要房间版本 12 或更高，而此服务器不提供该版本。",
     "client.oauthProviderChanged": "服务器的登录提供方已更改。请重试。",

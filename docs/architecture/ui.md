@@ -206,14 +206,6 @@ Emoji of every other joined room's packs are not in the pickers, but the compose
 listed pack or a standard emoji has (`utils/otherPacks.ts`). Sending one, or adding it in an edit, enables its
 pack for all rooms, with a toast that can undo it (`stores/packAutoEnable.ts`).
 
-A deployment can name a shared emoji room (`shared_emoji_room` in `config.json`). `ensureSharedEmojiRoom` joins it
-at start for accounts on the same server, and `getGlobalEmotePacks` lists its packs before the ones the user
-enabled, flagged `shared`, so they are on everywhere and can't be turned off. The room id is remembered per account
-(`utils/sharedEmojiRoom.ts`), so the packs are there from the first paint of the next start. The room is only
-storage and left out wherever rooms are listed (`isSharedEmojiRoom`, `getPickableRooms`), so what it needs is in
-Settings > Emotes: `ServerPackSettings` creates it, edits its packs and, through `SharedEmojiAccess`, sets who may
-add to them.
-
 Recently used emoji are the spec's `m.recent_emoji` (`stores/recentEmoji.svelte.ts`), shared with other clients:
 custom emoji are entries with their mxc URL, and entries we don't understand are kept. Zam's older
 `moe.crafty.matrix.recent_emoji` list is moved over and emptied.

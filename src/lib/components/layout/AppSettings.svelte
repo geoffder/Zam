@@ -15,7 +15,6 @@
     import AccountSettings from "$lib/components/settings/AccountSettings.svelte";
     import CustomPackSettings from "$lib/components/settings/CustomPackSettings.svelte";
     import SoundPackEditor from "$lib/components/settings/SoundPackEditor.svelte";
-    import ServerPackSettings from "$lib/components/settings/ServerPackSettings.svelte";
     import SharedPackSettings from "$lib/components/settings/SharedPackSettings.svelte";
     import VoiceAudioSettings from "$lib/components/settings/VoiceAudioSettings.svelte";
     import KeybindSettings from "$lib/components/settings/KeybindSettings.svelte";
@@ -562,7 +561,6 @@
     {:else if tab === "keybinds"}
         <KeybindSettings />
     {:else if tab === "emotes"}
-        <ServerPackSettings />
         <CustomPackSettings kind="emotes" />
         <SharedPackSettings />
         <section class="mt-8 space-y-3">

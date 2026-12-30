@@ -14,17 +14,17 @@ npm run check:phone -- --site <folder>    # test another build, to compare
 npm run check:phone -- --reset            # start over with a new server and new chats
 ```
 
-| Check        | What it does                                                                                                                                                                      |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scroll`     | Flicks back through a chat full of pictures and a mixed one. Counts each time the messages move by more than the scroll                                                           |
-| `rooms`      | Opens rooms and checks that they stay at the newest message while pictures load                                                                                                   |
-| `reply`      | Taps a quoted message from far back three times, and goes back to the newest message                                                                                              |
-| `grow`       | Types several lines, at the newest message, scrolled up and in a thread, and checks that the messages above the box stay in view and that the chat shows around it, but not below |
-| `keyboard`   | Pretends that a keyboard covers the page, also one that gets its height late, and checks that the message box shows                                                               |
-| `emoji`      | A new account joins the shared emoji room unseen, sends an emoji, and searches, renames and deletes in the settings                                                               |
-| `emojisetup` | Sets up shared emoji at an address nobody has used, adds a pack, and lets a friend and everyone add some and not. Adds one from the emoji picker                                  |
-| `compose`    | Custom emoji show in the message box in place of their code. Types, deletes, copies and sends around them                                                                         |
-| `settings`   | Opens a room's settings from the chat's menu and from its name, and goes back to the chat. Explore rooms has no server field                                                      |
+| Check      | What it does                                                                                                                                                                      |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scroll`   | Flicks back through a chat full of pictures and a mixed one. Counts each time the messages move by more than the scroll                                                           |
+| `rooms`    | Opens rooms and checks that they stay at the newest message while pictures load                                                                                                   |
+| `reply`    | Taps a quoted message from far back three times, and goes back to the newest message                                                                                              |
+| `grow`     | Types several lines, at the newest message, scrolled up and in a thread, and checks that the messages above the box stay in view and that the chat shows around it, but not below |
+| `keyboard` | Pretends that a keyboard covers the page, also one that gets its height late, and checks that the message box shows                                                               |
+| `emoji`    | Whoever joins a space can use its emoji there. Someone who manages them searches, renames and deletes some in the space's settings                                                |
+| `home`     | Home is hidden next to Direct messages while it is empty, and back with a room outside the spaces                                                                                 |
+| `compose`  | Custom emoji show in the message box in place of their code. Types, deletes, copies and sends around them                                                                         |
+| `settings` | Opens a room's settings from the chat's menu and from its name, and goes back to the chat. Explore rooms has no server field                                                      |
 
 A failed check leaves a screenshot in `~/.cache/zam-phone-checks/checks/out/`.
 

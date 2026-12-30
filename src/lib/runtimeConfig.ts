@@ -14,7 +14,6 @@ import {
     type AppearanceDefaults,
 } from "./appearanceDefaults";
 import { parseHomeLinks, type HomeLink } from "./homeLinks";
-import { parseSharedEmojiAlias } from "./utils/sharedEmojiRoom";
 
 export interface RuntimeConfig {
     /** Homeserver pre-filled on the login screen. */
@@ -45,8 +44,6 @@ export interface RuntimeConfig {
     appearance?: AppearanceDefaults;
     /** Links shown on the home page. */
     homeLinks?: HomeLink[];
-    /** Address of the room whose emoji packs everyone on the server gets. */
-    sharedEmojiRoom?: string;
 }
 
 const CACHE_KEY = "zam_runtime_config";
@@ -130,9 +127,6 @@ export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
 
     const homeLinks = parseHomeLinks(r.home_links);
     if (homeLinks.length > 0) out.homeLinks = homeLinks;
-
-    const emojiRoom = parseSharedEmojiAlias(r.shared_emoji_room);
-    if (emojiRoom) out.sharedEmojiRoom = emojiRoom;
 
     return out;
 }

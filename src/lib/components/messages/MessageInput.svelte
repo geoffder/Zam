@@ -16,7 +16,7 @@
     import { onMount, tick, untrack, type Snippet } from "svelte";
     import type { MatrixEvent, Room } from "matrix-js-sdk";
     import {
-        getPickableRooms,
+        getRooms,
         getSpaces,
         getSpaceRoomIds,
         getDirectRoomIds,
@@ -741,7 +741,7 @@
         );
         const direct = getDirectRoomIds();
         const active = roomsState.activeSpaceId;
-        return getPickableRooms()
+        return getRooms()
             .filter(
                 (r) =>
                     r.getMyMembership() === "join" &&
@@ -1003,16 +1003,15 @@
         };
     });
 
-    const emojiCandidates = $derived.by((): EmojiCandidate[] => {
-        if (emojiQuery === null) return [];
-        // Packs are room state, which mutates in place.
-        void roomsState.roomsTick;
-        return rankEmojiCandidates(
-            emojiQuery,
-            getCustomEmojis(room, roomsState.activeSpaceId),
-            emojiAll,
-        );
-    });
+    const emojiCandidates = $derived.by((): EmojiCandidate[] =>
+        emojiQuery === null
+            ? []
+            : rankEmojiCandidates(
+                  emojiQuery,
+                  getCustomEmojis(room, roomsState.activeSpaceId),
+                  emojiAll,
+              ),
+    );
 
     $effect(() => {
         if (emojiSelectedIdx >= emojiCandidates.length) emojiSelectedIdx = 0;

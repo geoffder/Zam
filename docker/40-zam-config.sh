@@ -56,8 +56,6 @@ add() {
 # Already JSON: an array of links.
 [ -n "${ZAM_HOME_LINKS:-}" ] && add home_links "$ZAM_HOME_LINKS"
 
-[ -n "${ZAM_SHARED_EMOJI_ROOM:-}" ] && add shared_emoji_room "$(json_string "$ZAM_SHARED_EMOJI_ROOM")"
-
 if [ -n "$entries" ]; then
     printf '{\n%s\n}\n' "$entries" > "$target"
 else

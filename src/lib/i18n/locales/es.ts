@@ -1181,19 +1181,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.removePackAvatar": "Quitar el icono",
     "imagePackEditor.avatarReady": "Icono subido; guarda para aplicarlo.",
     "sharedPackSettings.yourPackDetails": "Detalles de tu paquete",
-    "sharedPackSettings.serverPacks": "Compartidos con todos en este servidor",
-    "sharedPackSettings.serverPacksHint":
-        "Todos en este servidor pueden usarlos en cualquier sala. No hay que activar nada.",
-    "sharedPackSettings.setUp": "Configurar emojis compartidos",
-    "sharedPackSettings.setUpHint":
-        "Emojis y stickers que pueden usar todos en este servidor. Nadie los ha configurado todavía. Quien lo haga los administra y puede permitir que otros añadan más.",
-    "sharedPackSettings.setUpFailed":
-        "No se pudieron configurar los emojis compartidos",
-    "sharedPackSettings.whoCanAdd": "Quién puede añadir emojis",
-    "sharedPackSettings.everyoneCanAdd": "Todos pueden añadir emojis",
-    "sharedPackSettings.addPerson": "Permitir que alguien añada emojis…",
-    "sharedPackSettings.addPersonHint":
-        "Aquí encontrarás a las personas que ya hayan abierto Zam.",
     "sharedPackSettings.enabledEverywhere":
         "Paquetes activados en todas las salas",
     "sharedPackSettings.enabledEverywhereHint":
@@ -4313,7 +4300,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "Este servidor base no admite la sincronización deslizante, así que se usa la sincronización clásica.",
     "client.notLoggedIn": "No has iniciado sesión",
-    "client.sharedEmojiRoom": "Emojis compartidos",
     "client.creatorsNeedRoomV12":
         "Los creadores adicionales requieren la versión de sala 12 o posterior, y este servidor no la ofrece.",
     "client.oauthProviderChanged":

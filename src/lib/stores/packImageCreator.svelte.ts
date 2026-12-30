@@ -2,8 +2,7 @@ import { openModal } from "$lib/stores/interface.svelte";
 
 export interface PackImageCreatorRequest {
     kind: "emoji" | "sticker";
-    /** The room whose packs are offered besides the personal and the server's
-     *  shared ones; null for none. */
+    /** The room whose packs are offered; null when only the personal pack is. */
     roomId: string | null;
     /** Runs after an image is added (not when the dialog is dismissed). */
     onDone?: () => void;

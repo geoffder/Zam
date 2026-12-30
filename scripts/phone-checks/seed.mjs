@@ -209,11 +209,7 @@ export async function seed() {
             info: { w: 64, h: 64, mimetype: "image/png" },
         };
     const emojiPack = { pack: { display_name: "House set" }, images };
-    const emojiRoom = await create("Emoji", {
-        room_alias_name: "emoji",
-        power_level_content_override: { events: { "m.room.image_pack": 0 } },
-    });
-    await setState(emojiRoom, "m.room.image_pack", "main", emojiPack);
+    await setState(space, "m.room.image_pack", "main", emojiPack);
 
-    return { me, space, rooms, oldMessage, emojiRoom, emojiPack };
+    return { me, space, rooms, oldMessage, emojiPack };
 }

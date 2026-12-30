@@ -1305,18 +1305,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imagePackEditor.avatarReady":
         "Піктограму вивантажено, збережіть, щоб застосувати.",
     "sharedPackSettings.yourPackDetails": "Подробиці вашого набору",
-    "sharedPackSettings.serverPacks": "Спільні для всіх на цьому сервері",
-    "sharedPackSettings.serverPacksHint":
-        "Усі на цьому сервері можуть використовувати їх у будь-якій кімнаті. Нічого вмикати не потрібно.",
-    "sharedPackSettings.setUp": "Налаштувати спільні емодзі",
-    "sharedPackSettings.setUpHint":
-        "Емодзі та стікери, доступні всім на цьому сервері. Їх ще ніхто не налаштував. Той, хто це зробить, керуватиме ними й зможе дозволити іншим додавати нові.",
-    "sharedPackSettings.setUpFailed": "Не вдалося налаштувати спільні емодзі",
-    "sharedPackSettings.whoCanAdd": "Хто може додавати емодзі",
-    "sharedPackSettings.everyoneCanAdd": "Усі можуть додавати емодзі",
-    "sharedPackSettings.addPerson": "Дозволити комусь додавати емодзі…",
-    "sharedPackSettings.addPersonHint":
-        "Тут можна знайти тих, хто вже відкривав Zam.",
     "sharedPackSettings.enabledEverywhere": "Набори, ввімкнені в усіх кімнатах",
     "sharedPackSettings.enabledEverywhereHint":
         "Набори з кімнат, у яких ви перебуваєте, можна використовувати в кожній кімнаті, а не лише в тій, якій вони належать. Якщо надіслати емодзі, ввівши його :назву:, його набір увімкнеться.",
@@ -4252,7 +4240,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "Цей домашній сервер не підтримує sliding sync, тому натомість використовується класична синхронізація.",
     "client.notLoggedIn": "Вхід не виконано",
-    "client.sharedEmojiRoom": "Спільні емодзі",
     "client.creatorsNeedRoomV12":
         "Додаткові творці потребують кімнати версії 12 або новішої, а цей сервер її не пропонує.",
     "client.oauthProviderChanged":

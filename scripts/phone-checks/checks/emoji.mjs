@@ -1,6 +1,5 @@
-// A new account gets the shared emoji room by itself and never sees it. Once it may
-// manage emoji, it can use, search, rename and delete them.
-// Needs the fork's `shared_emoji_room` setting.
+// Whoever joins a space can use its emoji there, with nothing to turn on. Once they
+// may manage them, they can search, rename and delete some in its settings.
 import {
     api,
     composer,
@@ -9,7 +8,6 @@ import {
     openCommunity,
     openDrawer,
     openRoom,
-    openSettings,
     seed,
 } from "../phone.mjs";
 import { PASSWORD } from "../ports.mjs";
@@ -29,9 +27,9 @@ const { access_token: token, user_id: userId } = await api(
 for (const room of [seed.space, seed.rooms.random])
     await api(token, "POST", `/join/${enc(room)}`, {});
 // as it was, whatever the last run did
-const packPath = `/rooms/${enc(seed.emojiRoom)}/state/m.room.image_pack/main`;
+const packPath = `/rooms/${enc(seed.space)}/state/m.room.image_pack/main`;
 await api(seed.me.access_token, "PUT", packPath, seed.emojiPack);
-const levelsPath = `/rooms/${enc(seed.emojiRoom)}/state/m.room.power_levels/`;
+const levelsPath = `/rooms/${enc(seed.space)}/state/m.room.power_levels/`;
 const levels = await api(seed.me.access_token, "GET", levelsPath);
 const setLevel = (level) =>
     api(seed.me.access_token, "PUT", levelsPath, {
@@ -46,26 +44,6 @@ const packNames = async () =>
 await onPhone(
     "emoji",
     async (page) => {
-        await page.waitForTimeout(2000);
-        const { joined_rooms } = await api(token, "GET", "/joined_rooms");
-        expect(
-            joined_rooms.includes(seed.emojiRoom),
-            "a new account joins the emoji room",
-        );
-
-        const home = await openDrawer(page);
-        await home.locator('button[aria-label="Home"]').first().tap();
-        await page.waitForTimeout(1500);
-        const listed = () =>
-            home.getByText("Emoji", { exact: true }).locator("visible=true");
-        expect((await listed().count()) === 0, "the room is not in its list");
-        await setLevel(50);
-        await page.waitForTimeout(3000);
-        expect(
-            (await listed().count()) === 0,
-            "nor once it may manage the emoji",
-        );
-
         await openCommunity(page);
         await openRoom(page, "random");
         const box = composer(page);
@@ -90,12 +68,24 @@ await onPhone(
         await page.waitForTimeout(2500);
         expect(
             await page.getByText("House set").last().isVisible(),
-            "the picker shows the shared set",
+            "the picker shows the space's set",
         );
         await page.touchscreen.tap(200, 100);
         await page.waitForTimeout(900);
 
-        await openSettings(page, "Emotes");
+        await setLevel(50);
+        await page.waitForTimeout(3000);
+        await openDrawer(page);
+        await page.touchscreen.tap(288, 23); // the menu next to the space's name
+        await page.waitForTimeout(900);
+        await page
+            .getByText("Space Settings")
+            .locator("visible=true")
+            .last()
+            .tap();
+        await page.waitForTimeout(1500);
+        await page.getByText("Emotes").locator("visible=true").last().tap();
+        await page.waitForTimeout(2000);
 
         const shown = () =>
             page.evaluate(() =>
