@@ -183,3 +183,6 @@ at start for accounts on the same server, and `getGlobalEmotePacks` lists its pa
 enabled, flagged `shared`, so they are on everywhere and can't be turned off. The room id is remembered per account
 (`utils/sharedEmojiRoom.ts`), so the packs are there from the first paint of the next start. The room is left out of
 room lists, pickers and notifications for accounts that can't add packs to it (`isUnlistedEmojiRoom`).
+
+In the composer an emoji is an image that stands for its `:shortcode:`: the model text has the shortcode, read from
+the image's `alt` (`utils/composerDom.ts`).
