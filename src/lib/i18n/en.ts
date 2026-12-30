@@ -244,6 +244,9 @@ export const en = {
     "appearanceSettings.bubbleAllMessages": "Bubbles for all messages",
     "appearanceSettings.bubbleAllMessagesDesc":
         "Everyone's messages, not just your own",
+    "appearanceSettings.floatingComposer": "Floating message box",
+    "appearanceSettings.floatingComposerDesc":
+        "Messages show behind and around it",
     "appearanceSettings.highlightMentions": "Highlight mentions",
     "appearanceSettings.highlightMentionsDesc":
         "Mentions, replies and highlight rules in yellow",
@@ -420,7 +423,6 @@ export const en = {
     "callPopout.returnToMain": "Return to main window",
     "callPopout.windowTitle": "{room} (call)",
     "callView.ringing": "Ringing…",
-    "callView.chat": "Chat",
     "callView.openChat": "Open chat",
     "callView.noOneIsInThisCall": "No one is in this call",
     "callView.backToGrid": "Back to grid",
@@ -551,6 +553,10 @@ export const en = {
     "packUpload.chooseImage": "Choose image",
     "packUpload.chooseSound": "Choose sound",
     "packUpload.stop": "Stop",
+    "packUpload.notAnImage":
+        "That file isn't an image. Use an image, or a video of up to 20 seconds and 8 MB.",
+    "packUpload.imageHint":
+        "For a sharp picture, use at least 128×128 pixels for emoji and 512×512 for stickers. Emoji and stickers aren't encrypted, even in encrypted rooms, so your homeserver can see them.",
     "packUpload.failed": "Couldn't add that file.",
     // Sound volume: PackUploadForm and SoundPackEditor
     "packUpload.volume": "Volume",
@@ -1323,6 +1329,8 @@ export const en = {
     "invitePanel.enterAValidEmailAddress": "Enter a valid email address.",
     "invitePanel.couldNotSendTheEmailInvite": "Could not send the email invite",
     "invitePanel.couldNotSendTheInvite": "Could not send the invite",
+    "invitePanel.sharesHistory":
+        "People you invite may be able to read earlier messages, including encrypted ones.",
     "invitePanel.thisRoom": "this room",
     "invitePanel.thisSpace": "this space",
 
@@ -1930,6 +1938,9 @@ export const en = {
         "GPS location, camera details and other hidden data",
     "messagesMediaSettings.stripMetadataWarning":
         "Warning: with this off, files you send can leak your personal information, including the location where they were taken.",
+    "messagesMediaSettings.hideEmojiCodes": "Hide emoji codes",
+    "messagesMediaSettings.hideEmojiCodesDesc":
+        "The message box shows only the picture of a custom emoji, not its :code:",
     "messagesMediaSettings.hideRecentEmoji": "Hide recently used emoji section",
     "messagesMediaSettings.hideRecentEmojiDescription":
         "At the top of the emoji picker",
@@ -2018,6 +2029,56 @@ export const en = {
     "modalDialog.fixture.fixtureDialog": "Fixture dialog",
 
     // src/lib/components/settings/NotificationSettings.svelte
+    "pushRoute.title": "Push route",
+    "pushRoute.intro":
+        "Pushes never carry message text. They carry the ids of the room and the message, the unread count and a random tag for your account. Zam then gets the message from your homeserver. The route decides who else can read them.",
+    "pushRoute.auto": "Automatic",
+    "pushRoute.autoHint":
+        "Direct if your homeserver offers it and it works. Otherwise the push server's own Matrix gateway if it has one, or else the relay.",
+    "pushRoute.autoHintBrowser":
+        "Direct if your homeserver offers it and it works. Otherwise the relay.",
+    "pushRoute.direct": "Direct, encrypted",
+    "pushRoute.directHint":
+        "Your homeserver → push server → this device. Nobody in between can read them. The push server only sees when a push is sent and how big it is.",
+    "pushRoute.directUnsupported":
+        "Your homeserver doesn't offer this (MSC4174).",
+    "pushRoute.directMixed":
+        "Not possible here: your accounts are on different homeservers, and a browser takes pushes from only one sender.",
+    "pushRoute.relay": "Relay, encrypted",
+    "pushRoute.relayHint":
+        "Your homeserver → relay → push server → this device. The relay ({host}) can read them. The push server only sees when a push is sent and how big it is.",
+    "pushRoute.gateway": "Matrix gateway, not encrypted",
+    "pushRoute.gatewayHint":
+        "Your homeserver → gateway → push server → this device. The gateway and the push server can both read them. Some push servers are their own gateway, for the others it is the public {host}.",
+    "pushRoute.inUse": "Route in use",
+    "pushRoute.encryptedFull":
+        "Encrypted. No server in between can read your pushes.",
+    "pushRoute.encryptedPartial":
+        "Encrypted, but the relay can read your pushes.",
+    "pushRoute.encryptedNone":
+        "Not encrypted. Every server in between can read your pushes.",
+    "pushRoute.hopEncrypted": "Can't read your pushes",
+    "pushRoute.hopNotEncrypted": "Can read your pushes",
+    "pushRoute.hopServer": "Your homeserver",
+    "pushRoute.hopRelay": "Relay",
+    "pushRoute.hopGateway": "Matrix gateway",
+    "pushRoute.hopPush": "Push server",
+    "pushRoute.hopDevice": "This device",
+    "pushRoute.seesServer": "Sends the push and knows what is in it",
+    "pushRoute.seesDevice": "Opens the push",
+    "pushRoute.seesIds": "Sees the ids, the count and the tag",
+    "pushRoute.seesSealed": "Sees only when it is sent and how big it is",
+    "pushRoute.confirming":
+        "Waiting for a test push from your homeserver. This takes up to a minute.",
+    "pushRoute.unconfirmed":
+        "Your homeserver's test push did not arrive, so you may get no notifications this way. Pick another route.",
+    "pushRoute.unconfirmedAuto":
+        "Your homeserver offers direct pushes, but its test push did not arrive. Zam uses another route and tries again in a day.",
+    "pushRoute.unsupported":
+        "This device gets no pushes: they can't be sent this way. Pick another route.",
+    "pushRoute.shell":
+        "This device gets no pushes: the installed app is too old to decrypt them. Update it or pick another route.",
+    "pushRoute.switchFailed": "Could not change the push route",
     "notificationSettings.thisDevice": "This device",
     "notificationSettings.systemPermission": "System Permission",
     "notificationSettings.pushNotifications": "Push notifications",
@@ -4161,12 +4222,10 @@ export const en = {
         "Polls started or ended in rooms and direct messages",
     "client.thisRoom": "this room",
     "client.keywordCannotStartWith": "Keyword cannot start with '.'",
-    "client.emotes": "{value} Emotes",
     "client.room": "Room",
-    "client.emojis": "Emojis",
     "client.enterAShortcode": "Enter a shortcode.",
     "client.useOnlyLettersNumbersDotsUnderscores":
-        "Use only letters, numbers, dots, underscores, pluses, and hyphens.",
+        "Use only letters, numbers, underscores, and hyphens, up to 100 characters.",
     "client.chooseAtLeastOneUsage": "Choose at least one usage.",
     "client.imageNotFound": "Image not found.",
     "client.noPermissionToEditPack":
@@ -4602,6 +4661,8 @@ export const en = {
         "The authenticity of this encrypted message can't be guaranteed on this device.",
     "eventShield.theSenderWasPreviouslyVerifiedBut":
         "The sender was previously verified but changed their identity.",
+    "eventShield.keySharedBy":
+        "{user} shared the key to this message with you, so its sender can't be confirmed.",
     "eventShield.theSenderDoesnTMatchThe":
         "The sender doesn't match the owner of the device that sent this message.",
 
@@ -5047,6 +5108,7 @@ export const en = {
     "settingsSearch.rightAlignMyMessages": "Right-align my messages",
     "settingsSearch.showWhenIAmInA": "Show when I am in a call",
     "settingsSearch.showNameColours": "Show name colours",
+    "settingsSearch.floatingComposer": "Floating message box",
     "settingsSearch.highlightMentions": "Highlight mentions",
     "settingsSearch.textSize": "Text size",
     "settingsSearch.font": "Font",
@@ -5136,6 +5198,7 @@ export const en = {
     "settingsSearch.stickyCallMembership": "Sticky call membership",
     "settingsSearch.pushDiagnostics": "Push diagnostics",
     "settingsSearch.desktopPush": "Notifications while Zam is closed",
+    "settingsSearch.pushRoute": "Push route (who can see your pushes)",
     "settingsSearch.pushService": "Push service (UnifiedPush / Firebase)",
     "settingsSearch.language": "Language",
 
@@ -5883,6 +5946,31 @@ export const en = {
     "quickActions.mySubspace": "My Sub-space",
     "spaceSidebar.createSubspace": "Create Sub-space",
     "roomList.createRoomInSubspace": "Create room in sub-space",
+    // Image editor and pack image creator
+    "imageEditor.title": "Edit photo",
+    "imageEditor.cropArea": "Crop area",
+    "imageEditor.rotateLeft": "Rotate left",
+    "imageEditor.rotateRight": "Rotate right",
+    "imageEditor.flip": "Flip",
+    "imageEditor.free": "Free",
+    "imageEditor.original": "Original",
+    "imageEditor.square": "Square",
+    "imageEditor.reset": "Reset",
+    "imageEditor.openFailed": "Couldn't open this picture.",
+    "imageEditor.saveFailed": "Couldn't save the edited picture.",
+    "imageEditor.edit": "Crop and rotate",
+    "imageEditor.editNamed": "Crop and rotate {name}",
+    "packImageCreator.createEmoji": "Create emoji",
+    "packImageCreator.createSticker": "Create sticker",
+    "packImageCreator.changeImage": "Change image",
+    "packImageCreator.addTo": "Add to",
+    "packImageCreator.myEmojis": "My emojis",
+    "packImageCreator.myStickers": "My stickers",
+    "packImageCreator.name": "Name",
+    "packImageCreator.animatedHint":
+        "Animated pictures are added as they are, without cropping.",
+    "packImageCreator.created": ":{name}: was added.",
+    "packImageCreator.create": "Create",
 };
 
 export type MessageKey = keyof typeof en;

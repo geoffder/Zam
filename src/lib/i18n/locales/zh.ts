@@ -210,6 +210,8 @@ const messages: Partial<Record<MessageKey, string>> = {
         "我的消息靠右对齐（气泡布局）",
     "appearanceSettings.bubbleAllMessages": "所有消息使用气泡",
     "appearanceSettings.bubbleAllMessagesDesc": "所有人的消息，不只是你自己的",
+    "appearanceSettings.floatingComposer": "悬浮输入框",
+    "appearanceSettings.floatingComposerDesc": "消息会显示在输入框后方和周围",
     "appearanceSettings.highlightMentions": "高亮提及",
     "appearanceSettings.highlightMentionsDesc":
         "以黄色显示提及、回复和高亮规则",
@@ -366,7 +368,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callPopout.returnToMain": "返回主窗口",
     "callPopout.windowTitle": "{room}（通话）",
     "callView.ringing": "正在响铃…",
-    "callView.chat": "聊天",
     "callView.openChat": "打开聊天",
     "callView.noOneIsInThisCall": "此通话中没有人",
     "callView.backToGrid": "返回网格",
@@ -492,6 +493,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "packUpload.chooseImage": "选择图片",
     "packUpload.chooseSound": "选择声音",
     "packUpload.stop": "停止",
+    "packUpload.notAnImage":
+        "该文件不是图片。请使用图片，或不超过 20 秒、8 MB 的视频。",
+    "packUpload.imageHint":
+        "为保证清晰，表情符号至少应为 128×128 像素，贴纸至少 512×512 像素。即使在加密房间中，表情符号和贴纸也不会加密，因此你的主服务器可以看到它们。",
     "packUpload.failed": "无法添加该文件。",
     "packUpload.volume": "音量",
     "packUpload.normalize": "归一化",
@@ -1246,6 +1251,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "invitePanel.enterAValidEmailAddress": "请输入有效的邮箱地址。",
     "invitePanel.couldNotSendTheEmailInvite": "无法发送邮件邀请",
     "invitePanel.couldNotSendTheInvite": "无法发送邀请",
+    "invitePanel.sharesHistory":
+        "你邀请的人可能可以阅读之前的消息，包括加密消息。",
     "invitePanel.thisRoom": "此房间",
     "invitePanel.thisSpace": "此空间",
 
@@ -1808,6 +1815,9 @@ const messages: Partial<Record<MessageKey, string>> = {
         "GPS 位置、相机信息和其他隐藏数据",
     "messagesMediaSettings.stripMetadataWarning":
         "警告：关闭后，你发送的文件可能泄露你的个人信息，包括拍摄地点。",
+    "messagesMediaSettings.hideEmojiCodes": "隐藏表情代码",
+    "messagesMediaSettings.hideEmojiCodesDesc":
+        "输入框中只显示自定义表情的图片，不显示其 :代码:",
     "messagesMediaSettings.hideRecentEmoji": "隐藏最近使用的表情区域",
     "messagesMediaSettings.hideRecentEmojiDescription": "位于表情选择器顶部",
     "messagesMediaSettings.recentEmojiCount": "显示的最近使用表情数量",
@@ -1888,6 +1898,51 @@ const messages: Partial<Record<MessageKey, string>> = {
     "modalDialog.fixture.fixtureDialog": "Fixture dialog",
 
     // src/lib/components/settings/NotificationSettings.svelte
+    "pushRoute.title": "推送路径",
+    "pushRoute.intro":
+        "推送绝不包含消息内容，只包含房间和消息的 ID、未读数，以及代表你账号的随机标签。随后 Zam 会从你的主服务器获取消息。路径决定还有谁能读到这些信息。",
+    "pushRoute.auto": "自动",
+    "pushRoute.autoHint":
+        "如果你的主服务器支持且运行正常，则直接发送。否则使用推送服务器自带的 Matrix 网关（如果有），或使用中继。",
+    "pushRoute.autoHintBrowser":
+        "如果你的主服务器支持且运行正常，则直接发送。否则使用中继。",
+    "pushRoute.direct": "直接发送，加密",
+    "pushRoute.directHint":
+        "你的主服务器 → 推送服务器 → 此设备。途中没有人能读取。推送服务器只能看到推送的发送时间和大小。",
+    "pushRoute.directUnsupported": "你的主服务器不支持此功能（MSC4174）。",
+    "pushRoute.directMixed":
+        "此处不可用：你的账号在不同的主服务器上，而浏览器只能接收一个发送方的推送。",
+    "pushRoute.relay": "中继，加密",
+    "pushRoute.relayHint":
+        "你的主服务器 → 中继 → 推送服务器 → 此设备。中继（{host}）可以读取。推送服务器只能看到推送的发送时间和大小。",
+    "pushRoute.gateway": "Matrix 网关，不加密",
+    "pushRoute.gatewayHint":
+        "你的主服务器 → 网关 → 推送服务器 → 此设备。网关和推送服务器都可以读取。有些推送服务器自带网关，其他的则使用公共的 {host}。",
+    "pushRoute.inUse": "当前路径",
+    "pushRoute.encryptedFull": "已加密。途中没有服务器能读取你的推送。",
+    "pushRoute.encryptedPartial": "已加密，但中继可以读取你的推送。",
+    "pushRoute.encryptedNone": "未加密。途中的所有服务器都可以读取你的推送。",
+    "pushRoute.hopEncrypted": "无法读取你的推送",
+    "pushRoute.hopNotEncrypted": "可以读取你的推送",
+    "pushRoute.hopServer": "你的主服务器",
+    "pushRoute.hopRelay": "中继",
+    "pushRoute.hopGateway": "Matrix 网关",
+    "pushRoute.hopPush": "推送服务器",
+    "pushRoute.hopDevice": "此设备",
+    "pushRoute.seesServer": "发送推送，并知道其中的内容",
+    "pushRoute.seesDevice": "打开推送",
+    "pushRoute.seesIds": "能看到 ID、未读数和标签",
+    "pushRoute.seesSealed": "只能看到发送时间和大小",
+    "pushRoute.confirming": "正在等待主服务器的测试推送，最多需要一分钟。",
+    "pushRoute.unconfirmed":
+        "主服务器的测试推送没有送达，因此通过此路径可能收不到通知。请选择其他路径。",
+    "pushRoute.unconfirmedAuto":
+        "你的主服务器支持直接推送，但测试推送没有送达。Zam 会使用其他路径，并在一天后重试。",
+    "pushRoute.unsupported":
+        "此设备收不到推送：无法通过此路径发送。请选择其他路径。",
+    "pushRoute.shell":
+        "此设备收不到推送：已安装的应用版本过旧，无法解密。请更新应用或选择其他路径。",
+    "pushRoute.switchFailed": "无法更改推送路径",
     "notificationSettings.thisDevice": "此设备",
     "notificationSettings.systemPermission": "系统权限",
     "notificationSettings.pushNotifications": "推送通知",
@@ -3822,12 +3877,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.pollsStartedOrEndedInRooms": "在房间和私信中发起或结束的投票",
     "client.thisRoom": "此房间",
     "client.keywordCannotStartWith": "关键词不能以“.”开头",
-    "client.emotes": "{value} 表情",
     "client.room": "房间",
-    "client.emojis": "表情符号",
     "client.enterAShortcode": "请输入短代码。",
     "client.useOnlyLettersNumbersDotsUnderscores":
-        "只能使用字母、数字、点、下划线、加号和连字符。",
+        "只能使用字母、数字、下划线和连字符，最多 100 个字符。",
     "client.chooseAtLeastOneUsage": "请至少选择一种用途。",
     "client.imageNotFound": "未找到图片。",
     "client.noPermissionToEditPack": "你无权编辑此图片包。",
@@ -4222,6 +4275,8 @@ const messages: Partial<Record<MessageKey, string>> = {
         "无法在这台设备上保证这条加密消息的真实性。",
     "eventShield.theSenderWasPreviouslyVerifiedBut":
         "发送者此前已通过验证，但更改了其身份。",
+    "eventShield.keySharedBy":
+        "此消息的密钥由 {user} 分享给你，因此无法确认其发送者。",
     "eventShield.theSenderDoesnTMatchThe":
         "发送者与发送这条消息的设备的所有者不一致。",
 
@@ -4614,6 +4669,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.rightAlignMyMessages": "我的消息靠右对齐",
     "settingsSearch.showWhenIAmInA": "通话时显示",
     "settingsSearch.showNameColours": "显示名称颜色",
+    "settingsSearch.floatingComposer": "悬浮输入框",
     "settingsSearch.highlightMentions": "高亮提及",
     "settingsSearch.textSize": "文字大小",
     "settingsSearch.font": "字体",
@@ -4696,6 +4752,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.stickyCallMembership": "粘性通话成员身份",
     "settingsSearch.pushDiagnostics": "推送诊断",
     "settingsSearch.desktopPush": "Zam 关闭时的通知",
+    "settingsSearch.pushRoute": "推送路径（谁能看到你的推送）",
     "settingsSearch.pushService": "推送服务（UnifiedPush / Firebase）",
     "settingsSearch.language": "语言",
 
@@ -5467,6 +5524,30 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.iosPushPwaStep3Unverified":
         "请验证此 Zam Push 设备以解密消息预览。",
     "notificationSettings.iosPushPwaVerifyButton": "验证设备",
+    // Image editor and pack image creator
+    "imageEditor.title": "编辑照片",
+    "imageEditor.cropArea": "裁剪区域",
+    "imageEditor.rotateLeft": "向左旋转",
+    "imageEditor.rotateRight": "向右旋转",
+    "imageEditor.flip": "翻转",
+    "imageEditor.free": "自由",
+    "imageEditor.original": "原始比例",
+    "imageEditor.square": "正方形",
+    "imageEditor.reset": "重置",
+    "imageEditor.openFailed": "无法打开此图片。",
+    "imageEditor.saveFailed": "无法保存编辑后的图片。",
+    "imageEditor.edit": "裁剪并旋转",
+    "imageEditor.editNamed": "裁剪并旋转 {name}",
+    "packImageCreator.createEmoji": "创建表情",
+    "packImageCreator.createSticker": "创建贴纸",
+    "packImageCreator.changeImage": "更换图片",
+    "packImageCreator.addTo": "添加到",
+    "packImageCreator.myEmojis": "我的表情",
+    "packImageCreator.myStickers": "我的贴纸",
+    "packImageCreator.name": "名称",
+    "packImageCreator.animatedHint": "动图将原样添加，不会裁剪。",
+    "packImageCreator.created": ":{name} 已添加。",
+    "packImageCreator.create": "创建",
 };
 
 const catalogue: LocaleCatalogue = { messages, dateLocale: zhCN };

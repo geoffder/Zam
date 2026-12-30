@@ -165,7 +165,7 @@ stricter than the meta tag (or leave the header off).
 | `default_homeserver`        | URL            | `https://matrix.org`                                                      | Homeserver pre-filled on the sign-in screen. A server name with `.well-known` delegation works.                                                                                                            |
 | `disable_custom_homeserver` | boolean        | `false`                                                                   | Removes the homeserver field from sign-in, which then always uses `default_homeserver`. A convenience for your users, not a security control: anyone can still use any Matrix client.                      |
 | `disable_registration`      | boolean        | `false`                                                                   | Removes the "Register" link from sign-in, for a server where you create the accounts. It only hides the link: turn registration off on the homeserver itself.                                              |
-| `disable_federation`        | boolean        | `false`                                                                   | For a server that doesn't federate: hides the server field in Explore rooms and server access control in room settings. It only hides them: turn federation off on the homeserver itself.                  |
+| `disable_federation`        | boolean        | `false`                                                                   | For a server that doesn't federate: hides the server field in Explore rooms and the server rules in room settings and room info. It only hides them: turn federation off on the homeserver itself.         |
 | `push_gateway_url`          | URL            | `https://sygnal.crafty.moe/_matrix/push/v1/notify`                        | Notify endpoint of the Sygnal gateway that browser (web push) pushers are registered against. See [Push](#push-notifications).                                                                             |
 | `webpush_vapid_public_key`  | string         | the official deployment's key                                             | VAPID public key matching your Sygnal `webpush` app. `""` or `null` turns web push off. Changing it makes browsers resubscribe on their next start.                                                        |
 | `webpush_app_id`            | string         | `moe.crafty.matrix.webpush`                                               | `app_id` of the Sygnal `webpush` app.                                                                                                                                                                      |
@@ -205,6 +205,7 @@ setting.
 | `language`                 | a language code such as `"de"`                         | the browser's language |
 | `right_align_own_messages` | `true`/`false`                                         | `false`                |
 | `bubble_all_messages`      | `true`/`false`                                         | `false`                |
+| `floating_message_box`     | `true`/`false`                                         | `false`                |
 | `highlight_mentions`       | `true`/`false`                                         | `true`                 |
 | `show_name_colors`         | `true`/`false`                                         | `true`                 |
 | `keep_room_list_open`      | `true`/`false`                                         | `false`                |
@@ -343,7 +344,10 @@ Browser and installed-PWA notifications use the Web Push API through a
 [Sygnal](https://github.com/matrix-org/sygnal) push gateway. By default a
 self-hosted client registers its pushers with the official gateway
 (`sygnal.crafty.moe`), which works, but routes your users' push through a third
-party (it sees event and room ids, not message content). To run your own:
+party (it sees event and room ids, not message content). If your homeserver can send
+Web Push itself (MSC4174, in tuwunel and as an experiment in continuwuity),
+clients with all their accounts on it use that instead and the gateway sees
+nothing. To run your own gateway:
 
 1. Generate a VAPID key pair:
 

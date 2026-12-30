@@ -48,7 +48,7 @@ describe("replaceKeepingImages", () => {
     });
 
     const emote = (src: string, token: string) =>
-        `<img class="composer-custom-emoji" src="${src}" alt="${token}">`;
+        `<img class="composer-emoji-only" src="${src}" alt="${token}">`;
 
     it("keeps the same <img> element for an emote across re-renders", () => {
         const root = document.createElement("div");
@@ -158,7 +158,7 @@ describe("live walker matches the clone-based model length", () => {
         '<span class="pill" contenteditable="false">@alice</span> hi <span class="pill">@bob</span>',
         "<div>one</div><div>two<br></div><div><br></div>",
         "α😀 multi-unit<span>✓</span>end",
-        'hi <img class="composer-custom-emoji" alt=":x:"><b><img class="composer-custom-emoji" alt=":yy:"></b><br>z',
+        'hi <img class="composer-emoji-only" alt=":x:"><b><img class="composer-emoji-only" alt=":yy:"></b><br>z',
     ];
 
     // The composer sits between text outside it, so selections can start
@@ -235,13 +235,14 @@ describe("live walker matches the clone-based model length", () => {
     });
 });
 
-describe("custom emoji", () => {
+describe("custom emoji with their codes hidden", () => {
     let root: HTMLElement;
 
     function show(text: string): void {
         root = document.createElement("div");
         root.innerHTML = decorateComposerText(text, {
             emojiSrc: (code) => (code.startsWith("e") ? `${code}.png` : null),
+            hideEmojiCodes: true,
         });
         document.body.append(root);
     }
@@ -287,5 +288,22 @@ describe("custom emoji", () => {
         selectRange([root, at], [root, at + 1]);
         expect(selectionOffsets(root)).toEqual({ start: 2, end: 6 });
         expect(selectedLength(root)).toBe(4);
+    });
+
+    it("changes between hidden and shown codes, keeping the image", () => {
+        show("a :e1: b");
+        const img = root.querySelector("img");
+        for (const hideEmojiCodes of [false, true]) {
+            replaceKeepingImages(
+                root,
+                decorateComposerText("a :e1: b", {
+                    emojiSrc: (code) => `${code}.png`,
+                    hideEmojiCodes,
+                }),
+            );
+            expect(root.querySelector("img")).toBe(img);
+            expect(modelLength(root)).toBe(8);
+            expect(img?.hasAttribute("contenteditable")).toBe(!hideEmojiCodes);
+        }
     });
 });

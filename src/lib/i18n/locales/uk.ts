@@ -225,6 +225,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.bubbleAllMessages": "Бульбашки для всіх повідомлень",
     "appearanceSettings.bubbleAllMessagesDesc":
         "Повідомлення всіх, а не лише ваші",
+    "appearanceSettings.floatingComposer": "Плаваюче поле введення",
+    "appearanceSettings.floatingComposerDesc":
+        "Повідомлення видно за ним і навколо нього",
     "appearanceSettings.highlightMentions": "Виділяти згадки",
     "appearanceSettings.highlightMentionsDesc":
         "Згадки, відповіді та правила виділення жовтим",
@@ -408,7 +411,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callPopout.returnToMain": "Повернути в головне вікно",
     "callPopout.windowTitle": "{room} (дзвінок)",
     "callView.ringing": "Дзвінок…",
-    "callView.chat": "Чат",
     "callView.openChat": "Відкрити чат",
     "callView.noOneIsInThisCall": "У цьому виклику нікого немає",
     "callView.backToGrid": "Назад до сітки",
@@ -538,6 +540,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "packUpload.chooseImage": "Вибрати зображення",
     "packUpload.chooseSound": "Вибрати звук",
     "packUpload.stop": "Зупинити",
+    "packUpload.notAnImage":
+        "Цей файл не є зображенням. Виберіть зображення або відео до 20 секунд і 8 МБ.",
+    "packUpload.imageHint":
+        "Для чіткої картинки беріть щонайменше 128×128 пікселів для емодзі та 512×512 для стікерів. Емодзі та стікери не шифруються навіть у зашифрованих кімнатах, тож ваш сервер їх бачить.",
     "packUpload.failed": "Не вдалося додати файл.",
     "packUpload.volume": "Гучність",
     "packUpload.normalize": "Нормалізувати",
@@ -1361,6 +1367,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "invitePanel.couldNotSendTheEmailInvite":
         "Не вдалося надіслати запрошення електронною поштою",
     "invitePanel.couldNotSendTheInvite": "Не вдалося надіслати запрошення",
+    "invitePanel.sharesHistory":
+        "Запрошені вами люди, можливо, зможуть читати попередні повідомлення, зокрема зашифровані.",
     "invitePanel.thisRoom": "цієї кімнати",
     "invitePanel.thisSpace": "цього простору",
 
@@ -1990,6 +1998,9 @@ const messages: Partial<Record<MessageKey, string>> = {
         "GPS-координати, дані камери та інші приховані відомості",
     "messagesMediaSettings.stripMetadataWarning":
         "Попередження: коли це вимкнено, файли, які ви надсилаєте, можуть розкрити вашу особисту інформацію, зокрема місце, де їх було зроблено.",
+    "messagesMediaSettings.hideEmojiCodes": "Ховати коди емодзі",
+    "messagesMediaSettings.hideEmojiCodesDesc":
+        "У полі введення видно лише зображення власного емодзі, без :коду:",
     "messagesMediaSettings.hideRecentEmoji":
         "Приховати розділ нещодавно використаних емодзі",
     "messagesMediaSettings.hideRecentEmojiDescription": "Угорі панелі емодзі",
@@ -2077,6 +2088,55 @@ const messages: Partial<Record<MessageKey, string>> = {
     "modalDialog.fixture.fixtureDialog": "Тестовий діалог",
 
     // src/lib/components/settings/NotificationSettings.svelte
+    "pushRoute.title": "Маршрут push-сповіщень",
+    "pushRoute.intro":
+        "Push-сповіщення ніколи не містять тексту повідомлень. У них є ID кімнати й повідомлення, кількість непрочитаних і випадкова мітка вашого облікового запису. Саме повідомлення Zam потім отримує з вашого сервера. Від маршруту залежить, хто ще може це прочитати.",
+    "pushRoute.auto": "Автоматично",
+    "pushRoute.autoHint":
+        "Напряму, якщо ваш сервер це підтримує і все працює. Інакше через власний шлюз Matrix push-сервера, якщо він є, або через ретранслятор.",
+    "pushRoute.autoHintBrowser":
+        "Напряму, якщо ваш сервер це підтримує і все працює. Інакше через ретранслятор.",
+    "pushRoute.direct": "Напряму, із шифруванням",
+    "pushRoute.directHint":
+        "Ваш сервер → push-сервер → цей пристрій. Ніхто дорогою не може їх прочитати. Push-сервер бачить лише час надсилання та розмір.",
+    "pushRoute.directUnsupported": "Ваш сервер цього не підтримує (MSC4174).",
+    "pushRoute.directMixed":
+        "Тут недоступно: ваші облікові записи на різних серверах, а браузер приймає push-сповіщення лише від одного відправника.",
+    "pushRoute.relay": "Ретранслятор, із шифруванням",
+    "pushRoute.relayHint":
+        "Ваш сервер → ретранслятор → push-сервер → цей пристрій. Ретранслятор ({host}) може їх прочитати. Push-сервер бачить лише час надсилання та розмір.",
+    "pushRoute.gateway": "Шлюз Matrix, без шифрування",
+    "pushRoute.gatewayHint":
+        "Ваш сервер → шлюз → push-сервер → цей пристрій. Прочитати їх можуть і шлюз, і push-сервер. Деякі push-сервери самі є шлюзом, для решти це загальнодоступний {host}.",
+    "pushRoute.inUse": "Поточний маршрут",
+    "pushRoute.encryptedFull":
+        "Зашифровано. Жоден сервер дорогою не може прочитати ваші push.",
+    "pushRoute.encryptedPartial":
+        "Зашифровано, але ретранслятор може прочитати ваші push.",
+    "pushRoute.encryptedNone":
+        "Не зашифровано. Усі сервери дорогою можуть прочитати ваші push.",
+    "pushRoute.hopEncrypted": "Не може прочитати ваші push",
+    "pushRoute.hopNotEncrypted": "Може прочитати ваші push",
+    "pushRoute.hopServer": "Ваш сервер",
+    "pushRoute.hopRelay": "Ретранслятор",
+    "pushRoute.hopGateway": "Шлюз Matrix",
+    "pushRoute.hopPush": "Push-сервер",
+    "pushRoute.hopDevice": "Цей пристрій",
+    "pushRoute.seesServer": "Надсилає push і знає, що в ньому",
+    "pushRoute.seesDevice": "Відкриває push",
+    "pushRoute.seesIds": "Бачить ID, кількість і мітку",
+    "pushRoute.seesSealed": "Бачить лише час надсилання та розмір",
+    "pushRoute.confirming":
+        "Очікування перевірного push від вашого сервера. Це триває до хвилини.",
+    "pushRoute.unconfirmed":
+        "Перевірний push від вашого сервера не надійшов, тож сповіщення цим шляхом можуть не приходити. Виберіть інший маршрут.",
+    "pushRoute.unconfirmedAuto":
+        "Ваш сервер підтримує пряме надсилання, але перевірний push не надійшов. Zam використовує інший маршрут і спробує знову через день.",
+    "pushRoute.unsupported":
+        "Цей пристрій не отримує push-сповіщень: цим маршрутом їх не можна надіслати. Виберіть інший.",
+    "pushRoute.shell":
+        "Цей пристрій не отримує push-сповіщень: установлений застосунок застарий, щоб їх розшифрувати. Оновіть його або виберіть інший маршрут.",
+    "pushRoute.switchFailed": "Не вдалося змінити маршрут push-сповіщень",
     "notificationSettings.thisDevice": "Цей пристрій",
     "notificationSettings.systemPermission": "Системний дозвіл",
     "notificationSettings.pushNotifications": "Push-сповіщення",
@@ -4201,12 +4261,10 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Опитування, розпочаті або завершені в кімнатах і особистих повідомленнях",
     "client.thisRoom": "ця кімната",
     "client.keywordCannotStartWith": "Ключове слово не може починатися з «.»",
-    "client.emotes": "{value}: емодзі",
     "client.room": "Кімната",
-    "client.emojis": "Емодзі",
     "client.enterAShortcode": "Введіть короткий код.",
     "client.useOnlyLettersNumbersDotsUnderscores":
-        "Використовуйте лише літери, цифри, крапки, підкреслення, плюси та дефіси.",
+        "Використовуйте лише літери, цифри, підкреслення та дефіси, не більше 100 символів.",
     "client.chooseAtLeastOneUsage": "Виберіть принаймні одне призначення.",
     "client.imageNotFound": "Зображення не знайдено.",
     "client.noPermissionToEditPack":
@@ -4660,6 +4718,8 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Автентичність цього зашифрованого повідомлення не можна гарантувати на цьому пристрої.",
     "eventShield.theSenderWasPreviouslyVerifiedBut":
         "Відправника було верифіковано раніше, але він змінив свою ідентичність.",
+    "eventShield.keySharedBy":
+        "Ключ до цього повідомлення вам передав(ла) {user}, тому відправника неможливо підтвердити.",
     "eventShield.theSenderDoesnTMatchThe":
         "Відправник не збігається з власником пристрою, що надіслав це повідомлення.",
 
@@ -5095,6 +5155,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Вирівнювати мої повідомлення праворуч",
     "settingsSearch.showWhenIAmInA": "Показувати, коли я у виклику",
     "settingsSearch.showNameColours": "Показувати кольори імен",
+    "settingsSearch.floatingComposer": "Плаваюче поле введення",
     "settingsSearch.highlightMentions": "Виділяти згадки",
     "settingsSearch.textSize": "Розмір тексту",
     "settingsSearch.font": "Шрифт",
@@ -5188,6 +5249,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.stickyCallMembership": "Sticky-участь у дзвінках",
     "settingsSearch.pushDiagnostics": "Діагностика push",
     "settingsSearch.desktopPush": "Сповіщення, коли Zam закрито",
+    "settingsSearch.pushRoute": "Маршрут push-сповіщень (хто їх бачить)",
     "settingsSearch.pushService": "Служба push (UnifiedPush / Firebase)",
     "settingsSearch.language": "Мова",
 
@@ -6076,6 +6138,31 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.iosPushPwaStep3Unverified":
         "Підтвердьте цей пристрій Zam Push для розшифрування попереднього перегляду повідомлень.",
     "notificationSettings.iosPushPwaVerifyButton": "Підтвердити пристрій",
+    // Image editor and pack image creator
+    "imageEditor.title": "Редагувати фото",
+    "imageEditor.cropArea": "Область обрізання",
+    "imageEditor.rotateLeft": "Повернути ліворуч",
+    "imageEditor.rotateRight": "Повернути праворуч",
+    "imageEditor.flip": "Відобразити",
+    "imageEditor.free": "Вільно",
+    "imageEditor.original": "Оригінал",
+    "imageEditor.square": "Квадрат",
+    "imageEditor.reset": "Скинути",
+    "imageEditor.openFailed": "Не вдалося відкрити це зображення.",
+    "imageEditor.saveFailed": "Не вдалося зберегти відредаговане зображення.",
+    "imageEditor.edit": "Обрізати і повернути",
+    "imageEditor.editNamed": "Обрізати і повернути: {name}",
+    "packImageCreator.createEmoji": "Створити емодзі",
+    "packImageCreator.createSticker": "Створити стікер",
+    "packImageCreator.changeImage": "Змінити зображення",
+    "packImageCreator.addTo": "Додати до",
+    "packImageCreator.myEmojis": "Мої емодзі",
+    "packImageCreator.myStickers": "Мої стікери",
+    "packImageCreator.name": "Назва",
+    "packImageCreator.animatedHint":
+        "Анімовані зображення додаються без обрізання.",
+    "packImageCreator.created": ":{name}: додано.",
+    "packImageCreator.create": "Створити",
 };
 
 const catalogue: LocaleCatalogue = { messages, dateLocale: uk };

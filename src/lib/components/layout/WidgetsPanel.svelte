@@ -353,23 +353,9 @@
         void frameWrapEl?.requestFullscreen().catch(() => {});
     }
 
-    // In full screen an exit button floats over the widget, since the header
-    // is outside the full-screen element and mobile has no Escape key. It
-    // fades after a pause in pointer movement; touch keeps it visible (the
-    // `hover:none` class), so only the idle timer is needed here.
-    const EXIT_IDLE_MS = 2500;
-    let exitIdle = $state(false);
-    let exitIdleTimer: ReturnType<typeof setTimeout> | undefined;
-    function wakeExitButton() {
-        exitIdle = false;
-        clearTimeout(exitIdleTimer);
-        exitIdleTimer = setTimeout(() => (exitIdle = true), EXIT_IDLE_MS);
-    }
-    $effect(() => {
-        if (!fullscreenOn) return;
-        wakeExitButton();
-        return () => clearTimeout(exitIdleTimer);
-    });
+    // The header is outside the full-screen element, so the widget's frame
+    // shows its own way out (see WidgetFrame).
+    const exitFullscreen = $derived(fullscreenOn ? toggleFullscreen : null);
 
     async function removeWidget(w: RoomWidget) {
         if (removing) return;
@@ -459,7 +445,7 @@
                 name={activeWidget.name}
                 id={activeWidget.id}
                 size={20}
-                rounded="md"
+                rounded="sm"
                 person={false}
             />
             <div
@@ -693,31 +679,20 @@
                 {:else}
                     <div
                         bind:this={frameWrapEl}
-                        role="presentation"
-                        onpointermove={wakeExitButton}
-                        onpointerdown={wakeExitButton}
                         class="relative flex-1 h-full w-full min-h-0 flex flex-col bg-zam-backgroundSecondary"
                     >
                         {#if surfaces}
-                            <WidgetSurfaceSlot {room} widget={activeWidget} />
+                            <WidgetSurfaceSlot
+                                {room}
+                                widget={activeWidget}
+                                {exitFullscreen}
+                            />
                         {:else}
-                            <WidgetFrame {room} widget={activeWidget} />
-                        {/if}
-                        {#if fullscreenOn}
-                            <!-- z-40 keeps it above the widget and below the
-                                 widget's dialogs (ModalDialog, z-50), which
-                                 portal into this same element. -->
-                            <button
-                                type="button"
-                                onclick={toggleFullscreen}
-                                title={t("widgets.exitFullscreen")}
-                                aria-label={t("widgets.exitFullscreen")}
-                                class="absolute z-40 top-[calc(env(safe-area-inset-top,0px)+0.5rem)] end-[calc(env(safe-area-inset-right,0px)+0.5rem)] p-2 rounded-full bg-black/70 text-white shadow-lg transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100 {exitIdle
-                                    ? 'opacity-0'
-                                    : 'opacity-60'} [@media(hover:none)]:opacity-100"
-                            >
-                                <Minimize size={18} />
-                            </button>
+                            <WidgetFrame
+                                {room}
+                                widget={activeWidget}
+                                {exitFullscreen}
+                            />
                         {/if}
                     </div>
                 {/if}
@@ -737,9 +712,7 @@
                     <ul class="space-y-1">
                         {#each liveGames as { game, widget } (game.gameId)}
                             {@const mine = isGamePlayer(game.players)}
-                            <li
-                                class="flex items-center gap-2.5 p-2 rounded-lg"
-                            >
+                            <li class="flex items-center gap-2.5 p-2 rounded">
                                 <Avatar
                                     src={mxcToHttp(widget.avatarUrl)}
                                     name={widget.name}
@@ -811,7 +784,7 @@
                         <button
                             type="button"
                             onclick={() => setActiveWidget(room.roomId, w.id)}
-                            class="flex-1 min-w-0 flex items-center gap-2.5 text-start p-2 rounded-lg hover:bg-hover transition-colors"
+                            class="flex-1 min-w-0 flex items-center gap-2.5 text-start p-2 rounded hover:bg-hover transition-colors"
                         >
                             <Avatar
                                 src={mxcToHttp(w.avatarUrl)}
@@ -858,7 +831,7 @@
                             <button
                                 type="button"
                                 onclick={() => openInCall(w.id)}
-                                class="icon-button p-2 rounded-lg"
+                                class="icon-button p-2"
                                 title={t("callView.openInCall")}
                                 aria-label={t("callView.openInCall")}
                             >
@@ -886,7 +859,7 @@
                                 <button
                                     type="button"
                                     onclick={() => (confirmingRemoveId = w.id)}
-                                    class="icon-button p-2 rounded-lg"
+                                    class="icon-button p-2"
                                     title={t("widgets.remove")}
                                     aria-label={t("widgets.remove")}
                                 >

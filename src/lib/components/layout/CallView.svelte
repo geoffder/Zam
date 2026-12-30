@@ -612,17 +612,16 @@
                  the banner; this only closes the call screen. -->
             <button
                 onclick={showChatView}
-                class="button button-secondary relative flex flex-shrink-0 items-center gap-2"
+                class="icon-button relative flex-shrink-0 p-1.5"
                 title={t("callView.openChat")}
                 aria-label={chatUnread.unread
                     ? `${t("callView.openChat")}, ${t("messageArea.unreadNotifications")}`
                     : t("callView.openChat")}
             >
-                <MessageSquare size={18} />
-                {t("callView.chat")}
+                <MessageSquare size={20} />
                 {#if chatUnread.unread}
                     <span
-                        class="absolute -end-1 -top-1 h-2.5 w-2.5 rounded-full ring-2 ring-zam-background {chatUnread.highlight >
+                        class="absolute end-0.5 top-0.5 h-2 w-2 rounded-full ring-2 ring-zam-background {chatUnread.highlight >
                         0
                             ? 'bg-zam-danger'
                             : 'bg-zam-accent'}"
@@ -715,7 +714,7 @@
                         animate:flip={tileFlip()}
                         in:scale={tileIn()}
                         out:scale={tileOut()}
-                        class="relative h-20 aspect-video flex-shrink-0 rounded-md overflow-hidden bg-black cursor-pointer border-2 {tile.key ===
+                        class="relative h-20 aspect-video flex-shrink-0 rounded-lg overflow-hidden bg-black cursor-pointer border-2 {tile.key ===
                         voiceCallState.focusedTileKey
                             ? 'border-zam-accent'
                             : 'border-transparent'}"
@@ -774,7 +773,7 @@
                         animate:flip={tileFlip()}
                         in:scale={tileIn()}
                         out:scale={tileOut()}
-                        class="relative h-20 aspect-video flex-shrink-0 rounded-md overflow-hidden bg-black border-2 border-transparent flex items-center justify-center"
+                        class="relative h-20 aspect-video flex-shrink-0 rounded-lg overflow-hidden bg-black border-2 border-transparent flex items-center justify-center"
                     >
                         {@render widgetSlotNote()}
                     </div>
@@ -793,7 +792,7 @@
                         animate:flip={tileFlip()}
                         in:scale={tileIn()}
                         out:scale={tileOut()}
-                        class="relative h-20 aspect-video flex-shrink-0 rounded-md overflow-hidden bg-zam-backgroundSecondary flex items-center justify-center cursor-pointer border-2 {speaking.has(
+                        class="relative h-20 aspect-video flex-shrink-0 rounded-lg overflow-hidden bg-zam-backgroundSecondary flex items-center justify-center cursor-pointer border-2 {speaking.has(
                             p.userId,
                         ) ||
                         (cam && cam.key === voiceCallState.focusedTileKey)

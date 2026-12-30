@@ -69,6 +69,7 @@
         cacheDecryptedImage,
         cachedDecryptedImage,
     } from "$lib/utils/decryptedImageCache";
+    import { keepParsedSvg } from "$lib/utils/parsedSvgCache";
     import {
         decryptedBlobs,
         type HeldBlob,
@@ -271,7 +272,7 @@
     import { rememberImagePreview } from "$lib/utils/mediaPreview";
     import { isOversizedImage } from "$lib/utils/oversizedImage";
     import { mediaPreviewUrl } from "$lib/utils/mediaPreviewFormat";
-    import { isGifVideoInfo } from "$lib/utils/gifVideo";
+    import { isGifVideoInfo, isSequenceContent } from "$lib/utils/gifVideo";
     import { formatMediaSize, videoPoster } from "$lib/utils/roomMedia";
     import { placeholderStyle } from "$lib/utils/imagePlaceholder";
     import {
@@ -391,7 +392,9 @@
         currentImageLimits,
         settingsState,
     } from "$lib/stores/settings.svelte";
+    import { EMOJI_TOKEN_SOURCE } from "$lib/utils/imageShortcode";
     import { recentEmojiState } from "$lib/stores/recentEmoji.svelte";
+    import { openPackImageCreator } from "$lib/stores/packImageCreator.svelte";
     import {
         CONTEXT_MENU_RECENT_LIMIT,
         quickReactionFromKey,
@@ -1486,6 +1489,12 @@
                     const next = shieldViewForEvent({
                         roomEncrypted: true,
                         info,
+                        nameOf: (userId) => {
+                            const name = room?.getMember(userId)?.name;
+                            return name && name !== userId
+                                ? `${name} (${userId})`
+                                : userId;
+                        },
                     });
                     // shieldViewForEvent mints a fresh object every call, so an
                     // unconditional assign would dirty this row on EVERY
@@ -2319,8 +2328,10 @@
     // untrusted `info.w`/`info.h`. Rendered as the `<img>`'s width/height
     // attributes so the browser holds the exact space before the image loads —
     // otherwise it pops in from zero height and shoves the timeline on scroll.
-    // The ratio is set as a style too: WebKit ignores the attributes while the
-    // image has no src (waiting for its download, or cancelled off screen).
+    // Until the image loads the ratio is set as a style too (here and in
+    // cancelOffscreenImage): WebKit ignores the attributes while there is no src
+    // (waiting for its download, or cancelled off screen). A loaded image uses
+    // its own ratio, as the sender's numbers can be wrong.
     // Fall back to `info.thumbnail_info.w/h`: bridges (e.g. OOYE) frequently omit
     // top-level dims but still populate the thumbnail's, and the thumbnail shares
     // the original's aspect ratio. Bounds mirror the CSS caps: images
@@ -2340,10 +2351,20 @@
             ? (mediaPreviewUrl(learnedMediaPreview(mediaSizeKey)) ?? undefined)
             : undefined,
     );
-    /** onload for an image tile: keep a preview of it for next time. */
+    /** onload for an image tile: keep a preview of it for next time, or an SVG
+     *  itself, which is slow to load again (utils/parsedSvgCache). */
     function keepImagePreview(e: Event): void {
-        if (isSvgImage) return;
+        if (isSvgImage) {
+            keepParsedSvg(e.currentTarget as HTMLImageElement);
+            return;
+        }
         rememberImagePreview(mediaSizeKey, e.currentTarget as HTMLImageElement);
+    }
+    /** onload for a sticker that is an SVG: as keepImagePreview. */
+    function keepSvgSticker(e: Event): void {
+        const info = content?.info as { mimetype?: string } | undefined;
+        if (isSvg(info?.mimetype, content?.body as string | undefined))
+            keepParsedSvg(e.currentTarget as HTMLImageElement);
     }
     const imgInfoW = $derived(
         (content?.info as any)?.w ??
@@ -2356,8 +2377,8 @@
             learnedSize?.height,
     );
     // An SVG's declared size is only a hint, so it is fitted up as well as down
-    // (a 16×16 icon fills the tile). With no usable size it gets no box here and
-    // the tile falls back to a 384px-wide image that takes its ratio from the file.
+    // (a 16×16 icon fills the tile). With no declared size, the tile is a
+    // 384px-wide image until the file loads and its ratio is learned.
     const imageBox = $derived(
         isSvgImage
             ? vectorMediaBox(imgInfoW, imgInfoH, 512, 384)
@@ -3092,10 +3113,16 @@
         msgtype === "m.video" && isGifVideoInfo(content?.info),
     );
 
+    // A HEIF image sequence gets no star: the picker and other clients can't
+    // play the file it would send again.
+    const canFavouriteVideo = $derived(
+        msgtype === "m.video" && !isSequenceContent(content),
+    );
+
     // The same favourite as the star on the video, for the Lightbox a GIF
     // video opens in (see toggleMediaFavourite).
     const videoLightboxFavourite = $derived.by(() => {
-        if (msgtype !== "m.video") return undefined;
+        if (!canFavouriteVideo) return undefined;
         const size = favouriteSize(imgInfoW, imgInfoH);
         if (!videoFullUrl) {
             const key = eventFavouriteKey(encryptedFavouriteSource);
@@ -3348,13 +3375,14 @@
         hasCaption() ? previewableUrls(body()) : [],
     );
 
+    const CUSTOM_EMOJI_TOKENS = new RegExp(`:${EMOJI_TOKEN_SOURCE}:`, "g");
     // True if the body text consists entirely of emoji + whitespace (no other characters)
     const emojiOnly = $derived.by(() => {
         const b = body();
         if (!b.trim()) return false;
         // Strip Unicode emoji, variation selectors, ZWJ, whitespace, and :shortcode: patterns
         const stripped = b
-            .replace(/:\w+:/g, "") // custom emoji shortcodes
+            .replace(CUSTOM_EMOJI_TOKENS, "")
             .replace(
                 /[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\u200D\s]/gu,
                 "",
@@ -3638,7 +3666,7 @@
         ></div>{/if}
     {#if interfaceState.isTouchscreen}
         <div
-            class="fixed start-0 end-0 z-50 rounded-t-xl bg-zam-backgroundSecondary {keyboardOffset
+            class="fixed start-0 end-0 z-50 rounded-t-2xl bg-zam-backgroundSecondary {keyboardOffset
                 ? ''
                 : 'pb-safe'}"
             style="bottom: {keyboardOffset}px;"
@@ -3659,6 +3687,11 @@
                         ),
                     )}
                 onClose={closeModal}
+                onCreate={() =>
+                    openPackImageCreator({
+                        kind: "emoji",
+                        roomId: room.roomId,
+                    })}
             />
         </div>
     {/if}
@@ -4323,11 +4356,11 @@
                                         alt={content?.body ?? "sticker"}
                                         width={stickerBox.width}
                                         height={stickerBox.height}
-                                        style:aspect-ratio="{stickerBox.width} / {stickerBox.height}"
                                         class="max-w-full h-auto object-contain mt-1"
                                         loading="lazy"
                                         data-own-retry
                                         onerror={mediaImgRetry.onError}
+                                        onload={keepSvgSticker}
                                     />
                                 {:else}
                                     <img
@@ -4338,7 +4371,10 @@
                                         loading="lazy"
                                         data-own-retry
                                         onerror={mediaImgRetry.onError}
-                                        onload={learnImageSize(mediaSizeKey)}
+                                        onload={(e) => {
+                                            keepSvgSticker(e);
+                                            learnImageSize(mediaSizeKey)(e);
+                                        }}
                                     />
                                 {/if}
                             {:else if mediaImgRetry.failed}
@@ -4386,7 +4422,7 @@
                                 {#if spoilerHidden}
                                     <button
                                         type="button"
-                                        class="absolute inset-x-0 bottom-0 top-1 z-10 flex items-center justify-center rounded-lg bg-zam-backgroundDark text-sm font-bold uppercase tracking-wide text-zam-textPrimary hover:bg-hover"
+                                        class="absolute inset-x-0 bottom-0 top-1 z-10 flex items-center justify-center rounded-lg bg-[var(--zam-spoiler-bg)] text-sm font-bold uppercase tracking-wide text-zam-textPrimary hover:brightness-110"
                                         aria-label={t(
                                             "messageItem.revealSpoiler",
                                         )}
@@ -4519,8 +4555,9 @@
                                                             undefined}
                                                         width={imageBox.width}
                                                         height={imageBox.height}
-                                                        style:aspect-ratio="{imageBox.width}
-                                                        / {imageBox.height}"
+                                                        style:aspect-ratio={imageTileLoaded
+                                                            ? undefined
+                                                            : `${imageBox.width} / ${imageBox.height}`}
                                                         class="max-w-full h-auto rounded-lg object-contain block"
                                                         loading="lazy"
                                                         use:fullImage={imageOriginal}
@@ -4541,7 +4578,7 @@
                                                         title={mediaFilename ||
                                                             undefined}
                                                         class={isSvgImage
-                                                            ? "w-96 max-w-full max-h-96 h-auto rounded-lg object-contain block"
+                                                            ? "w-96 max-w-full max-h-96 h-auto rounded-lg object-contain object-left block"
                                                             : "max-w-lg w-full max-h-96 rounded-lg object-contain block"}
                                                         loading="lazy"
                                                         use:fullImage={imageOriginal}
@@ -4551,12 +4588,12 @@
                                                         onload={(e) => {
                                                             imageTileLoaded = true;
                                                             keepImagePreview(e);
-                                                            // A vector's size is its declared hint, not
-                                                            // its rendered size, so it is never learned.
-                                                            if (!isSvgImage)
-                                                                learnImageSize(
-                                                                    mediaSizeKey,
-                                                                )(e);
+                                                            // For a vector only the ratio matters: imageBox
+                                                            // fits it, so a tall one isn't centred in a
+                                                            // box wider than itself.
+                                                            learnImageSize(
+                                                                mediaSizeKey,
+                                                            )(e);
                                                         }}
                                                     />
                                                 {/if}
@@ -4692,11 +4729,13 @@
                                 favourite={videoLightboxFavourite}
                             >
                                 {#snippet overlay(where: "poster" | "player")}
-                                    {@render favouriteStar(
-                                        mediaIsFavourited,
-                                        toggleMediaFavourite,
-                                        "top-1.5 end-1.5 opacity-0 group-hover/vid:opacity-100 group-data-[touched]/vid:opacity-100 focus-visible:opacity-100",
-                                    )}
+                                    {#if canFavouriteVideo}
+                                        {@render favouriteStar(
+                                            mediaIsFavourited,
+                                            toggleMediaFavourite,
+                                            "top-1.5 end-1.5 opacity-0 group-hover/vid:opacity-100 group-data-[touched]/vid:opacity-100 focus-visible:opacity-100",
+                                        )}
+                                    {/if}
                                 {/snippet}
                             </MessageVideo>
                         {:else if msgtype === "m.audio"}
@@ -5409,6 +5448,11 @@
                                         ),
                                     )}
                                 onClose={closeModal}
+                                onCreate={() =>
+                                    openPackImageCreator({
+                                        kind: "emoji",
+                                        roomId: room.roomId,
+                                    })}
                             />
                         </div>
                     {/if}
@@ -5822,7 +5866,7 @@
     :global([data-mx-spoiler]) {
         background-color: var(--zam-spoiler-bg);
         color: transparent;
-        border-radius: 3px;
+        border-radius: var(--zam-radius-inline);
         padding: 0 3px;
         cursor: pointer;
         user-select: none;
@@ -5903,7 +5947,7 @@
         max-width: 100%;
         margin: 0.35rem 0;
         border: 1px solid var(--zam-divider);
-        border-radius: 6px;
+        border-radius: var(--zam-radius-lg);
         background: var(--zam-bg-tertiary);
         padding: 0.75rem;
     }

@@ -1,9 +1,10 @@
 // The rich editors' DOM for their plain-text model: markdown markers stay
-// visible but styled, custom emote tokens become their image, mentions and links
-// get highlighted. composerDom reads the model back from it, taking an emote's
-// token from its image.
+// visible but styled, custom emote tokens get their image or become it, mentions
+// and links get highlighted. composerDom reads the model back from it, taking the
+// token of an emote that became its image from that image.
 
 import { EMOJI_IMAGE_CLASS } from "./composerDom";
+import { EMOJI_TOKEN_SOURCE } from "./imageShortcode";
 import { isEmoteAt, shortcodesIn } from "./shortcodes";
 import { bareUrlRegex, trimUrlTail } from "./urlTail";
 
@@ -16,7 +17,7 @@ export function escapeHtml(plain: string): string {
 }
 
 export interface DecorateOptions {
-    /** Image URL for a custom emote's shortcode (without colons), if any. */
+    /** Image URL for a custom emote's token (without colons), if any. */
     emojiSrc: (shortcode: string) => string | null;
     /** Whether an `@token` names someone (or a `#token` is a picked room
      *  link), to highlight it. */
@@ -24,6 +25,8 @@ export interface DecorateOptions {
     /** Full known `@mention` / `#room link` tokens (including leading sigil)
      *  so multi-word names like `#Two Words` or `@John Doe` stay whole. */
     mentionTokens?: Iterable<string>;
+    /** Show only a custom emote's image, not its `:token:` next to it. */
+    hideEmojiCodes?: boolean;
 }
 
 // `__u__` and `_em_` must not follow a word character. That used to be a
@@ -33,7 +36,7 @@ export interface DecorateOptions {
 // nothing else here depends on case), trimmed in inlineTokens.
 const TOKEN_RE = new RegExp(
     String.raw`(${bareUrlRegex().source}|@[^\s<]+|#[^\s<#]+|` +
-        String.raw`\`[^\`\n]+\`|\*\*\*[^*\n][\s\S]*?\*\*\*|\*\*[^*\n][\s\S]*?\*\*|__[^_\n][\s\S]*?__(?![\w])|\*[^*\n]+\*|_[^_\n]+_(?![\w])|~~[^~\n]+~~|\|\|[^|\n]+\|\||:[a-zA-Z0-9_+-]+:)`,
+        String.raw`\`[^\`\n]+\`|\*\*\*[^*\n][\s\S]*?\*\*\*|\*\*[^*\n][\s\S]*?\*\*|__[^_\n][\s\S]*?__(?![\w])|\*[^*\n]+\*|_[^_\n]+_(?![\w])|~~[^~\n]+~~|\|\|[^|\n]+\|\||:${EMOJI_TOKEN_SOURCE}:)`,
     "gi",
 );
 
@@ -101,7 +104,9 @@ const EMOTE_ATTRIBUTES = navigator.userAgent.includes("Firefox/")
     ? ' contenteditable="false"'
     : "";
 
-function emoteHtml(token: string, src: string): string {
+function emoteHtml(token: string, src: string, hideCode: boolean): string {
+    if (!hideCode)
+        return `<span class="composer-custom-emoji" spellcheck="false"><img class="composer-emoji-beside-code" src="${escapeHtml(src)}" alt="" draggable="false" contenteditable="false" />${escapeHtml(token)}</span>`;
     return `<img class="${EMOJI_IMAGE_CLASS}" src="${escapeHtml(src)}" alt="${escapeHtml(token)}" draggable="false"${EMOTE_ATTRIBUTES} />`;
 }
 
@@ -109,16 +114,17 @@ function emoteHtml(token: string, src: string): string {
 function escapeWithEmotes(
     text: string,
     emojiSrc: DecorateOptions["emojiSrc"],
+    hideCodes: boolean,
 ): string {
     let html = "";
     let pos = 0;
     for (const { shortcode, index } of shortcodesIn(
         text,
-        (code) => emojiSrc(code) !== null,
+        (code) => !!emojiSrc(code),
     )) {
         const token = `:${shortcode}:`;
         html += escapeHtml(text.slice(pos, index));
-        html += emoteHtml(token, emojiSrc(shortcode)!);
+        html += emoteHtml(token, emojiSrc(shortcode)!, hideCodes);
         pos = index + token.length;
     }
     return html + escapeHtml(text.slice(pos));
@@ -126,7 +132,12 @@ function escapeWithEmotes(
 
 export function decorateComposerText(
     plain: string,
-    { emojiSrc, isMention = () => false, mentionTokens }: DecorateOptions,
+    {
+        emojiSrc,
+        isMention = () => false,
+        mentionTokens,
+        hideEmojiCodes = false,
+    }: DecorateOptions,
 ): string {
     const sortedMentions = mentionTokens
         ? [...mentionTokens]
@@ -135,8 +146,9 @@ export function decorateComposerText(
         : [];
     let html = "";
     let pos = 0;
-    const isEmote = (shortcode: string) => emojiSrc(shortcode) !== null;
-    const styled = (token: string) => escapeWithEmotes(token, emojiSrc);
+    const isEmote = (shortcode: string) => !!emojiSrc(shortcode);
+    const styled = (token: string) =>
+        escapeWithEmotes(token, emojiSrc, hideEmojiCodes);
     for (const match of inlineTokens(plain, sortedMentions, isEmote)) {
         const token = match[0];
         const index = match.index ?? 0;

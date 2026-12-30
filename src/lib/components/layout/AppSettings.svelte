@@ -111,6 +111,7 @@
         desktopTray: isDesktopTray(),
         desktopPush: hasDesktopPush(),
         nativeApp: Capacitor.isNativePlatform(),
+        browser: !Capacitor.isNativePlatform() && !window.desktop,
         // Always: the Matrix widgets switch is on the page on every build.
         richPresence: true,
         keyboard: keyboardUsable(),
@@ -354,7 +355,7 @@
         role="dialog"
         aria-modal="true"
         aria-labelledby="app-settings-title"
-        class="settings-dialog relative z-10 bg-zam-backgroundSecondary rounded-none md:rounded-xl shadow-2xl w-full max-w-4xl flex flex-col overflow-hidden h-[100dvh] md:h-[85dvh] pt-safe md:pt-0"
+        class="settings-dialog relative z-10 bg-zam-backgroundSecondary rounded-none md:rounded-lg shadow-2xl w-full max-w-4xl flex flex-col overflow-hidden h-[100dvh] md:h-[85dvh] pt-safe md:pt-0"
         use:focusTrap
         transition:pageSlide|global={{ enabled: interfaceState.isMobile }}
     >

@@ -228,6 +228,9 @@ const messages: Partial<Record<MessageKey, string>> = {
         "すべてのメッセージを吹き出しで表示",
     "appearanceSettings.bubbleAllMessagesDesc":
         "自分だけでなく全員のメッセージ",
+    "appearanceSettings.floatingComposer": "入力欄を浮かせて表示",
+    "appearanceSettings.floatingComposerDesc":
+        "メッセージが入力欄の後ろや周りにも表示されます",
     "appearanceSettings.highlightMentions": "メンションをハイライト",
     "appearanceSettings.highlightMentionsDesc":
         "メンション、返信、ハイライトルールを黄色で表示",
@@ -393,7 +396,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callPopout.returnToMain": "メインウィンドウに戻す",
     "callPopout.windowTitle": "{room}（通話）",
     "callView.ringing": "呼び出し中…",
-    "callView.chat": "チャット",
     "callView.openChat": "チャットを開く",
     "callView.noOneIsInThisCall": "この通話には誰もいません",
     "callView.backToGrid": "グリッドに戻る",
@@ -512,6 +514,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "packUpload.chooseImage": "画像を選択",
     "packUpload.chooseSound": "サウンドを選択",
     "packUpload.stop": "停止",
+    "packUpload.notAnImage":
+        "このファイルは画像ではありません。画像か、20秒・8 MB以内の動画を使用してください。",
+    "packUpload.imageHint":
+        "きれいに表示するには、絵文字は128×128ピクセル以上、ステッカーは512×512ピクセル以上の画像を使用してください。絵文字とステッカーは暗号化されたルームでも暗号化されないため、ホームサーバーから見えます。",
     "packUpload.failed": "ファイルを追加できませんでした。",
     "packUpload.volume": "音量",
     "packUpload.normalize": "正規化",
@@ -1160,6 +1166,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "invitePanel.couldNotSendTheEmailInvite":
         "メール招待を送信できませんでした",
     "invitePanel.couldNotSendTheInvite": "招待を送信できませんでした",
+    "invitePanel.sharesHistory":
+        "招待した人は、暗号化されたものを含む以前のメッセージを読める場合があります。",
     "invitePanel.thisRoom": "このルーム",
     "invitePanel.thisSpace": "このスペース",
     "joinConsentDialog.joinThisRoom": "このルームに参加しますか？",
@@ -1727,6 +1735,9 @@ const messages: Partial<Record<MessageKey, string>> = {
         "GPS の位置情報、カメラ情報などの隠れたデータ",
     "messagesMediaSettings.stripMetadataWarning":
         "警告: これをオフにすると、送信するファイルから撮影場所などの個人情報が漏れる可能性があります。",
+    "messagesMediaSettings.hideEmojiCodes": "絵文字のコードを隠す",
+    "messagesMediaSettings.hideEmojiCodesDesc":
+        "入力欄でカスタム絵文字の画像だけを表示し、:コード: は表示しません",
     "messagesMediaSettings.hideRecentEmoji":
         "最近使った絵文字のセクションを非表示",
     "messagesMediaSettings.hideRecentEmojiDescription":
@@ -1813,6 +1824,56 @@ const messages: Partial<Record<MessageKey, string>> = {
     "midiSoundBank.couldNotSave":
         "サウンドバンクをこの端末に保存できませんでした（ストレージが満杯かもしれません）。",
     "modalDialog.fixture.fixtureDialog": "フィクスチャダイアログ",
+    "pushRoute.title": "プッシュの経路",
+    "pushRoute.intro":
+        "プッシュにメッセージの本文は含まれません。含まれるのは、ルームとメッセージの ID、未読数、アカウントを示すランダムなタグです。本文はその後 Zam がホームサーバーから取得します。経路によって、これらを読める相手が変わります。",
+    "pushRoute.auto": "自動",
+    "pushRoute.autoHint":
+        "ホームサーバーが対応していて正常に動作すれば直接送信します。それ以外は、プッシュサーバー自身の Matrix ゲートウェイがあればそれを、なければ中継を使います。",
+    "pushRoute.autoHintBrowser":
+        "ホームサーバーが対応していて正常に動作すれば直接送信します。それ以外は中継を使います。",
+    "pushRoute.direct": "直接（暗号化）",
+    "pushRoute.directHint":
+        "ホームサーバー → プッシュサーバー → この端末。途中では誰も読めません。プッシュサーバーにわかるのは、送信時刻とサイズだけです。",
+    "pushRoute.directUnsupported":
+        "ホームサーバーが対応していません（MSC4174）。",
+    "pushRoute.directMixed":
+        "ここでは使えません。アカウントが別々のホームサーバーにあり、ブラウザーは 1 つの送信元からしかプッシュを受け取れません。",
+    "pushRoute.relay": "中継（暗号化）",
+    "pushRoute.relayHint":
+        "ホームサーバー → 中継 → プッシュサーバー → この端末。中継（{host}）は読むことができます。プッシュサーバーにわかるのは、送信時刻とサイズだけです。",
+    "pushRoute.gateway": "Matrix ゲートウェイ（暗号化なし）",
+    "pushRoute.gatewayHint":
+        "ホームサーバー → ゲートウェイ → プッシュサーバー → この端末。ゲートウェイとプッシュサーバーの両方が読めます。自身がゲートウェイを兼ねるプッシュサーバーもあり、それ以外は公開の {host} を使います。",
+    "pushRoute.inUse": "使用中の経路",
+    "pushRoute.encryptedFull":
+        "暗号化されています。途中のサーバーはプッシュを読めません。",
+    "pushRoute.encryptedPartial":
+        "暗号化されていますが、中継はプッシュを読めます。",
+    "pushRoute.encryptedNone":
+        "暗号化されていません。途中のすべてのサーバーがプッシュを読めます。",
+    "pushRoute.hopEncrypted": "プッシュを読めません",
+    "pushRoute.hopNotEncrypted": "プッシュを読めます",
+    "pushRoute.hopServer": "ホームサーバー",
+    "pushRoute.hopRelay": "中継",
+    "pushRoute.hopGateway": "Matrix ゲートウェイ",
+    "pushRoute.hopPush": "プッシュサーバー",
+    "pushRoute.hopDevice": "この端末",
+    "pushRoute.seesServer": "プッシュの送信元で、内容を知っています",
+    "pushRoute.seesDevice": "プッシュを開きます",
+    "pushRoute.seesIds": "ID、未読数、タグがわかります",
+    "pushRoute.seesSealed": "送信時刻とサイズだけがわかります",
+    "pushRoute.confirming":
+        "ホームサーバーからのテストプッシュを待っています。最大 1 分かかります。",
+    "pushRoute.unconfirmed":
+        "ホームサーバーのテストプッシュが届きませんでした。この経路では通知が届かない可能性があります。別の経路を選んでください。",
+    "pushRoute.unconfirmedAuto":
+        "ホームサーバーは直接送信に対応していますが、テストプッシュが届きませんでした。別の経路を使い、1 日後に再試行します。",
+    "pushRoute.unsupported":
+        "この端末にはプッシュが届きません。この経路では送信できないため、別の経路を選んでください。",
+    "pushRoute.shell":
+        "この端末にはプッシュが届きません。インストール済みのアプリが古く、復号できません。更新するか、別の経路を選んでください。",
+    "pushRoute.switchFailed": "プッシュの経路を変更できませんでした",
     "notificationSettings.thisDevice": "この端末",
     "notificationSettings.systemPermission": "システムの権限",
     "notificationSettings.pushNotifications": "プッシュ通知",
@@ -3772,12 +3833,10 @@ const messages: Partial<Record<MessageKey, string>> = {
         "ルームやダイレクトメッセージで開始または終了した投票",
     "client.thisRoom": "このルーム",
     "client.keywordCannotStartWith": "キーワードは「.」で始められません",
-    "client.emotes": "{value} 絵文字",
     "client.room": "ルーム",
-    "client.emojis": "絵文字",
     "client.enterAShortcode": "ショートコードを入力してください。",
     "client.useOnlyLettersNumbersDotsUnderscores":
-        "使用できるのは英数字、ドット、アンダースコア、プラス、ハイフンのみです。",
+        "使用できるのは英数字、アンダースコア、ハイフンのみで、100文字までです。",
     "client.chooseAtLeastOneUsage": "用途を1つ以上選択してください。",
     "client.imageNotFound": "画像が見つかりません。",
     "client.noPermissionToEditPack": "このパックを編集する権限がありません。",
@@ -4163,6 +4222,8 @@ const messages: Partial<Record<MessageKey, string>> = {
         "この暗号化メッセージの真正性はこのデバイスでは保証できません。",
     "eventShield.theSenderWasPreviouslyVerifiedBut":
         "送信者は以前に検証されましたが、識別情報が変更されました。",
+    "eventShield.keySharedBy":
+        "このメッセージの鍵は{user}から共有されたため、送信者を確認できません。",
     "eventShield.theSenderDoesnTMatchThe":
         "送信者が、このメッセージを送ったデバイスのオーナーと一致しません。",
     "extendedProfile.aStatusNeedsBothAnEmoji":
@@ -4509,6 +4570,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.rightAlignMyMessages": "自分のメッセージを右寄せ",
     "settingsSearch.showWhenIAmInA": "通話中であることを表示",
     "settingsSearch.showNameColours": "名前の色を表示",
+    "settingsSearch.floatingComposer": "入力欄を浮かせて表示",
     "settingsSearch.highlightMentions": "メンションをハイライト",
     "settingsSearch.textSize": "文字サイズ",
     "settingsSearch.font": "フォント",
@@ -4593,6 +4655,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.stickyCallMembership": "スティッキー通話メンバーシップ",
     "settingsSearch.pushDiagnostics": "プッシュの診断",
     "settingsSearch.desktopPush": "Zam を閉じているときの通知",
+    "settingsSearch.pushRoute": "プッシュの経路（誰が見られるか）",
     "settingsSearch.pushService": "プッシュサービス(UnifiedPush / Firebase)",
     "settingsSearch.language": "言語",
     "slashCommands.createAPoll": "投票を作成",
@@ -5579,6 +5642,31 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.iosPushPwaStep3Unverified":
         "メッセージプレビューを復号するには、この Zam Push デバイスを検証してください。",
     "notificationSettings.iosPushPwaVerifyButton": "デバイスを検証",
+    // Image editor and pack image creator
+    "imageEditor.title": "写真を編集",
+    "imageEditor.cropArea": "切り抜き範囲",
+    "imageEditor.rotateLeft": "左に回転",
+    "imageEditor.rotateRight": "右に回転",
+    "imageEditor.flip": "反転",
+    "imageEditor.free": "自由",
+    "imageEditor.original": "原寸",
+    "imageEditor.square": "正方形",
+    "imageEditor.reset": "リセット",
+    "imageEditor.openFailed": "この画像を開けませんでした。",
+    "imageEditor.saveFailed": "編集した画像を保存できませんでした。",
+    "imageEditor.edit": "切り抜いて回転",
+    "imageEditor.editNamed": "{name} を切り抜いて回転",
+    "packImageCreator.createEmoji": "絵文字を作成",
+    "packImageCreator.createSticker": "スタンプを作成",
+    "packImageCreator.changeImage": "画像を変更",
+    "packImageCreator.addTo": "追加先",
+    "packImageCreator.myEmojis": "マイ絵文字",
+    "packImageCreator.myStickers": "マイスタンプ",
+    "packImageCreator.name": "名前",
+    "packImageCreator.animatedHint":
+        "アニメーション画像は切り抜かず、そのまま追加されます。",
+    "packImageCreator.created": ":{name}: を追加しました。",
+    "packImageCreator.create": "作成",
 };
 
 const catalogue: LocaleCatalogue = { messages, dateLocale: ja };

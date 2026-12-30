@@ -232,6 +232,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.bubbleAllMessages": "Blasen für alle Nachrichten",
     "appearanceSettings.bubbleAllMessagesDesc":
         "Nachrichten von allen, nicht nur deine",
+    "appearanceSettings.floatingComposer": "Schwebendes Eingabefeld",
+    "appearanceSettings.floatingComposerDesc":
+        "Nachrichten sind dahinter und daneben zu sehen",
     "appearanceSettings.highlightMentions": "Erwähnungen hervorheben",
     "appearanceSettings.highlightMentionsDesc":
         "Erwähnungen, Antworten und Hervorhebungsregeln in Gelb",
@@ -412,7 +415,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callPopout.returnToMain": "Zum Hauptfenster zurückkehren",
     "callPopout.windowTitle": "{room} (Anruf)",
     "callView.ringing": "Klingelt…",
-    "callView.chat": "Chat",
     "callView.openChat": "Chat öffnen",
     "callView.noOneIsInThisCall": "Niemand ist in diesem Anruf",
     "callView.backToGrid": "Zurück zum Raster",
@@ -549,6 +551,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "packUpload.chooseImage": "Bild auswählen",
     "packUpload.chooseSound": "Sound auswählen",
     "packUpload.stop": "Stopp",
+    "packUpload.notAnImage":
+        "Diese Datei ist kein Bild. Verwende ein Bild oder ein Video mit höchstens 20 Sekunden und 8 MB.",
+    "packUpload.imageHint":
+        "Für ein scharfes Bild nimm mindestens 128×128 Pixel für Emojis und 512×512 für Sticker. Emojis und Sticker sind auch in verschlüsselten Räumen nicht verschlüsselt, dein Homeserver kann sie also sehen.",
     "packUpload.failed": "Die Datei konnte nicht hinzugefügt werden.",
     "packUpload.volume": "Lautstärke",
     "packUpload.normalize": "Angleichen",
@@ -1200,6 +1206,8 @@ const messages: Partial<Record<MessageKey, string>> = {
         "E-Mail-Einladung konnte nicht gesendet werden",
     "invitePanel.couldNotSendTheInvite":
         "Einladung konnte nicht gesendet werden",
+    "invitePanel.sharesHistory":
+        "Personen, die du einlädst, können möglicherweise frühere Nachrichten lesen, auch verschlüsselte.",
     "invitePanel.thisRoom": "diesen Raum",
     "invitePanel.thisSpace": "diesen Space",
 
@@ -1833,6 +1841,9 @@ const messages: Partial<Record<MessageKey, string>> = {
         "GPS-Standort, Kameradaten und andere versteckte Daten",
     "messagesMediaSettings.stripMetadataWarning":
         "Warnung: Wenn dies deaktiviert ist, können gesendete Dateien persönliche Informationen preisgeben, einschließlich des Aufnahmeorts.",
+    "messagesMediaSettings.hideEmojiCodes": "Emoji-Kürzel ausblenden",
+    "messagesMediaSettings.hideEmojiCodesDesc":
+        "Das Eingabefeld zeigt von eigenen Emojis nur das Bild, nicht das :kürzel:",
     "messagesMediaSettings.hideRecentEmoji":
         "Zuletzt verwendete Emoji ausblenden",
     "messagesMediaSettings.hideRecentEmojiDescription":
@@ -1924,6 +1935,57 @@ const messages: Partial<Record<MessageKey, string>> = {
     "modalDialog.fixture.fixtureDialog": "Testdialog",
 
     // src/lib/components/settings/NotificationSettings.svelte
+    "pushRoute.title": "Push-Weg",
+    "pushRoute.intro":
+        "Pushes enthalten nie Nachrichtentext. Sie enthalten die IDs von Raum und Nachricht, die Zahl der ungelesenen Nachrichten und eine zufällige Kennung für dein Konto. Die Nachricht holt Zam dann von deinem Homeserver. Der Weg entscheidet, wer das sonst noch lesen kann.",
+    "pushRoute.auto": "Automatisch",
+    "pushRoute.autoHint":
+        "Direkt, wenn dein Homeserver es anbietet und es funktioniert. Sonst über das eigene Matrix-Gateway des Push-Servers, falls er eines hat, oder über das Relay.",
+    "pushRoute.autoHintBrowser":
+        "Direkt, wenn dein Homeserver es anbietet und es funktioniert. Sonst über das Relay.",
+    "pushRoute.direct": "Direkt, verschlüsselt",
+    "pushRoute.directHint":
+        "Dein Homeserver → Push-Server → dieses Gerät. Niemand dazwischen kann sie lesen. Der Push-Server sieht nur, wann ein Push gesendet wird und wie groß er ist.",
+    "pushRoute.directUnsupported":
+        "Dein Homeserver bietet das nicht an (MSC4174).",
+    "pushRoute.directMixed":
+        "Hier nicht möglich: Deine Konten sind auf verschiedenen Homeservern, und ein Browser nimmt Pushes nur von einem Absender an.",
+    "pushRoute.relay": "Relay, verschlüsselt",
+    "pushRoute.relayHint":
+        "Dein Homeserver → Relay → Push-Server → dieses Gerät. Das Relay ({host}) kann sie lesen. Der Push-Server sieht nur, wann ein Push gesendet wird und wie groß er ist.",
+    "pushRoute.gateway": "Matrix-Gateway, nicht verschlüsselt",
+    "pushRoute.gatewayHint":
+        "Dein Homeserver → Gateway → Push-Server → dieses Gerät. Gateway und Push-Server können sie beide lesen. Manche Push-Server sind ihr eigenes Gateway, für die anderen ist es das öffentliche {host}.",
+    "pushRoute.inUse": "Verwendeter Weg",
+    "pushRoute.encryptedFull":
+        "Verschlüsselt. Kein Server dazwischen kann deine Pushes lesen.",
+    "pushRoute.encryptedPartial":
+        "Verschlüsselt, aber das Relay kann deine Pushes lesen.",
+    "pushRoute.encryptedNone":
+        "Nicht verschlüsselt. Jeder Server dazwischen kann deine Pushes lesen.",
+    "pushRoute.hopEncrypted": "Kann deine Pushes nicht lesen",
+    "pushRoute.hopNotEncrypted": "Kann deine Pushes lesen",
+    "pushRoute.hopServer": "Dein Homeserver",
+    "pushRoute.hopRelay": "Relay",
+    "pushRoute.hopGateway": "Matrix-Gateway",
+    "pushRoute.hopPush": "Push-Server",
+    "pushRoute.hopDevice": "Dieses Gerät",
+    "pushRoute.seesServer": "Sendet den Push und kennt seinen Inhalt",
+    "pushRoute.seesDevice": "Öffnet den Push",
+    "pushRoute.seesIds": "Sieht die IDs, die Anzahl und die Kennung",
+    "pushRoute.seesSealed":
+        "Sieht nur, wann er gesendet wird und wie groß er ist",
+    "pushRoute.confirming":
+        "Warten auf einen Test-Push deines Homeservers. Das dauert bis zu einer Minute.",
+    "pushRoute.unconfirmed":
+        "Der Test-Push deines Homeservers ist nicht angekommen. Auf diesem Weg bekommst du vielleicht keine Benachrichtigungen. Wähle einen anderen Weg.",
+    "pushRoute.unconfirmedAuto":
+        "Dein Homeserver bietet direkte Pushes an, aber sein Test-Push ist nicht angekommen. Zam nutzt einen anderen Weg und versucht es in einem Tag erneut.",
+    "pushRoute.unsupported":
+        "Dieses Gerät bekommt keine Pushes: Auf diesem Weg können sie nicht gesendet werden. Wähle einen anderen Weg.",
+    "pushRoute.shell":
+        "Dieses Gerät bekommt keine Pushes: Die installierte App ist zu alt, um sie zu entschlüsseln. Aktualisiere sie oder wähle einen anderen Weg.",
+    "pushRoute.switchFailed": "Der Push-Weg konnte nicht geändert werden",
     "notificationSettings.thisDevice": "Dieses Gerät",
     "notificationSettings.systemPermission": "Systemberechtigung",
     "notificationSettings.pushNotifications": "Push-Benachrichtigungen",
@@ -4214,12 +4276,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisRoom": "diesen Raum",
     "client.keywordCannotStartWith":
         "Ein Schlüsselwort darf nicht mit „.“ beginnen",
-    "client.emotes": "Emotes von {value}",
     "client.room": "Raum",
-    "client.emojis": "Emojis",
     "client.enterAShortcode": "Gib ein Kürzel ein.",
     "client.useOnlyLettersNumbersDotsUnderscores":
-        "Verwende nur Buchstaben, Ziffern, Punkte, Unterstriche, Pluszeichen und Bindestriche.",
+        "Verwende nur Buchstaben, Ziffern, Unterstriche und Bindestriche, höchstens 100 Zeichen.",
     "client.chooseAtLeastOneUsage": "Wähle mindestens eine Verwendung.",
     "client.imageNotFound": "Bild nicht gefunden.",
     "client.noPermissionToEditPack":
@@ -4680,6 +4740,8 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Die Echtheit dieser verschlüsselten Nachricht kann auf diesem Gerät nicht garantiert werden.",
     "eventShield.theSenderWasPreviouslyVerifiedBut":
         "Der Absender war zuvor verifiziert, hat aber seine Identität geändert.",
+    "eventShield.keySharedBy":
+        "{user} hat den Schlüssel zu dieser Nachricht mit dir geteilt, daher lässt sich der Absender nicht bestätigen.",
     "eventShield.theSenderDoesnTMatchThe":
         "Der Absender stimmt nicht mit dem Besitzer des Geräts überein, das diese Nachricht gesendet hat.",
 
@@ -5131,6 +5193,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.rightAlignMyMessages": "Meine Nachrichten rechtsbündig",
     "settingsSearch.showWhenIAmInA": "Anzeigen, wenn ich in einem Anruf bin",
     "settingsSearch.showNameColours": "Namensfarben anzeigen",
+    "settingsSearch.floatingComposer": "Schwebendes Eingabefeld",
     "settingsSearch.highlightMentions": "Erwähnungen hervorheben",
     "settingsSearch.textSize": "Textgröße",
     "settingsSearch.font": "Schriftart",
@@ -5223,6 +5286,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.stickyCallMembership": "Sticky-Anrufmitgliedschaft",
     "settingsSearch.pushDiagnostics": "Push-Diagnose",
     "settingsSearch.desktopPush": "Benachrichtigungen bei geschlossenem Zam",
+    "settingsSearch.pushRoute": "Push-Weg (wer deine Pushes sehen kann)",
     "settingsSearch.pushService": "Push-Dienst (UnifiedPush / Firebase)",
     "settingsSearch.language": "Sprache",
 
@@ -6219,6 +6283,32 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.iosPushPwaStep3Unverified":
         "Verifiziere dieses Zam-Push-Gerät, um Nachrichtenvorschauen zu entschlüsseln.",
     "notificationSettings.iosPushPwaVerifyButton": "Gerät verifizieren",
+    // Image editor and pack image creator
+    "imageEditor.title": "Foto bearbeiten",
+    "imageEditor.cropArea": "Zuschneidebereich",
+    "imageEditor.rotateLeft": "Nach links drehen",
+    "imageEditor.rotateRight": "Nach rechts drehen",
+    "imageEditor.flip": "Spiegeln",
+    "imageEditor.free": "Frei",
+    "imageEditor.original": "Original",
+    "imageEditor.square": "Quadrat",
+    "imageEditor.reset": "Zurücksetzen",
+    "imageEditor.openFailed": "Dieses Bild konnte nicht geöffnet werden.",
+    "imageEditor.saveFailed":
+        "Das bearbeitete Bild konnte nicht gespeichert werden.",
+    "imageEditor.edit": "Zuschneiden und drehen",
+    "imageEditor.editNamed": "{name} zuschneiden und drehen",
+    "packImageCreator.createEmoji": "Emoji erstellen",
+    "packImageCreator.createSticker": "Sticker erstellen",
+    "packImageCreator.changeImage": "Bild ändern",
+    "packImageCreator.addTo": "Hinzufügen zu",
+    "packImageCreator.myEmojis": "Meine Emojis",
+    "packImageCreator.myStickers": "Meine Sticker",
+    "packImageCreator.name": "Name",
+    "packImageCreator.animatedHint":
+        "Animierte Bilder werden unverändert hinzugefügt, ohne Zuschnitt.",
+    "packImageCreator.created": ":{name}: wurde hinzugefügt.",
+    "packImageCreator.create": "Erstellen",
 };
 
 const catalogue: LocaleCatalogue = { messages, dateLocale: de };

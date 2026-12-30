@@ -1,7 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { initWebPush } from "./webPush";
+
+const setOthers = vi.hoisted(() => vi.fn(async (..._: unknown[]) => {}));
+vi.mock("$lib/otherAccountPushers", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("$lib/otherAccountPushers")>()),
+    syncOtherPushers: setOthers,
+}));
+
+import { accountsState } from "$lib/stores/accounts.svelte";
 import { setRuntimeConfig } from "./runtimeConfig";
 import { vapidKeyBytes } from "./utils/vapidKey";
+import { initWebPush } from "./webPush";
 
 const KEY =
     "BHDunEhVBbl-lVD3ICUfxPlIavtUGZtlMQ5fGCgkstZ-bzyINux5N_SNpoO5apHAaPNf5NSBzBIcTBWdZY1trwI";
@@ -13,8 +21,9 @@ const subscription = {
     options: { applicationServerKey: vapidKeyBytes(KEY).buffer },
     toJSON: () => ({ keys: { p256dh: "p256dh", auth: "auth" } }),
 };
+const accounts = accountsState.registry.accounts;
 
-/** The data of the pusher that a browser registers. */
+/** The data of the pushers a browser sets: the open account's, then another's. */
 async function pusherData(userAgent: string, standalone: boolean) {
     vi.stubGlobal("navigator", {
         userAgent,
@@ -24,6 +33,7 @@ async function pusherData(userAgent: string, standalone: boolean) {
         language: "en",
         serviceWorker: {
             ready: Promise.resolve({
+                active: null,
                 pushManager: { getSubscription: async () => subscription },
             }),
         },
@@ -31,12 +41,16 @@ async function pusherData(userAgent: string, standalone: boolean) {
     const setPusher = vi.fn(async (_: { data: Record<string, unknown> }) => {});
     await initWebPush({
         getDeviceId: () => "DEVICE",
-        getUserId: () => null,
+        getUserId: () => "@me:hs",
+        getCapabilities: async () => ({}),
         getPushers: async () => ({ pushers: [] }),
         setPusher,
     } as unknown as Parameters<typeof initWebPush>[0]);
     expect(setPusher).toHaveBeenCalledOnce();
-    return setPusher.mock.calls[0][0].data;
+    const others = setOthers.mock.calls[0][1] as {
+        pusher: { data: Record<string, unknown> };
+    }[];
+    return [setPusher.mock.calls[0][0].data, others[0].pusher.data];
 }
 
 beforeEach(() => {
@@ -45,26 +59,32 @@ beforeEach(() => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
     vi.spyOn(console, "log").mockImplementation(() => {});
     setRuntimeConfig({ webPushVapidPublicKey: KEY });
+    setOthers.mockClear();
+    accountsState.registry.accounts = [
+        { userId: "@other:hs" },
+    ] as typeof accounts;
 });
 
 afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     setRuntimeConfig({});
+    accountsState.registry.accounts = accounts;
 });
 
-describe("the web push pusher", () => {
-    it("asks for pushes of events only in an iOS Home Screen app", async () => {
-        const data = await pusherData(IPHONE, true);
-        expect(data).toMatchObject({
-            endpoint: subscription.endpoint,
-            events_only: true,
-        });
+describe("the web push pushers", () => {
+    it("ask for pushes of events only in an iOS Home Screen app", async () => {
+        for (const data of await pusherData(IPHONE, true))
+            expect(data).toMatchObject({
+                endpoint: subscription.endpoint,
+                events_only: true,
+            });
     });
 
-    it("also gets count pushes elsewhere", async () => {
-        const data = await pusherData(ANDROID, false);
-        expect(data.endpoint).toBe(subscription.endpoint);
-        expect(data).not.toHaveProperty("events_only");
+    it("also get count pushes elsewhere", async () => {
+        for (const data of await pusherData(ANDROID, false)) {
+            expect(data.endpoint).toBe(subscription.endpoint);
+            expect(data).not.toHaveProperty("events_only");
+        }
     });
 });

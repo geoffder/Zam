@@ -43,6 +43,7 @@
     import { untrack } from "svelte";
     import { t } from "$lib/i18n";
     import { saveBlob } from "$lib/utils/saveFile";
+    import { saveRemoteMedia } from "$lib/utils/saveRemoteMedia";
     import { fetchRawAttachment } from "$lib/matrix/media";
     import { isSameOrigin } from "$lib/utils/mxcUri";
     import { isTextOrJsonMime } from "$lib/utils/attachmentMime";
@@ -379,29 +380,19 @@
     async function downloadGifSiteMedia(e: MouseEvent, src: string) {
         e.preventDefault();
         e.stopPropagation();
-        const quiet = e.shiftKey;
+        let name = "gif";
         try {
-            const res = await fetch(src, { referrerPolicy: "no-referrer" });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const blob = await res.blob();
-            let name = "gif";
-            try {
-                const last = new URL(src).pathname
-                    .split("/")
-                    .filter(Boolean)
-                    .pop();
-                if (last && /\.[a-z0-9]+$/i.test(last)) name = last;
-            } catch {
-                /* keep the fallback */
-            }
-            await saveBlob(blob, name, {
-                quiet,
-                mime: blob.type || undefined,
-            });
+            const last = new URL(src).pathname.split("/").filter(Boolean).pop();
+            if (last && /\.[a-z0-9]+$/i.test(last)) name = last;
+        } catch {
+            /* keep the fallback */
+        }
+        try {
+            if (await saveRemoteMedia(src, name, { quiet: e.shiftKey })) return;
         } catch (err) {
             console.error("Failed to download GIF", err);
-            window.open(src, "_blank", "noopener,noreferrer");
         }
+        window.open(src, "_blank", "noopener,noreferrer");
     }
 
     function getYoutubeEmbedUrl(rawUrl: string): string | null {
@@ -1054,7 +1045,7 @@
              the fixed image box. -->
         <div class="skeleton-delay mt-2" aria-hidden="true">
             <div
-                class="flex max-w-lg rounded overflow-hidden border border-zam-divider bg-zam-backgroundSecondary"
+                class="flex max-w-lg rounded-lg overflow-hidden border border-zam-divider bg-zam-backgroundSecondary"
             >
                 <div class="w-1 flex-shrink-0 bg-zam-divider"></div>
                 <div class="flex flex-1 min-w-0 flex-col p-3 gap-3">
@@ -1093,7 +1084,7 @@
              (e.g. an fxtwitter/fixvx preview that carries og:video + og:title). -->
         <div class="mt-2">
             <div
-                class="flex max-w-lg rounded overflow-hidden border border-zam-divider bg-zam-backgroundSecondary"
+                class="flex max-w-lg rounded-lg overflow-hidden border border-zam-divider bg-zam-backgroundSecondary"
             >
                 <!-- Left accent bar -->
                 <div class="w-1 flex-shrink-0 bg-zam-accent"></div>

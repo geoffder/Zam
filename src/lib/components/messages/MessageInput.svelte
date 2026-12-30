@@ -131,6 +131,7 @@
         selectionOffsets,
         setCaretOffset as setCaretOffsetIn,
     } from "$lib/utils/composerDom";
+    import { emojiToken } from "$lib/utils/imageShortcode";
     import { decorateComposerText } from "$lib/utils/composerDecorate";
     import { TextUndoHistory, diffCaret, undoKind } from "$lib/utils/textUndo";
     import {
@@ -220,8 +221,14 @@
         dropQueuedFilePreview,
         previewUrlFor,
         clearFileQueue,
+        replaceQueuedFile,
         type QueuedFile,
     } from "$lib/stores/composerFileQueue.svelte";
+    import { openPackImageCreator } from "$lib/stores/packImageCreator.svelte";
+    import EditImageDialog from "$lib/components/messages/EditImageDialog.svelte";
+    import { canEditImage } from "$lib/utils/imageEditRender";
+    import type { ImageEdit } from "$lib/utils/imageEdit";
+    import { SvelteMap } from "svelte/reactivity";
     import { composerVideoPreview } from "$lib/actions/composerVideoPreview";
     import { isAbortError, sendQueuedFiles } from "$lib/utils/queuedFileSend";
     import { filesToRestoreAfterSend } from "$lib/utils/composerFileRestore";
@@ -287,6 +294,7 @@
         SendHorizontal,
         Users,
         Hash,
+        Crop,
     } from "lucide-svelte";
     import { parentSpaceMap, spacePathIds } from "$lib/utils/spaceTree";
     import {
@@ -1422,15 +1430,16 @@
         const emojis = getCustomEmojis(room, roomsState.activeSpaceId);
         return decorateComposerText(plain, {
             emojiSrc: (shortcode) => {
-                const emoji = emojis.find((e) => e.shortcode === shortcode);
+                const emoji = emojis.find((e) => emojiToken(e) === shortcode);
                 return emoji ? mxcToHttp(emoji.mxcUrl) : null;
             },
             isMention: isMentionToken,
             mentionTokens: pendingMentions.keys(),
+            hideEmojiCodes: settingsState.hideEmojiCodes,
         });
     }
 
-    function renderComposer(caretOffset = getCaretOffset()): void {
+    function drawComposer(): void {
         if (!textareaEl) return;
         renderingComposer = true;
         replaceKeepingImages(
@@ -1439,8 +1448,22 @@
             guardInertImages,
         );
         renderingComposer = false;
+    }
+
+    function renderComposer(caretOffset = getCaretOffset()): void {
+        if (!textareaEl) return;
+        drawComposer();
         setCaretOffset(caretOffset);
     }
+
+    // Redraw a draft when "Hide emoji codes" changes. The caret is left alone:
+    // focus is in the settings then.
+    $effect(() => {
+        void settingsState.hideEmojiCodes;
+        untrack(() => {
+            if (text.includes(":")) drawComposer();
+        });
+    });
 
     function setComposerText(next: string, caretOffset = next.length): void {
         text = next;
@@ -2985,7 +3008,11 @@
         emoji: CustomEmoji,
         opts?: { keepOpen: boolean },
     ) {
-        const caret = insertIntoComposer(`:${emoji.shortcode}:`);
+        // The composer's copy knows whether the name needs its pack's too.
+        const live = getCustomEmojis(room, roomsState.activeSpaceId).find(
+            (e) => e.mxcUrl === emoji.mxcUrl && e.shortcode === emoji.shortcode,
+        );
+        const caret = insertIntoComposer(`:${emojiToken(live ?? emoji)}:`);
         finishEmojiInsert(caret, opts);
     }
 
@@ -3116,19 +3143,26 @@
             gif,
             thumbnailUrl,
         );
-        // Upload now, so Send only posts the event (see startPreUpload). A direct
-        // offer and reused media never upload, so they start nothing.
-        if (!direct && !queued.reuse && roomId) {
-            const composerKey = effComposerKey;
-            startPreUpload(queued.id, roomId, file, name, () =>
-                getFileQueue(composerKey).some((q) => q.id === queued.id),
-            );
-        }
+        startUploadOf(queued);
         // Look up the upload size limit now, while the user is still writing,
         // so its round trip isn't added to the send (slow links: Tor).
         void getMediaUploadSizeLimit();
         if (focus) textareaEl?.focus();
         return queued;
+    }
+
+    /** Upload a queued file now, so Send only posts the event (see
+     *  startPreUpload). A direct offer and reused media never upload. The upload
+     *  is abandoned once the item is gone or its file has been replaced. */
+    function startUploadOf(item: QueuedFile): void {
+        if (item.direct || item.reuse || !roomId) return;
+        const composerKey = effComposerKey;
+        const { id, file, name } = item;
+        startPreUpload(id, roomId, file, name, () =>
+            getFileQueue(composerKey).some(
+                (q) => q.id === id && q.file === file,
+            ),
+        );
     }
 
     /** Percent of a queued file's pre-upload sent so far (0 before the first
@@ -3148,6 +3182,81 @@
     function openRename(item: QueuedFile) {
         openModal("rename-attachment", () => (renamingItem = null));
         renamingItem = item;
+    }
+
+    // Crop, rotate or flip a queued photo. The queue key is captured on open,
+    // so a save lands on the room the photo was queued for.
+    let editingItem = $state<QueuedFile | null>(null);
+    let editingKey = "";
+    function editImage(item: QueuedFile) {
+        editingKey = effComposerKey;
+        openModal("edit-image", () => (editingItem = null));
+        editingItem = item;
+    }
+
+    /** Swap a queued photo for its edited file and upload that instead. */
+    function applyImageEdit(
+        id: string,
+        source: File,
+        file: File,
+        state: ImageEdit,
+    ) {
+        const replaced = replaceQueuedFile(editingKey, id, file, {
+            source,
+            state,
+        });
+        closeModal();
+        if (replaced) startUploadOf(replaced);
+    }
+
+    /** Save with no change. An edited photo goes back to its untouched original,
+     *  under the name the user gave it; an unedited one is left alone. */
+    function revertImageEdit(id: string) {
+        const item = getFileQueue(editingKey).find((q) => q.id === id);
+        if (item?.edit) {
+            const { source } = item.edit;
+            const dot = source.name.lastIndexOf(".");
+            const ext = dot > 0 ? source.name.slice(dot) : "";
+            const cut = item.name.lastIndexOf(".");
+            const stem = cut > 0 ? item.name.slice(0, cut) : item.name;
+            const file = new File([source], stem + ext, {
+                type: source.type,
+                lastModified: source.lastModified,
+            });
+            const replaced = replaceQueuedFile(editingKey, id, file);
+            if (replaced) startUploadOf(replaced);
+        }
+        closeModal();
+    }
+
+    // Which queued files can be opened in the editor, keyed by the File the
+    // check ran on. Filled in the background; a miss just hides the button.
+    const editable = new SvelteMap<File, boolean>();
+    const editChecks = new Set<File>();
+    $effect(() => {
+        for (const item of fileQueue) {
+            const source = item.edit?.source ?? item.file;
+            if (editable.has(source) || editChecks.has(source)) continue;
+            editChecks.add(source);
+            canEditImage(source).then(
+                (ok) => editable.set(source, ok),
+                () => editable.set(source, false),
+            );
+        }
+    });
+    function canEditItem(item: QueuedFile): boolean {
+        return editable.get(item.edit?.source ?? item.file) === true;
+    }
+
+    // The create-emoji / create-sticker dialog, opened from a picker. Closing
+    // the picker is the dialog opening (one modal slot), and finishing it
+    // reopens the same picker for this composer.
+    function createPackImage(kind: "emoji" | "sticker") {
+        openPackImageCreator({
+            kind,
+            roomId: roomId ?? null,
+            onDone: () => openPicker(kind),
+        });
     }
 
     /** Model length of the current selection ("" when collapsed). */
@@ -3217,6 +3326,7 @@
 
     // The browser would copy an emoji image as an image; copy its shortcode.
     function onCopy(e: ClipboardEvent) {
+        if (!settingsState.hideEmojiCodes) return;
         const sel = textareaEl && selectionOffsets(textareaEl);
         if (!sel || sel.start === sel.end || !e.clipboardData) return;
         e.preventDefault();
@@ -3422,16 +3532,17 @@
 
 <div
     data-zam-region={isThread ? undefined : "composer"}
-    class="px-4 pb-composer flex-shrink-0 relative *:pointer-events-auto"
+    class="px-4 pt-2 floating:pt-0 pb-composer flex-shrink-0 relative floating:*:pointer-events-auto"
 >
     <!-- Typing indicator: a reserved (fixed-height) row ABOVE the input, in
          flow within the composer's own space, so it never overlays the last
          message and never shifts the timeline when it appears or clears.
-         Older messages show through the row, so the text has a background. -->
-    <div class="h-4 mb-1 flex !pointer-events-none">
+         While the box floats, older messages show through the row, so the
+         text has a background. -->
+    <div class="h-4 mb-1 flex floating:!pointer-events-none">
         {#if typingUsers.length > 0}
             <p
-                class="truncate rounded px-1 text-xs leading-4 text-zam-textMuted bg-zam-background"
+                class="truncate rounded px-1 text-xs leading-4 text-zam-textMuted floating:bg-zam-background"
             >
                 {typingText()}
             </p>
@@ -3441,7 +3552,7 @@
          reply target itself is kept and returns when the edit ends. -->
     {#if activeEdit}
         <div
-            class="flex items-center gap-2 px-3 py-1.5 bg-zam-backgroundTertiary rounded-t-lg border-s-2 border-zam-accent"
+            class="flex items-center gap-2 mb-1 floating:mb-0 px-3 py-1.5 bg-zam-backgroundTertiary rounded-t-lg border-s-2 border-zam-accent"
         >
             <Pencil class="w-4 h-4 text-zam-accent flex-shrink-0" />
             <div class="flex-1 min-w-0 text-xs flex items-baseline gap-2">
@@ -3469,7 +3580,7 @@
     {:else if replyToEvent}
         <!-- Reply preview bar -->
         <div
-            class="flex items-center gap-2 px-3 py-1.5 bg-zam-backgroundTertiary rounded-t-lg border-s-2 border-zam-accent"
+            class="flex items-center gap-2 mb-1 floating:mb-0 px-3 py-1.5 bg-zam-backgroundTertiary rounded-t-lg border-s-2 border-zam-accent"
         >
             <svg
                 class="w-4 h-4 text-zam-accent flex-shrink-0"
@@ -3565,7 +3676,7 @@
     <!-- In-flight attachment send indicator (drawer was cleared optimistically) -->
     {#if sendingRoomId === effComposerKey && sendingFileCount > 0}
         <div
-            class="flex items-center gap-2 mb-1 px-2 py-1 rounded-lg bg-zam-backgroundSecondary text-xs text-zam-textMuted"
+            class="flex items-center gap-2 mb-2 text-xs text-zam-textMuted floating:mb-1 floating:px-2 floating:py-1 floating:rounded-lg floating:bg-zam-backgroundSecondary"
         >
             <Loader2 class="w-3.5 h-3.5 animate-spin" />
             <span
@@ -3594,7 +3705,7 @@
     <!-- File queue preview -->
     {#if fileQueue.length > 0}
         <div
-            class="flex gap-2 overflow-x-auto px-1 pb-1 rounded-t-lg bg-zam-backgroundSecondary"
+            class="flex gap-2 mb-2 overflow-x-auto pb-1 floating:mb-0 floating:px-1 floating:rounded-t-lg floating:bg-zam-backgroundSecondary"
         >
             {#each fileQueue as item (item.id)}
                 <div
@@ -3674,6 +3785,19 @@
                             </span>
                         {/if}
                     </button>
+                    {#if canEditItem(item)}
+                        <button
+                            type="button"
+                            onclick={() => editImage(item)}
+                            class="absolute top-1 start-1 w-8 h-8 rounded-full bg-zam-backgroundSecondary border border-zam-divider text-zam-textPrimary hover:bg-hover flex items-center justify-center transition-colors"
+                            title={t("imageEditor.edit")}
+                            aria-label={t("imageEditor.editNamed", {
+                                name: item.name,
+                            })}
+                        >
+                            <Crop size={16} />
+                        </button>
+                    {/if}
                     <!-- Filename -->
                     <button
                         type="button"
@@ -3729,6 +3853,29 @@
             onGifChange={target.direct
                 ? undefined
                 : (gif) => setQueuedFileGif(effComposerKey, target.id, gif)}
+            onEditImage={canEditItem(target)
+                ? () => {
+                      // The pending name was saved just before this call, so
+                      // open the renamed item, not the one the dialog got.
+                      const fresh = getFileQueue(effComposerKey).find(
+                          (q) => q.id === target.id,
+                      );
+                      if (fresh) editImage(fresh);
+                  }
+                : undefined}
+            onClose={closeModal}
+        />
+    {/if}
+    {#if editingItem && interfaceState.modal === "edit-image"}
+        {@const target = editingItem}
+        {@const source = target.edit?.source ?? target.file}
+        <EditImageDialog
+            file={source}
+            name={target.name}
+            initial={target.edit?.state}
+            onSave={(file, state) =>
+                applyImageEdit(target.id, source, file, state)}
+            onRevert={() => revertImageEdit(target.id)}
             onClose={closeModal}
         />
     {/if}
@@ -3900,7 +4047,7 @@
         {/if}
         {#if scheduleAt !== null}
             <div
-                class="flex items-center gap-2 px-3 py-1.5 bg-zam-backgroundTertiary rounded-t-lg border-s-2 border-zam-accent text-xs"
+                class="flex items-center gap-2 mb-1 floating:mb-0 px-3 py-1.5 bg-zam-backgroundTertiary rounded-t-lg border-s-2 border-zam-accent text-xs"
             >
                 <svg
                     class="w-4 h-4 text-zam-accent flex-shrink-0"
@@ -3934,10 +4081,13 @@
             </div>
         {/if}
         <div
-            class="input-box relative flex items-end bg-zam-backgroundSecondary rounded-2xl md:rounded-lg border border-zam-divider transition-colors {interfaceState.isMobile
-                ? 'p-1.5'
+            class="input-box relative flex items-end bg-zam-backgroundSecondary rounded-lg border border-transparent floating:border-zam-divider transition-colors {interfaceState.isMobile
+                ? 'p-1 floating:p-1.5'
                 : 'gap-2 p-2.5'}"
-            class:!rounded-t-none={!!replyToEvent ||
+            class:rounded-ss-none={!!replyToEvent ||
+                !!activeEdit ||
+                scheduleAt !== null}
+            class:floating:!rounded-t-none={!!replyToEvent ||
                 !!activeEdit ||
                 scheduleAt !== null ||
                 scheduledCount > 0 ||
@@ -4166,6 +4316,7 @@
                                     {roomId}
                                     onSelect={sendStickerMessage}
                                     onClose={() => closePicker("sticker", true)}
+                                    onCreate={() => createPackImage("sticker")}
                                 />
                             {/await}
                         {/snippet}
@@ -4204,6 +4355,7 @@
                                 onGifFile={(f) => addFiles([f])}
                                 onClose={() =>
                                     closePicker(panelTab ?? "emoji", true)}
+                                onCreate={createPackImage}
                             />
                         </PickerDock>
                     {/if}
@@ -4215,6 +4367,7 @@
                             onSelect={insertEmoji}
                             onSelectCustom={insertCustomEmoji}
                             onClose={() => closePicker("emoji", true)}
+                            onCreate={() => createPackImage("emoji")}
                         />
                     {/snippet}
                     {@render pickerPopover(emojiPicker)}

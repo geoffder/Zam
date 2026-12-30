@@ -52,6 +52,10 @@ features rarely branch on them:
   photos (`GalleryGrid`, `nativeGallery.ts`, `GalleryPlugin` on both platforms). A tapped
   photo is attached at once; the Done button only closes the sheet. Browsers cannot
   list photos, so they get the desktop options menu, as does an older app without the plugin.
+- **Editing a queued photo.** `EditImageDialog` crops, rotates and flips a photo in the composer
+  queue (`canEditImage` gates the tile button). The queue keeps the untouched original in
+  `QueuedFile.edit.source`, so a second edit starts again from it; `replaceQueuedFile` swaps the
+  file in place, and an unedited save gives back the original.
 - **Colours.** Use only the colours in the theme editor (`THEME_TOKENS`), so that shared themes cover
   everything. A settings page is `zam-backgroundSecondary` on phones and desktop alike. Its rows
   (`.row-group`, `.value-group`, `.setting-row`) are flat: no fill, no box, and a 1px
@@ -61,9 +65,14 @@ features rarely branch on them:
   its flat rows, and its fields and secondary buttons (`zam-backgroundSecondary`), sit on that. In the
   AMOLED theme the page and the sheet are both `#000000`, so the divider borders carry the fields,
   buttons and switches there. A panel, preview, code block or warning inside a page keeps its own fill.
-- **Corners.** Rows, buttons, fields and badges use 4px (`rounded`), floating panels 8px
-  (`rounded-lg`). `rounded-full` is for avatars, dots, switches, round icon buttons and the floating
-  Done button in the photo sheet.
+- **Corners.** Rows, buttons, fields, badges, thumbnails and progress bars use 4px (`rounded`). Boxes
+  that hold content use 8px (`rounded-lg`): floating panels, dialogs, cards, embeds, warnings, code
+  blocks, media, call tiles and the composer. Bottom sheets and bubbles use 16px (`rounded-2xl`).
+  Exceptions: inline code and mentions (3px), tiny marks (`rounded-sm`), space icons (16px, 12px when
+  selected or hovered), the status bubble (16px) and the call control bar (`rounded-3xl`). `rounded-full` is for avatars, dots, switches, round icon buttons and the floating
+  Done button in the photo sheet. The sizes are the `--zam-radius*` variables in `app.css`, which the
+  `rounded-*` classes read. Hand-written CSS uses the variables too, never a fixed radius, so a
+  theme's CSS can change them. Only `rounded-none` and `rounded-full` are fixed.
 - **Hover.** Controls use `hover:bg-hover`, which paints the theme's hover colour over the element's
   own background. Leave it off elements filled with an accent or danger colour.
   A button that is only an icon uses `.icon-button`. `app.css` gives everything that reacts
@@ -79,10 +88,12 @@ features rarely branch on them:
   `pb-safe`. `applyPreset` colours the bars.
 - **Keyboard.** Every text field sets `enterkeyhint`, and `followEnterKeyHint` makes Enter do that.
   `aboveKeyboard` keeps sheets above the on-screen keyboard, and `fitAboveKeyboard` the app itself.
-- **Message box.** It floats over the end of the chat, which reaches the bottom of the screen behind it. Its wrapper
-  has `use:floatOverChat`, which leaves that much space after the newest message and keeps the last lines in view when
-  the keyboard or a growing box takes room. The strip below the box is solid (`pb-composer`). The wrapper lets taps through, and whatever is shown above the box needs
-  its own background.
+- **Message box.** `floatOverChat`, on the element around it, keeps the last lines in view when the keyboard or a
+  growing box takes room. With the "Floating message box" setting (`settingsState.floatingComposer`, off by default)
+  it floats over the end of the chat, which then reaches the bottom of the screen behind it, and `floatOverChat`
+  leaves that much space after the newest message. Style that state with the `floating:` variant. The strip below the
+  box is solid (`pb-composer`), the element around it lets taps through, and whatever is shown above the box needs
+  its own background then.
 
 ## Keyboard and back-button handling
 
@@ -176,8 +187,15 @@ best match while searching (`utils/chatTargets.ts`). Rooms the user can't post i
 
 ## Custom emoji and sticker packs
 
-The pickers list the user's own pack, the room's and its spaces' packs, and the packs enabled for all rooms.
-Emoji of every other joined room's packs are not listed there, but the composer's `:name` suggestions and a typed
+Packs follow the spec (v1.19 image packs). The pickers list the user's own pack (an extension), then the packs enabled
+for all rooms, the room's, and those of the joined spaces above it. New names must fit the spec's shortcode grammar
+(`utils/imageShortcode.ts`); others are still shown and can be renamed. When two listed packs have different images
+under one shortcode, the first keeps `:cat:` and the others are typed `:cat/my_pack:`. Edits write
+`m.room.image_pack`, and the old `im.ponies` event too while it holds content (`packWriteTypes`). Per-image `usage` is
+an extension, so the pack-level list is kept wide enough to cover it (`coverImageUsage`). Packs hold images only: the
+upload form turns a short video into an animated image (`packImageFile`).
+
+Emoji of every other joined room's packs are not in the pickers, but the composer's `:name` suggestions and a typed
 `:shortcode:` find them (`getCustomEmojis`). As a shortcode is resolved by name, they never take one that a
 listed pack or a standard emoji has (`utils/otherPacks.ts`). Sending one, or adding it in an edit, enables its
 pack for all rooms, with a toast that can undo it (`stores/packAutoEnable.ts`).
@@ -188,5 +206,10 @@ enabled, flagged `shared`, so they are on everywhere and can't be turned off. Th
 (`utils/sharedEmojiRoom.ts`), so the packs are there from the first paint of the next start. The room is left out of
 room lists, pickers and notifications for accounts that can't add packs to it (`isUnlistedEmojiRoom`).
 
-In the composer an emoji is an image that stands for its `:shortcode:`: the model text has the shortcode, read from
-the image's `alt` (`utils/composerDom.ts`).
+Recently used emoji are the spec's `m.recent_emoji` (`stores/recentEmoji.svelte.ts`), shared with other clients:
+custom emoji are entries with their mxc URL, and entries we don't understand are kept. Zam's older
+`moe.crafty.matrix.recent_emoji` list is moved over and emptied.
+
+The composer draws a custom emoji next to its `:shortcode:`. With the "Hide emoji codes" setting
+(`settingsState.hideEmojiCodes`, off by default) it is one image that stands for the shortcode: the model text still
+has the shortcode, read from the image's `alt` (`utils/composerDom.ts`).

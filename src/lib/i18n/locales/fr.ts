@@ -229,6 +229,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.bubbleAllMessages": "Bulles pour tous les messages",
     "appearanceSettings.bubbleAllMessagesDesc":
         "Les messages de tout le monde, pas seulement les vôtres",
+    "appearanceSettings.floatingComposer": "Zone de saisie flottante",
+    "appearanceSettings.floatingComposerDesc":
+        "Les messages s’affichent derrière et autour",
     "appearanceSettings.highlightMentions": "Surligner les mentions",
     "appearanceSettings.highlightMentionsDesc":
         "Mentions, réponses et règles de surbrillance en jaune",
@@ -412,7 +415,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callPopout.returnToMain": "Revenir à la fenêtre principale",
     "callPopout.windowTitle": "{room} (appel)",
     "callView.ringing": "Sonnerie…",
-    "callView.chat": "Discussion",
     "callView.openChat": "Ouvrir la discussion",
     "callView.noOneIsInThisCall": "Personne n'est dans cet appel",
     "callView.backToGrid": "Retour à la grille",
@@ -545,6 +547,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "packUpload.chooseImage": "Choisir une image",
     "packUpload.chooseSound": "Choisir un son",
     "packUpload.stop": "Arrêter",
+    "packUpload.notAnImage":
+        "Ce fichier n'est pas une image. Utilisez une image, ou une vidéo de 20 secondes et 8 Mo au plus.",
+    "packUpload.imageHint":
+        "Pour une image nette, utilisez au moins 128×128 pixels pour les émojis et 512×512 pour les stickers. Les émojis et stickers ne sont pas chiffrés, même dans les salons chiffrés : votre serveur peut donc les voir.",
     "packUpload.failed": "Impossible d'ajouter ce fichier.",
     "packUpload.volume": "Volume",
     "packUpload.normalize": "Normaliser",
@@ -1196,6 +1202,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "invitePanel.couldNotSendTheEmailInvite":
         "Impossible d'envoyer l'invitation par e-mail",
     "invitePanel.couldNotSendTheInvite": "Impossible d'envoyer l'invitation",
+    "invitePanel.sharesHistory":
+        "Les personnes que vous invitez pourront peut-être lire les messages précédents, y compris les messages chiffrés.",
     "invitePanel.thisRoom": "ce salon",
     "invitePanel.thisSpace": "cet espace",
 
@@ -1821,6 +1829,9 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Position GPS, infos de l’appareil photo et autres données",
     "messagesMediaSettings.stripMetadataWarning":
         "Avertissement : si cette option est désactivée, les fichiers que vous envoyez peuvent divulguer vos informations personnelles, y compris le lieu où ils ont été pris.",
+    "messagesMediaSettings.hideEmojiCodes": "Masquer les codes des émojis",
+    "messagesMediaSettings.hideEmojiCodesDesc":
+        "La zone de saisie n’affiche que l’image d’un émoji personnalisé, sans son :code:",
     "messagesMediaSettings.hideRecentEmoji":
         "Masquer la section des émojis récemment utilisés",
     "messagesMediaSettings.hideRecentEmojiDescription":
@@ -1913,6 +1924,54 @@ const messages: Partial<Record<MessageKey, string>> = {
     "modalDialog.fixture.fixtureDialog": "Boîte de dialogue de test",
 
     // src/lib/components/settings/NotificationSettings.svelte
+    "pushRoute.title": "Trajet des pushs",
+    "pushRoute.intro":
+        "Les pushs ne contiennent jamais le texte des messages. Ils contiennent les identifiants du salon et du message, le nombre de non-lus et une étiquette aléatoire de votre compte. Zam récupère ensuite le message auprès de votre serveur. Le trajet détermine qui d’autre peut les lire.",
+    "pushRoute.auto": "Automatique",
+    "pushRoute.autoHint":
+        "Direct si votre serveur le propose et que cela fonctionne. Sinon, la passerelle Matrix du serveur push s’il en a une, ou le relais.",
+    "pushRoute.autoHintBrowser":
+        "Direct si votre serveur le propose et que cela fonctionne. Sinon, le relais.",
+    "pushRoute.direct": "Direct, chiffré",
+    "pushRoute.directHint":
+        "Votre serveur → serveur push → cet appareil. Personne entre les deux ne peut les lire. Le serveur push voit seulement quand un push est envoyé et sa taille.",
+    "pushRoute.directUnsupported": "Votre serveur ne le propose pas (MSC4174).",
+    "pushRoute.directMixed":
+        "Impossible ici : vos comptes sont sur des serveurs différents, et un navigateur n’accepte les pushs que d’un seul expéditeur.",
+    "pushRoute.relay": "Relais, chiffré",
+    "pushRoute.relayHint":
+        "Votre serveur → relais → serveur push → cet appareil. Le relais ({host}) peut les lire. Le serveur push voit seulement quand un push est envoyé et sa taille.",
+    "pushRoute.gateway": "Passerelle Matrix, non chiffré",
+    "pushRoute.gatewayHint":
+        "Votre serveur → passerelle → serveur push → cet appareil. La passerelle et le serveur push peuvent tous deux les lire. Certains serveurs push sont leur propre passerelle ; pour les autres, c’est la passerelle publique {host}.",
+    "pushRoute.inUse": "Trajet utilisé",
+    "pushRoute.encryptedFull":
+        "Chiffré. Aucun serveur intermédiaire ne peut lire vos push.",
+    "pushRoute.encryptedPartial": "Chiffré, mais le relais peut lire vos push.",
+    "pushRoute.encryptedNone":
+        "Non chiffré. Tous les serveurs intermédiaires peuvent lire vos push.",
+    "pushRoute.hopEncrypted": "Ne peut pas lire vos push",
+    "pushRoute.hopNotEncrypted": "Peut lire vos push",
+    "pushRoute.hopServer": "Votre serveur",
+    "pushRoute.hopRelay": "Relais",
+    "pushRoute.hopGateway": "Passerelle Matrix",
+    "pushRoute.hopPush": "Serveur push",
+    "pushRoute.hopDevice": "Cet appareil",
+    "pushRoute.seesServer": "Envoie le push et connaît son contenu",
+    "pushRoute.seesDevice": "Ouvre le push",
+    "pushRoute.seesIds": "Voit les identifiants, le nombre et l’étiquette",
+    "pushRoute.seesSealed": "Voit seulement quand il est envoyé et sa taille",
+    "pushRoute.confirming":
+        "En attente d’un push de test de votre serveur. Cela prend jusqu’à une minute.",
+    "pushRoute.unconfirmed":
+        "Le push de test de votre serveur n’est pas arrivé, vous risquez donc de ne rien recevoir par ce trajet. Choisissez-en un autre.",
+    "pushRoute.unconfirmedAuto":
+        "Votre serveur propose les pushs directs, mais son push de test n’est pas arrivé. Zam utilise un autre trajet et réessaiera dans un jour.",
+    "pushRoute.unsupported":
+        "Cet appareil ne reçoit aucun push : ils ne peuvent pas être envoyés par ce trajet. Choisissez-en un autre.",
+    "pushRoute.shell":
+        "Cet appareil ne reçoit aucun push : l’app installée est trop ancienne pour les déchiffrer. Mettez-la à jour ou choisissez un autre trajet.",
+    "pushRoute.switchFailed": "Impossible de changer le trajet des pushs",
     "notificationSettings.thisDevice": "Cet appareil",
     "notificationSettings.systemPermission": "Autorisation système",
     "notificationSettings.pushNotifications": "Notifications push",
@@ -4197,12 +4256,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisRoom": "ce salon",
     "client.keywordCannotStartWith":
         "Un mot-clé ne peut pas commencer par « . »",
-    "client.emotes": "Émotes de {value}",
     "client.room": "Salon",
-    "client.emojis": "Émojis",
     "client.enterAShortcode": "Saisissez un code court.",
     "client.useOnlyLettersNumbersDotsUnderscores":
-        "Utilisez uniquement des lettres, chiffres, points, tirets bas, signes plus et tirets.",
+        "Utilisez uniquement des lettres, chiffres, tirets bas et tirets, 100 caractères au plus.",
     "client.chooseAtLeastOneUsage": "Choisissez au moins un usage.",
     "client.imageNotFound": "Image introuvable.",
     "client.noPermissionToEditPack":
@@ -4660,6 +4717,8 @@ const messages: Partial<Record<MessageKey, string>> = {
         "L'authenticité de ce message chiffré ne peut pas être garantie sur cet appareil.",
     "eventShield.theSenderWasPreviouslyVerifiedBut":
         "L'expéditeur était vérifié, mais a changé d'identité.",
+    "eventShield.keySharedBy":
+        "{user} a partagé avec vous la clé de ce message, son expéditeur ne peut donc pas être confirmé.",
     "eventShield.theSenderDoesnTMatchThe":
         "L'expéditeur ne correspond pas au propriétaire de l'appareil qui a envoyé ce message.",
 
@@ -5104,6 +5163,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.rightAlignMyMessages": "Aligner mes messages à droite",
     "settingsSearch.showWhenIAmInA": "Indiquer quand je suis en appel",
     "settingsSearch.showNameColours": "Afficher les couleurs des noms",
+    "settingsSearch.floatingComposer": "Zone de saisie flottante",
     "settingsSearch.highlightMentions": "Surligner les mentions",
     "settingsSearch.textSize": "Taille du texte",
     "settingsSearch.font": "Police",
@@ -5200,6 +5260,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.stickyCallMembership": "Appartenance aux appels en sticky",
     "settingsSearch.pushDiagnostics": "Diagnostic des notifications push",
     "settingsSearch.desktopPush": "Notifications quand Zam est fermé",
+    "settingsSearch.pushRoute": "Trajet des pushs (qui peut les voir)",
     "settingsSearch.pushService": "Service push (UnifiedPush / Firebase)",
     "settingsSearch.language": "Langue",
 
@@ -6191,6 +6252,31 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.iosPushPwaStep3Unverified":
         "Vérifiez cet appareil Zam Push pour déchiffrer les aperçus de messages.",
     "notificationSettings.iosPushPwaVerifyButton": "Vérifier l'appareil",
+    // Image editor and pack image creator
+    "imageEditor.title": "Modifier la photo",
+    "imageEditor.cropArea": "Zone de recadrage",
+    "imageEditor.rotateLeft": "Pivoter à gauche",
+    "imageEditor.rotateRight": "Pivoter à droite",
+    "imageEditor.flip": "Retourner",
+    "imageEditor.free": "Libre",
+    "imageEditor.original": "Original",
+    "imageEditor.square": "Carré",
+    "imageEditor.reset": "Réinitialiser",
+    "imageEditor.openFailed": "Impossible d'ouvrir cette image.",
+    "imageEditor.saveFailed": "Impossible d'enregistrer l'image modifiée.",
+    "imageEditor.edit": "Recadrer et pivoter",
+    "imageEditor.editNamed": "Recadrer et pivoter {name}",
+    "packImageCreator.createEmoji": "Créer un emoji",
+    "packImageCreator.createSticker": "Créer un autocollant",
+    "packImageCreator.changeImage": "Changer l'image",
+    "packImageCreator.addTo": "Ajouter à",
+    "packImageCreator.myEmojis": "Mes emojis",
+    "packImageCreator.myStickers": "Mes autocollants",
+    "packImageCreator.name": "Nom",
+    "packImageCreator.animatedHint":
+        "Les images animées sont ajoutées telles quelles, sans recadrage.",
+    "packImageCreator.created": ":{name} : a été ajouté.",
+    "packImageCreator.create": "Créer",
 };
 
 const catalogue: LocaleCatalogue = { messages, dateLocale: fr };

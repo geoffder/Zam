@@ -9,6 +9,9 @@ native MatrixRTC calls, and de-duplicates the two state types (`m.widget` wins).
 The iframe URL is built by `buildWidgetUrl`, which fills the `$matrix_*` and `$org.matrix.msc*`
 template variables and the widget's own data keys, then sets `widgetId` and `parentUrl`.
 
+The HTML of the last few bundle widgets opened is kept in memory (`loadWidgetBundleHtml`), so opening one
+again needs no download.
+
 Consent and capabilities: opening a widget asks the user to load it. The widget then asks for
 capabilities, and the driver in `matrix/widgetHost.ts` offers only those it supports (unsupported
 capabilities, if any, are filtered out before the prompt; delayed and sticky events, RTC
@@ -42,3 +45,7 @@ the view. The view is then _parked_, not removed: same size, only its top-left p
 window's bottom-right corner. A removed, hidden or wholly off-window view gets no frames, so a game
 would freeze while its audio ran on, and `capturePage` on a removed view never settles. A surface
 lives while a slot claims it, plus a short grace for the move between slots.
+
+**Leaving full screen.** `WidgetFrame` draws the exit button itself (`exitFullscreen` prop), because a
+surface's view covers anything the panel draws. Escape pressed in the widget's iframe reaches neither
+the page nor the surface's document, so `widgetSurfaces.cjs` catches it with `before-input-event`.

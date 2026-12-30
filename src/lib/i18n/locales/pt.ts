@@ -223,6 +223,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.bubbleAllMessages": "Balões para todas as mensagens",
     "appearanceSettings.bubbleAllMessagesDesc":
         "As mensagens de todos, não só as suas",
+    "appearanceSettings.floatingComposer": "Caixa de mensagem flutuante",
+    "appearanceSettings.floatingComposerDesc":
+        "As mensagens aparecem atrás e ao redor dela",
     "appearanceSettings.highlightMentions": "Destacar menções",
     "appearanceSettings.highlightMentionsDesc":
         "Menções, respostas e regras de destaque em amarelo",
@@ -404,7 +407,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callPopout.returnToMain": "Voltar à janela principal",
     "callPopout.windowTitle": "{room} (chamada)",
     "callView.ringing": "Chamando…",
-    "callView.chat": "Chat",
     "callView.openChat": "Abrir chat",
     "callView.noOneIsInThisCall": "Ninguém está nesta chamada",
     "callView.backToGrid": "Voltar à grade",
@@ -537,6 +539,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "packUpload.chooseImage": "Escolher imagem",
     "packUpload.chooseSound": "Escolher som",
     "packUpload.stop": "Parar",
+    "packUpload.notAnImage":
+        "Esse arquivo não é uma imagem. Use uma imagem ou um vídeo de até 20 segundos e 8 MB.",
+    "packUpload.imageHint":
+        "Para uma imagem nítida, use pelo menos 128×128 pixels para emojis e 512×512 para figurinhas. Emojis e figurinhas não são criptografados, nem em salas criptografadas, então seu servidor pode vê-los.",
     "packUpload.failed": "Não foi possível adicionar esse arquivo.",
     "packUpload.volume": "Volume",
     "packUpload.normalize": "Normalizar",
@@ -1333,6 +1339,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "invitePanel.couldNotSendTheEmailInvite":
         "Não foi possível enviar o convite por e-mail",
     "invitePanel.couldNotSendTheInvite": "Não foi possível enviar o convite",
+    "invitePanel.sharesHistory":
+        "As pessoas que você convidar talvez possam ler mensagens anteriores, inclusive as criptografadas.",
     "invitePanel.thisRoom": "esta sala",
     "invitePanel.thisSpace": "este espaço",
 
@@ -1958,6 +1966,9 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Localização GPS, dados da câmera e outros dados ocultos",
     "messagesMediaSettings.stripMetadataWarning":
         "Aviso: com isto desativado, os arquivos que você envia podem vazar suas informações pessoais, inclusive o local onde foram feitos.",
+    "messagesMediaSettings.hideEmojiCodes": "Ocultar códigos de emojis",
+    "messagesMediaSettings.hideEmojiCodesDesc":
+        "A caixa de mensagem mostra só a imagem de um emoji personalizado, sem o :código:",
     "messagesMediaSettings.hideRecentEmoji":
         "Ocultar a seção de emojis usados recentemente",
     "messagesMediaSettings.hideRecentEmojiDescription":
@@ -2047,6 +2058,55 @@ const messages: Partial<Record<MessageKey, string>> = {
     "modalDialog.fixture.fixtureDialog": "Caixa de diálogo de teste",
 
     // src/lib/components/settings/NotificationSettings.svelte
+    "pushRoute.title": "Rota dos pushes",
+    "pushRoute.intro":
+        "Os pushes nunca levam o texto das mensagens. Eles levam os IDs da sala e da mensagem, o número de não lidas e uma etiqueta aleatória da sua conta. Depois, o Zam busca a mensagem no seu servidor. A rota decide quem mais pode lê-los.",
+    "pushRoute.auto": "Automática",
+    "pushRoute.autoHint":
+        "Direta se o seu servidor oferecer e funcionar. Caso contrário, o gateway Matrix do próprio servidor de push, se houver, ou a retransmissão.",
+    "pushRoute.autoHintBrowser":
+        "Direta se o seu servidor oferecer e funcionar. Caso contrário, a retransmissão.",
+    "pushRoute.direct": "Direta, criptografada",
+    "pushRoute.directHint":
+        "Seu servidor → servidor de push → este dispositivo. Ninguém no caminho pode lê-los. O servidor de push só vê quando um push é enviado e o tamanho dele.",
+    "pushRoute.directUnsupported": "Seu servidor não oferece isso (MSC4174).",
+    "pushRoute.directMixed":
+        "Não é possível aqui: suas contas estão em servidores diferentes, e um navegador só aceita pushes de um remetente.",
+    "pushRoute.relay": "Retransmissão, criptografada",
+    "pushRoute.relayHint":
+        "Seu servidor → retransmissão → servidor de push → este dispositivo. A retransmissão ({host}) pode lê-los. O servidor de push só vê quando um push é enviado e o tamanho dele.",
+    "pushRoute.gateway": "Gateway Matrix, sem criptografia",
+    "pushRoute.gatewayHint":
+        "Seu servidor → gateway → servidor de push → este dispositivo. O gateway e o servidor de push podem lê-los. Alguns servidores de push são o próprio gateway; para os outros, é o público {host}.",
+    "pushRoute.inUse": "Rota em uso",
+    "pushRoute.encryptedFull":
+        "Criptografada. Nenhum servidor no caminho pode ler seus pushes.",
+    "pushRoute.encryptedPartial":
+        "Criptografada, mas a retransmissão pode ler seus pushes.",
+    "pushRoute.encryptedNone":
+        "Sem criptografia. Todos os servidores no caminho podem ler seus pushes.",
+    "pushRoute.hopEncrypted": "Não pode ler seus pushes",
+    "pushRoute.hopNotEncrypted": "Pode ler seus pushes",
+    "pushRoute.hopServer": "Seu servidor",
+    "pushRoute.hopRelay": "Retransmissão",
+    "pushRoute.hopGateway": "Gateway Matrix",
+    "pushRoute.hopPush": "Servidor de push",
+    "pushRoute.hopDevice": "Este dispositivo",
+    "pushRoute.seesServer": "Envia o push e sabe o que há nele",
+    "pushRoute.seesDevice": "Abre o push",
+    "pushRoute.seesIds": "Vê os IDs, o número e a etiqueta",
+    "pushRoute.seesSealed": "Só vê quando é enviado e o tamanho",
+    "pushRoute.confirming":
+        "Aguardando um push de teste do seu servidor. Isso leva até um minuto.",
+    "pushRoute.unconfirmed":
+        "O push de teste do seu servidor não chegou, então talvez você não receba notificações por esta rota. Escolha outra.",
+    "pushRoute.unconfirmedAuto":
+        "Seu servidor oferece pushes diretos, mas o push de teste não chegou. O Zam usa outra rota e tenta de novo em um dia.",
+    "pushRoute.unsupported":
+        "Este dispositivo não recebe pushes: eles não podem ser enviados por esta rota. Escolha outra.",
+    "pushRoute.shell":
+        "Este dispositivo não recebe pushes: o app instalado é antigo demais para descriptografá-los. Atualize-o ou escolha outra rota.",
+    "pushRoute.switchFailed": "Não foi possível mudar a rota dos pushes",
     "notificationSettings.thisDevice": "Este dispositivo",
     "notificationSettings.systemPermission": "Permissão do sistema",
     "notificationSettings.pushNotifications": "Notificações push",
@@ -4229,12 +4289,10 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Enquetes iniciadas ou encerradas em salas e mensagens diretas",
     "client.thisRoom": "esta sala",
     "client.keywordCannotStartWith": "A palavra-chave não pode começar com '.'",
-    "client.emotes": "Emotes de {value}",
     "client.room": "Sala",
-    "client.emojis": "Emojis",
     "client.enterAShortcode": "Digite um código curto.",
     "client.useOnlyLettersNumbersDotsUnderscores":
-        "Use apenas letras, números, pontos, sublinhados, sinais de mais e hifens.",
+        "Use apenas letras, números, sublinhados e hifens, até 100 caracteres.",
     "client.chooseAtLeastOneUsage": "Escolha pelo menos um uso.",
     "client.imageNotFound": "Imagem não encontrada.",
     "client.noPermissionToEditPack":
@@ -4693,6 +4751,8 @@ const messages: Partial<Record<MessageKey, string>> = {
         "A autenticidade desta mensagem criptografada não pode ser garantida neste dispositivo.",
     "eventShield.theSenderWasPreviouslyVerifiedBut":
         "O remetente foi verificado anteriormente, mas mudou de identidade.",
+    "eventShield.keySharedBy":
+        "{user} compartilhou com você a chave desta mensagem, então não é possível confirmar quem a enviou.",
     "eventShield.theSenderDoesnTMatchThe":
         "O remetente não corresponde ao dono do dispositivo que enviou esta mensagem.",
 
@@ -5133,6 +5193,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.rightAlignMyMessages": "Alinhar minhas mensagens à direita",
     "settingsSearch.showWhenIAmInA": "Mostrar quando estou em uma chamada",
     "settingsSearch.showNameColours": "Mostrar cores dos nomes",
+    "settingsSearch.floatingComposer": "Caixa de mensagem flutuante",
     "settingsSearch.highlightMentions": "Destacar menções",
     "settingsSearch.textSize": "Tamanho do texto",
     "settingsSearch.font": "Fonte",
@@ -5228,6 +5289,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.stickyCallMembership": "Participação em chamadas sticky",
     "settingsSearch.pushDiagnostics": "Diagnóstico de push",
     "settingsSearch.desktopPush": "Notificações com o Zam fechado",
+    "settingsSearch.pushRoute": "Rota dos pushes (quem pode vê-los)",
     "settingsSearch.pushService": "Serviço de push (UnifiedPush / Firebase)",
     "settingsSearch.language": "Idioma",
 
@@ -6129,6 +6191,31 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.iosPushPwaStep3Unverified":
         "Verifique este dispositivo Zam Push para descriptografar prévias de mensagens.",
     "notificationSettings.iosPushPwaVerifyButton": "Verificar dispositivo",
+    // Image editor and pack image creator
+    "imageEditor.title": "Editar foto",
+    "imageEditor.cropArea": "Área de corte",
+    "imageEditor.rotateLeft": "Girar para a esquerda",
+    "imageEditor.rotateRight": "Girar para a direita",
+    "imageEditor.flip": "Espelhar",
+    "imageEditor.free": "Livre",
+    "imageEditor.original": "Original",
+    "imageEditor.square": "Quadrado",
+    "imageEditor.reset": "Redefinir",
+    "imageEditor.openFailed": "Não foi possível abrir esta imagem.",
+    "imageEditor.saveFailed": "Não foi possível salvar a imagem editada.",
+    "imageEditor.edit": "Cortar e girar",
+    "imageEditor.editNamed": "Cortar e girar {name}",
+    "packImageCreator.createEmoji": "Criar emoji",
+    "packImageCreator.createSticker": "Criar figurinha",
+    "packImageCreator.changeImage": "Trocar imagem",
+    "packImageCreator.addTo": "Adicionar a",
+    "packImageCreator.myEmojis": "Meus emojis",
+    "packImageCreator.myStickers": "Minhas figurinhas",
+    "packImageCreator.name": "Nome",
+    "packImageCreator.animatedHint":
+        "Imagens animadas são adicionadas como estão, sem corte.",
+    "packImageCreator.created": ":{name}: foi adicionado.",
+    "packImageCreator.create": "Criar",
 };
 
 const catalogue: LocaleCatalogue = { messages, dateLocale: ptBR };

@@ -93,6 +93,7 @@ function prepareSite() {
             update_check: false,
             shared_emoji_room: `#emoji:${SERVER_NAME}`,
             disable_federation: true,
+            appearance: { floating_message_box: true },
         }),
     );
     return site;

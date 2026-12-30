@@ -1,10 +1,11 @@
 // Caret and text plumbing for the rich contenteditable editors (the composer
 // and the inline message editor). Their model is a plain string where line
 // breaks are "\n"; the DOM is that string decorated by decorateComposerText.
-// A custom emoji is one <img> that stands for its whole `:shortcode:`.
+// With "Hide emoji codes" on, a custom emoji is one <img> that stands for its
+// whole `:shortcode:`.
 
-/** Marks the <img> of a custom emoji; its alt is the `:shortcode:`. */
-export const EMOJI_IMAGE_CLASS = "composer-custom-emoji";
+/** Marks an <img> that replaces a custom emoji's code; its alt is the `:shortcode:`. */
+export const EMOJI_IMAGE_CLASS = "composer-emoji-only";
 
 /** The model text an emoji image stands for, or null for any other node. */
 function emojiImageToken(node: Node): string | null {
@@ -277,6 +278,9 @@ export function replaceKeepingImages(
             if (kept.getAttribute(attr.name) !== attr.value)
                 kept.setAttribute(attr.name, attr.value);
         }
+        // Differs with "Hide emoji codes", which can change in between.
+        if (!img.hasAttribute("contenteditable"))
+            kept.removeAttribute("contenteditable");
         img.replaceWith(kept);
     }
 }

@@ -112,6 +112,12 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
     },
     {
         tab: "appearance",
+        label: t("settingsSearch.floatingComposer"),
+        keywords: ["composer", "input", "text box", "layout"],
+        anchor: "appearance-floatingcomposer",
+    },
+    {
+        tab: "appearance",
         label: t("settingsSearch.highlightMentions"),
         keywords: ["mention", "highlight", "yellow", "ping", "notification"],
         anchor: "appearance-mentionhighlights",
@@ -350,6 +356,12 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
         ],
         anchor: "cust-writing",
     },
+    {
+        tab: "messages-media",
+        label: t("messagesMediaSettings.hideEmojiCodes"),
+        keywords: ["emoji", "emote", "shortcode", "composer", "input"],
+        anchor: "cust-writing",
+    },
     // messages-media (gifs)
     {
         tab: "messages-media",
@@ -539,6 +551,23 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
         ],
         anchor: "notif-push-service",
         available: (p) => p.nativeApp,
+    },
+    {
+        tab: "notifications",
+        label: t("settingsSearch.pushRoute"),
+        keywords: [
+            "push",
+            "privacy",
+            "metadata",
+            "gateway",
+            "relay",
+            "sygnal",
+            "encrypted",
+            "msc4174",
+            "unifiedpush",
+        ],
+        anchor: "notif-push-route",
+        available: (p) => p.nativeApp || p.desktopPush || !!p.browser,
     },
     {
         tab: "notifications",
