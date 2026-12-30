@@ -317,6 +317,19 @@ html,
     --safe-bottom: 0px;
 }
 
+/* A chat with the message box floating over its end, see floatOverChat. The space
+   after the newest message lets it be scrolled clear of the box, and jumps and the
+   page keys go by what is not covered. */
+.chat-behind-box {
+    scroll-padding-bottom: var(--covered-end, 0px);
+}
+.chat-behind-box::after {
+    content: "";
+    display: block;
+    flex-shrink: 0;
+    height: var(--covered-end, 0px);
+}
+
 html,
 body {
     height: 100%;
