@@ -1208,6 +1208,30 @@ details[open] > summary > .disclosure-arrow {
         padding-bottom: var(--safe-bottom);
     }
 
+    /* Below the message box, which floats over the chat. */
+    .pb-composer {
+        --composer-gap: max(0.5rem, var(--safe-bottom));
+        padding-bottom: var(--composer-gap);
+    }
+    /* Only a cut-off strip of text would show there, so it is solid, up to where
+       the box's corners start. */
+    .pb-composer::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        height: calc(var(--composer-gap) + 1rem);
+        background-color: var(--zam-bg);
+        pointer-events: auto;
+    }
+    /* iOS keeps twice as much clear as its home indicator takes. Android needs
+       all of it, its navigation buttons can be there. */
+    @supports (-webkit-touch-callout: none) {
+        .pb-composer {
+            --composer-gap: max(0.5rem, min(1rem, var(--safe-bottom)));
+        }
+    }
+
     .pt-safe {
         padding-top: env(safe-area-inset-top, 0px);
     }

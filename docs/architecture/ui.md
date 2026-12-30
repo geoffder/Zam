@@ -81,7 +81,7 @@ features rarely branch on them:
   `aboveKeyboard` keeps sheets above the on-screen keyboard, and `fitAboveKeyboard` the app itself.
 - **Message box.** It floats over the end of the chat, which reaches the bottom of the screen behind it. Its wrapper
   has `use:floatOverChat`, which leaves that much space after the newest message and keeps the last lines in view when
-  the keyboard or a growing box takes room. The wrapper lets taps through, and whatever is shown above the box needs
+  the keyboard or a growing box takes room. The strip below the box is solid (`pb-composer`). The wrapper lets taps through, and whatever is shown above the box needs
   its own background.
 
 ## Keyboard and back-button handling

@@ -3422,7 +3422,7 @@
 
 <div
     data-zam-region={isThread ? undefined : "composer"}
-    class="px-2 md:px-4 pb-[max(0.5rem,var(--safe-bottom))] flex-shrink-0 relative *:pointer-events-auto"
+    class="px-2 md:px-4 pb-composer flex-shrink-0 relative *:pointer-events-auto"
 >
     <!-- Typing indicator: a reserved (fixed-height) row ABOVE the input, in
          flow within the composer's own space, so it never overlays the last
@@ -3934,12 +3934,15 @@
             </div>
         {/if}
         <div
-            class="input-box relative flex items-end bg-zam-backgroundSecondary rounded-lg border border-zam-divider transition-colors {interfaceState.isMobile
+            class="input-box relative flex items-end bg-zam-backgroundSecondary rounded-2xl md:rounded-lg border border-zam-divider transition-colors {interfaceState.isMobile
                 ? 'p-1'
                 : 'gap-2 p-2.5'}"
-            class:rounded-ss-none={!!replyToEvent ||
+            class:!rounded-t-none={!!replyToEvent ||
                 !!activeEdit ||
-                scheduleAt !== null}
+                scheduleAt !== null ||
+                scheduledCount > 0 ||
+                fileQueue.length > 0 ||
+                (createThreadArmed && !isThread)}
         >
             <!-- "+" actions menu -->
             <div class="flex-shrink-0 relative">

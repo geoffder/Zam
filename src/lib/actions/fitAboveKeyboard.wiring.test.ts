@@ -43,7 +43,7 @@ describe("fitAboveKeyboard wiring", () => {
             read("lib/components/messages/MessageInput.svelte"),
             '"composer"}',
         );
-        expect(composer).toContain("var(--safe-bottom)");
+        expect(composer).toContain("pb-composer");
         expect(composer).not.toContain("safe-area-inset-bottom");
     });
 
