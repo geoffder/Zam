@@ -1,11 +1,12 @@
-// With the DMs separate from Home, an empty Home has no button, and going there opens the
-// DMs. A room outside the spaces brings it back.
+// With the DMs separate from Home, a setting hides Home's button while it is empty. A room
+// outside the spaces brings it back.
 import {
     api,
     expect,
     onPhone,
     openCommunity,
     openDrawer,
+    openSettings,
     seed,
 } from "../phone.mjs";
 import { PASSWORD } from "../ports.mjs";
@@ -34,9 +35,23 @@ await onPhone(
             rail.locator(`button[aria-label^="${label}"]`);
         const home = button("Home");
         const dms = button("Direct messages");
+        expect((await home.count()) === 1, "an empty Home has a button");
+        await openSettings(page, "Appearance");
+        const hide = page.getByRole("switch", {
+            name: "Hide Home when it is empty",
+        });
+        await hide.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: "out/home-setting.png" });
+        await hide.tap();
+        await page.goBack();
+        await page.waitForTimeout(800);
+        await page.goBack();
+        await page.waitForTimeout(1200);
+        await openDrawer(page);
         expect(
             (await dms.count()) === 1 && (await home.count()) === 0,
-            "an empty Home has no button",
+            "and none with the setting",
         );
         const { room_id: room } = await api(token, "POST", "/createRoom", {
             name: "Outside",

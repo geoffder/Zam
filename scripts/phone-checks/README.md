@@ -22,7 +22,7 @@ npm run check:phone -- --reset            # start over with a new server and new
 | `grow`     | Types several lines, at the newest message, scrolled up and in a thread, and checks that the messages above the box stay in view and that the chat shows around it, but not below |
 | `keyboard` | Pretends that a keyboard covers the page, also one that gets its height late, and checks that the message box shows                                                               |
 | `emoji`    | Whoever joins a space can use its emoji there. Someone who manages them searches, renames and deletes some in the space's settings                                                |
-| `home`     | Home is hidden next to Direct messages while it is empty, and back with a room outside the spaces                                                                                 |
+| `home`     | The setting hides Home next to Direct messages while it is empty, and a room outside the spaces brings it back                                                                    |
 | `compose`  | Custom emoji show in the message box in place of their code. Types, deletes, copies and sends around them                                                                         |
 | `settings` | Opens a room's settings from the chat's menu and from its name, and goes back to the chat. Explore rooms has no server field                                                      |
 
