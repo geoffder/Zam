@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+    emojiManagers,
+    everyoneMayAddEmoji,
     forgetSharedEmojiRoom,
     knownSharedEmojiRoom,
     parseSharedEmojiAlias,
     rememberSharedEmojiRoom,
     sharedEmojiAliasFor,
+    sharedEmojiRoomOptions,
+    withEmojiForEveryone,
+    withEmojiManager,
 } from "./sharedEmojiRoom";
 
 const ME = "@me:example.org";
@@ -68,4 +73,56 @@ describe("the remembered room", () => {
         localStorage.setItem(`zam_shared_emoji_room:${ME}`, "{oops");
         expect(knownSharedEmojiRoom(ME, ALIAS)).toBeNull();
     });
+});
+
+describe("who may add emoji", () => {
+    const levels = {
+        ...sharedEmojiRoomOptions(ALIAS, "Emoji").power_level_content_override,
+        users: { "@owner:x": 100 },
+    };
+
+    it("starts with only the one who set the room up", () => {
+        expect(everyoneMayAddEmoji(levels)).toBe(false);
+        expect(emojiManagers(levels)).toEqual(["@owner:x"]);
+    });
+
+    it("can be given to someone and taken away", () => {
+        const given = { ...levels, ...withEmojiManager(levels, "@a:x", true) };
+        expect(emojiManagers(given)).toEqual(["@owner:x", "@a:x"]);
+        // No more than that.
+        expect(given.users).toEqual({ "@owner:x": 100, "@a:x": 50 });
+        expect(withEmojiManager(given, "@a:x", false)).toEqual({
+            users: { "@owner:x": 100 },
+        });
+    });
+
+    it("can be given to everyone and taken away", () => {
+        const open = { ...levels, ...withEmojiForEveryone(levels, true) };
+        expect(everyoneMayAddEmoji(open)).toBe(true);
+        const closed = { ...open, ...withEmojiForEveryone(open, false) };
+        expect(closed).toEqual(levels);
+    });
+
+    it("goes by the room's own levels when it was made by hand", () => {
+        const made = {
+            state_default: 60,
+            events: { "m.reaction": 50 },
+            users: { "@a:x": 50, "@b:x": 60 },
+        };
+        expect(emojiManagers(made)).toEqual(["@b:x"]);
+        expect(withEmojiManager(made, "@c:x", true).users).toEqual({
+            ...made.users,
+            "@c:x": 60,
+        });
+        expect(withEmojiForEveryone(made, true).events).toEqual({
+            "m.reaction": 50,
+            "m.room.image_pack": 0,
+            "im.ponies.room_emotes": 0,
+        });
+    });
+});
+
+it("makes the room at the configured address", () => {
+    const options = sharedEmojiRoomOptions("#emo-ji:hs.example:8448", "Emoji");
+    expect(options.room_alias_name).toBe("emo-ji");
 });

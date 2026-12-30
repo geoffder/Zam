@@ -1,5 +1,5 @@
-// A new account gets the shared emoji room by itself, without seeing it. Once it may
-// manage emoji, the room shows up and it can use, search, rename and delete them.
+// A new account gets the shared emoji room by itself and never sees it. Once it may
+// manage emoji, it can use, search, rename and delete them.
 // Needs the fork's `shared_emoji_room` setting.
 import {
     api,
@@ -9,6 +9,7 @@ import {
     openCommunity,
     openDrawer,
     openRoom,
+    openSettings,
     seed,
 } from "../phone.mjs";
 import { PASSWORD } from "../ports.mjs";
@@ -60,7 +61,10 @@ await onPhone(
         expect((await listed().count()) === 0, "the room is not in its list");
         await setLevel(50);
         await page.waitForTimeout(3000);
-        expect((await listed().count()) > 0, "it is, once a moderator");
+        expect(
+            (await listed().count()) === 0,
+            "nor once it may manage the emoji",
+        );
 
         await openCommunity(page);
         await openRoom(page, "random");
@@ -91,15 +95,7 @@ await onPhone(
         await page.touchscreen.tap(200, 100);
         await page.waitForTimeout(900);
 
-        const drawer = await openDrawer(page);
-        await drawer
-            .locator('button[title="Settings"], button[aria-label="Settings"]')
-            .locator("visible=true")
-            .last()
-            .tap();
-        await page.waitForTimeout(1500);
-        await page.getByText("Emotes", { exact: true }).last().tap();
-        await page.waitForTimeout(2500);
+        await openSettings(page, "Emotes");
 
         const shown = () =>
             page.evaluate(() =>

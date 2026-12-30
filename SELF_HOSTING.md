@@ -254,24 +254,25 @@ stickers, in every room and DM, with nothing to turn on:
 { "shared_emoji_room": "#emoji:example.org" }
 ```
 
-To set it up:
+The address is a room address on your server, in the form `#name:server`, that
+isn't in use yet. Then sign in and press Set up shared emoji in Settings > Emotes.
+Do it soon, as until then everyone on the server is offered the button. Zam
+creates a room at that address that holds the emoji. It is only for accounts on
+your server, and nothing can be posted in it.
 
-1. Create a room that anyone on your server can join, without encryption, and
-   give it that address.
-2. In its settings, under Permissions, choose who may manage emoji. Set it to
-   everyone if anybody may add some.
-3. Add emoji and stickers in Settings > Emotes, where the shared packs now have
-   their own section, or in the room's settings.
+Whoever set it up manages the emoji in Settings > Emotes, and chooses there who
+else can add some: certain people or everyone. There can be any number of packs,
+with any names.
 
-The room only shows up in the room list of people who may manage its emoji. To
-let someone help, make them a moderator of the room (or lower that permission).
-Everyone else has the emoji but never sees the room.
+An existing room works too: give it the address, and make sure that everyone on
+the server can join it and that it isn't encrypted. Who may add emoji goes by its
+permission for managing them.
 
 Zam joins the room for each account at start, including one that left it, and
-only for accounts on the same server as the address. A pack holds a few hundred
-images (Matrix limits an event to 64 KB); add another pack to the room when one
-is full. Changes reach open clients right away. Like all emoji images, they are
-stored on the server unencrypted.
+only for accounts on the same server as the address. It never shows the room
+itself, but other apps do. A pack holds a few hundred images (Matrix limits an
+event to 64 KB); add another pack when one is full. Changes reach open clients
+right away. Like all emoji images, they are stored on the server unencrypted.
 
 ### When changes apply
 

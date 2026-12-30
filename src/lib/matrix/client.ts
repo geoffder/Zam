@@ -197,10 +197,15 @@ import { runtimeConfig } from "$lib/runtimeConfig";
 import { renameImagePackEntry } from "$lib/utils/packRename";
 import { offersRoomPack } from "$lib/utils/packDestinations";
 import {
+    emojiManagers,
+    everyoneMayAddEmoji,
     forgetSharedEmojiRoom,
     knownSharedEmojiRoom,
     rememberSharedEmojiRoom,
     sharedEmojiAliasFor,
+    sharedEmojiRoomOptions,
+    withEmojiForEveryone,
+    withEmojiManager,
 } from "$lib/utils/sharedEmojiRoom";
 import { isMxcPreviewMedia } from "$lib/utils/linkPreviewPolicy";
 import { safePreviewCanonicalUrl } from "$lib/utils/previewCanonicalUrl";
@@ -3625,6 +3630,8 @@ export function isRoomLandable(roomId: string): boolean {
     // An optimistic join is landable before /sync confirms it — see above; both
     // the `!room` test and the membership test would otherwise answer false.
     if (pendingJoins.has(roomId)) return true;
+    // Open from before it was left out of the lists.
+    if (isSharedEmojiRoom(roomId)) return false;
     const room = lookupRoom(roomId);
     // After the first sync the SDK knows every joined room, so no Room object
     // means left, forgotten, or never joined — the case that makes a stale
@@ -13800,11 +13807,19 @@ export async function setPackGlobal(
 
 // ── The deployment's shared emoji room (config.json `shared_emoji_room`) ─────
 
+/** The configured address, when it is on this account's server. */
+export function getSharedEmojiAlias(): string | null {
+    return sharedEmojiAliasFor(
+        runtimeConfig().sharedEmojiRoom,
+        matrixClient?.getUserId(),
+    );
+}
+
 /** The shared emoji room, when one is set up for this account's server and
  *  the account is in it. */
 export function getSharedEmojiRoom(): Room | null {
     const userId = matrixClient?.getUserId();
-    const alias = sharedEmojiAliasFor(runtimeConfig().sharedEmojiRoom, userId);
+    const alias = getSharedEmojiAlias();
     if (!matrixClient || !userId || !alias) return null;
     const roomId = knownSharedEmojiRoom(userId, alias);
     const room = roomId ? matrixClient.getRoom(roomId) : null;
@@ -13815,7 +13830,7 @@ export function getSharedEmojiRoom(): Room | null {
  *  (by its main address). */
 function getSharedEmojiRoomId(): string | null {
     const userId = matrixClient?.getUserId();
-    const alias = sharedEmojiAliasFor(runtimeConfig().sharedEmojiRoom, userId);
+    const alias = getSharedEmojiAlias();
     if (!userId || !alias) return null;
     return (
         knownSharedEmojiRoom(userId, alias) ??
@@ -13824,31 +13839,26 @@ function getSharedEmojiRoomId(): string | null {
     );
 }
 
+/** Whether `roomId` is the shared emoji room. Everyone is in it, but it is only
+ *  storage: it is left out wherever rooms are listed, and Settings > Emotes has
+ *  what there is to manage. */
 export function isSharedEmojiRoom(roomId: string): boolean {
     return getSharedEmojiRoomId() === roomId;
 }
 
-/** Whether `roomId` is the shared emoji room and we can't add emoji to it.
- *  Everyone is in that room, but only those who manage it need to see it.
- *  Unlisted while its power levels are unknown, so it never flashes by. */
-export function isUnlistedEmojiRoom(roomId: string): boolean {
-    if (!isSharedEmojiRoom(roomId)) return false;
-    const room = lookupRoom(roomId);
-    return !room || !hasPowerLevelsEvent(room) || !mayCreateRoomPack(room);
-}
-
 /** getRooms() for lists the user picks a room from. */
 export function getPickableRooms(): Room[] {
-    return getRooms().filter((r) => !isUnlistedEmojiRoom(r.roomId));
+    const emojiRoomId = getSharedEmojiRoomId();
+    return getRooms().filter((r) => r.roomId !== emojiRoomId);
 }
 
 /** Find the shared emoji room and join it if the account isn't in it yet.
- *  Nothing happens without one configured for the account's server. */
+ *  Nothing happens without one configured for the account's server. Rejects with
+ *  M_NOT_FOUND while nobody has set it up. */
 export async function ensureSharedEmojiRoom(): Promise<void> {
     const userId = matrixClient?.getUserId();
-    if (!matrixClient || !userId) return;
-    const alias = sharedEmojiAliasFor(runtimeConfig().sharedEmojiRoom, userId);
-    if (!alias) return;
+    const alias = getSharedEmojiAlias();
+    if (!matrixClient || !userId || !alias) return;
     const owner = captureClient();
     let roomId: string;
     try {
@@ -13866,6 +13876,96 @@ export async function ensureSharedEmojiRoom(): Promise<void> {
         if (!ownedClient(owner)) return;
     }
     rememberSharedEmojiRoom(userId, alias, roomId);
+}
+
+/** Create the shared emoji room at the configured address. */
+export async function createSharedEmojiRoom(): Promise<void> {
+    const userId = matrixClient?.getUserId();
+    const alias = getSharedEmojiAlias();
+    if (!matrixClient || !userId || !alias)
+        throw new Error(t("client.notLoggedIn"));
+    try {
+        const { room_id } = await matrixClient.createRoom(
+            sharedEmojiRoomOptions(
+                alias,
+                t("client.sharedEmojiRoom"),
+            ) as Parameters<MatrixClient["createRoom"]>[0],
+        );
+        // Before it arrives, so that it is never listed.
+        rememberSharedEmojiRoom(userId, alias, room_id);
+        await settleCreatedRoom(room_id);
+        scheduleJoinedRoomsReconcile();
+    } catch (err) {
+        // Someone else was faster.
+        if ((err as { errcode?: string })?.errcode !== "M_ROOM_IN_USE")
+            throw err;
+        await ensureSharedEmojiRoom();
+    }
+}
+
+export interface EmojiManager {
+    userId: string;
+    name: string;
+    avatarUrl: string | null;
+    /** Whether we may take the right away again. */
+    removable: boolean;
+}
+
+/** Who may add emoji to `room`, or null when we can't change that. */
+export function getEmojiAccess(
+    room: Room,
+): { everyone: boolean; managers: EmojiManager[] } | null {
+    if (
+        !hasPowerLevelsEvent(room) ||
+        !canSendEventType(room, "m.room.power_levels", "state")
+    )
+        return null;
+    const levels = getRoomPowerLevels(room);
+    const me = matrixClient?.getUserId() ?? "";
+    const creators = getRoomMembers(room)
+        .map((m) => m.userId)
+        .filter((id) => hasImmutableCreatorPower(room, id));
+    return {
+        everyone: everyoneMayAddEmoji(levels),
+        managers: [...new Set([...creators, ...emojiManagers(levels)])].map(
+            (userId) => ({
+                userId,
+                name: getMemberName(room, userId),
+                avatarUrl: getMemberAvatar(room, userId),
+                removable:
+                    userId !== me &&
+                    !creators.includes(userId) &&
+                    getMyPowerRank(room) > (levels.users[userId] ?? 0),
+            }),
+        ),
+    };
+}
+
+/** Let `userId` add emoji to `room`, or no longer. */
+export async function setEmojiManager(
+    room: Room,
+    userId: string,
+    allowed: boolean,
+): Promise<void> {
+    const levels = await currentPowerLevelsContent(room);
+    await setRoomPowerLevels(room, withEmojiManager(levels, userId, allowed));
+}
+
+/** Let everyone add emoji to `room`, or only its managers. */
+export async function setEmojiForEveryone(
+    room: Room,
+    allowed: boolean,
+): Promise<void> {
+    const levels = await currentPowerLevelsContent(room);
+    await setRoomPowerLevels(room, withEmojiForEveryone(levels, allowed));
+}
+
+/** The shared emoji room's packs that we may add to, empty ones included. */
+export function getWritableSharedPacks(): CustomImagePack[] {
+    const room = getSharedEmojiRoom();
+    // Without its levels every pack looks writable.
+    if (!room || !hasPowerLevelsEvent(room)) return [];
+    return getRoomEmotePacks(room, true).filter((pack) => pack.editable);
 }
 
 /** Whether we may add a pack to the room (a new one goes under either name,
@@ -15077,13 +15177,12 @@ export async function setSoftIgnoreContent(
     );
 }
 
-/** Rooms kept out of the room lists: soft-ignored ones, and the shared emoji
- *  room for whoever can't add to it. */
+/** Rooms kept out of the room lists: soft-ignored ones and the shared emoji
+ *  room. */
 function getUnlistedRoomIds(): Set<string> {
     const hidden = getSoftIgnoredRoomIds();
     const emojiRoomId = getSharedEmojiRoomId();
-    if (emojiRoomId && isUnlistedEmojiRoom(emojiRoomId))
-        hidden.add(emojiRoomId);
+    if (emojiRoomId) hidden.add(emojiRoomId);
     return hidden;
 }
 
@@ -17039,11 +17138,13 @@ export function getMutualRoomsWith(
         ?.getContent() as Record<string, string[]> | undefined;
     const dmRoomIds = new Set(direct?.[userId] ?? []);
     const fromServer = new Set(serverRoomIds);
+    const emojiRoomId = getSharedEmojiRoomId();
     return matrixClient
         .getRooms()
         .filter(
             (room) =>
                 !room.isSpaceRoom() &&
+                room.roomId !== emojiRoomId &&
                 !dmRoomIds.has(room.roomId) &&
                 room.getMyMembership() === "join" &&
                 (fromServer.has(room.roomId) ||

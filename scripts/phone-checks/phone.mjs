@@ -67,12 +67,15 @@ async function signIn(page, user) {
     await page.getByRole("button", { name: "Log In", exact: true }).click();
     // the offer to set up recovery
     await page.getByRole("button", { name: "Not now" }).tap({ timeout: 60000 });
-    await page
+    await dismissInstallNotice(page);
+    await page.waitForTimeout(4000);
+}
+
+export const dismissInstallNotice = (page) =>
+    page
         .locator('[aria-label="Dismiss install notice"]')
         .tap({ timeout: 3000 })
         .catch(() => {});
-    await page.waitForTimeout(4000);
-}
 
 /** Slides the room list in, unless it already is. */
 export async function openDrawer(page) {
@@ -98,6 +101,18 @@ export async function openRoom(page, name, wait = 3000) {
     const drawer = await openDrawer(page);
     await drawer.getByText(name, { exact: true }).last().tap();
     await page.waitForTimeout(wait);
+}
+
+export async function openSettings(page, tab) {
+    const drawer = await openDrawer(page);
+    await drawer
+        .locator('button[title="Settings"], button[aria-label="Settings"]')
+        .locator("visible=true")
+        .last()
+        .tap();
+    await page.waitForTimeout(1500);
+    await page.getByText(tab, { exact: true }).last().tap();
+    await page.waitForTimeout(2500);
 }
 
 export const TIMELINE = '[data-zam-region="timeline"]';

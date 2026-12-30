@@ -1112,6 +1112,15 @@ const messages: Partial<Record<MessageKey, string>> = {
     "sharedPackSettings.serverPacks": "このサーバーの全員と共有",
     "sharedPackSettings.serverPacksHint":
         "このサーバーの全員が、すべてのルームで使用できます。有効にする操作は不要です。",
+    "sharedPackSettings.setUp": "共有絵文字を設定",
+    "sharedPackSettings.setUpHint":
+        "このサーバーの全員が使える絵文字とステッカーです。まだ誰も設定していません。設定した人が管理者になり、ほかの人にも追加を許可できます。",
+    "sharedPackSettings.setUpFailed": "共有絵文字を設定できませんでした",
+    "sharedPackSettings.whoCanAdd": "絵文字を追加できる人",
+    "sharedPackSettings.everyoneCanAdd": "全員が絵文字を追加できる",
+    "sharedPackSettings.addPerson": "絵文字の追加を許可する人を検索…",
+    "sharedPackSettings.addPersonHint":
+        "Zamを一度でも開いたことのある人が見つかります。",
     "sharedPackSettings.enabledEverywhere": "すべてのルームで有効なパック",
     "sharedPackSettings.enabledEverywhereHint":
         "参加中のルームのパックを、そのパックを所有するルームだけでなく、すべてのルームで使用できます。絵文字の :名前: を入力して送信すると、そのパックが有効になります。",
@@ -3797,6 +3806,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "このホームサーバーはsliding syncに対応していないため、代わりに従来のsyncを使用します。",
     "client.notLoggedIn": "ログインしていません",
+    "client.sharedEmojiRoom": "共有絵文字",
     "client.creatorsNeedRoomV12":
         "追加の作成者にはルームバージョン12以降が必要ですが、このサーバーは提供していません。",
     "client.oauthProviderChanged":

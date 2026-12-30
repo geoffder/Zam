@@ -4219,6 +4219,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "Ce serveur d'accueil ne prend pas en charge la synchronisation glissante ; la synchronisation classique est utilisée.",
     "client.notLoggedIn": "Non connecté",
+    "client.sharedEmojiRoom": "Émojis partagés",
     "client.creatorsNeedRoomV12":
         "Les créateurs supplémentaires nécessitent la version 12 de salon ou une version ultérieure, que ce serveur ne propose pas.",
     "client.oauthProviderChanged":
@@ -5511,6 +5512,17 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Partagés avec tout le monde sur ce serveur",
     "sharedPackSettings.serverPacksHint":
         "Tout le monde sur ce serveur peut les utiliser dans tous les salons. Il n'y a rien à activer.",
+    "sharedPackSettings.setUp": "Configurer les émojis partagés",
+    "sharedPackSettings.setUpHint":
+        "Des émojis et stickers que tout le monde sur ce serveur peut utiliser. Personne ne les a encore configurés. Qui le fait les gère et peut autoriser d'autres personnes à en ajouter.",
+    "sharedPackSettings.setUpFailed":
+        "Impossible de configurer les émojis partagés",
+    "sharedPackSettings.whoCanAdd": "Qui peut ajouter des émojis",
+    "sharedPackSettings.everyoneCanAdd":
+        "Tout le monde peut ajouter des émojis",
+    "sharedPackSettings.addPerson": "Autoriser quelqu'un à ajouter des émojis…",
+    "sharedPackSettings.addPersonHint":
+        "Vous trouverez ici les personnes qui ont déjà ouvert Zam.",
     "sharedPackSettings.enabledEverywhere":
         "Packs activés dans tous les salons",
     "sharedPackSettings.enabledEverywhereHint":

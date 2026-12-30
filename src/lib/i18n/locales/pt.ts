@@ -1279,6 +1279,16 @@ const messages: Partial<Record<MessageKey, string>> = {
     "sharedPackSettings.serverPacks": "Compartilhados com todos neste servidor",
     "sharedPackSettings.serverPacksHint":
         "Todos neste servidor podem usá-los em qualquer sala. Não é preciso ativar nada.",
+    "sharedPackSettings.setUp": "Configurar emojis compartilhados",
+    "sharedPackSettings.setUpHint":
+        "Emojis e figurinhas que todos neste servidor podem usar. Ninguém os configurou ainda. Quem fizer isso os gerencia e pode permitir que outras pessoas adicionem mais.",
+    "sharedPackSettings.setUpFailed":
+        "Não foi possível configurar os emojis compartilhados",
+    "sharedPackSettings.whoCanAdd": "Quem pode adicionar emojis",
+    "sharedPackSettings.everyoneCanAdd": "Todos podem adicionar emojis",
+    "sharedPackSettings.addPerson": "Permitir que alguém adicione emojis…",
+    "sharedPackSettings.addPersonHint":
+        "Você encontra aqui as pessoas que já abriram o Zam.",
     "sharedPackSettings.enabledEverywhere":
         "Pacotes ativados em todas as salas",
     "sharedPackSettings.enabledEverywhereHint":
@@ -4253,6 +4263,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "Este servidor doméstico não oferece suporte a sliding sync, então o sync clássico está sendo usado no lugar.",
     "client.notLoggedIn": "Não conectado",
+    "client.sharedEmojiRoom": "Emojis compartilhados",
     "client.creatorsNeedRoomV12":
         "Criadores adicionais exigem a versão 12 de sala ou mais nova, e este servidor não a oferece.",
     "client.oauthProviderChanged":
