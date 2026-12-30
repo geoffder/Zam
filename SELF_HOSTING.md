@@ -206,6 +206,7 @@ setting.
 | `right_align_own_messages` | `true`/`false`                                         | `false`                |
 | `bubble_all_messages`      | `true`/`false`                                         | `false`                |
 | `floating_message_box`     | `true`/`false`                                         | `false`                |
+| `hide_emoji_codes`         | `true`/`false`                                         | `false`                |
 | `highlight_mentions`       | `true`/`false`                                         | `true`                 |
 | `show_name_colors`         | `true`/`false`                                         | `true`                 |
 | `keep_room_list_open`      | `true`/`false`                                         | `false`                |

@@ -516,7 +516,10 @@ export const settingsState = $state({
     ),
     /** Draw a custom emoji in the message box without its `:shortcode:`.
      *  Default OFF. Rides customization sync. */
-    hideEmojiCodes: readBool("hideEmojiCodes", false),
+    hideEmojiCodes: readBool(
+        "hideEmojiCodes",
+        appearance.hideEmojiCodes ?? false,
+    ),
     /** Yellow highlight on mentions, replies and highlight-rule matches in the
      *  timeline. Default ON. Rides customization sync. */
     highlightMentions: readBool(

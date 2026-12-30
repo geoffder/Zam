@@ -13,6 +13,7 @@ export interface AppearanceDefaults {
     rightAlignOwnBubbles?: boolean;
     bubbleAllMessages?: boolean;
     floatingComposer?: boolean;
+    hideEmojiCodes?: boolean;
     highlightMentions?: boolean;
     showNameColours?: boolean;
     keepSidebarOpen?: boolean;
@@ -34,6 +35,7 @@ const BOOLEAN_KEYS = {
     right_align_own_messages: "rightAlignOwnBubbles",
     bubble_all_messages: "bubbleAllMessages",
     floating_message_box: "floatingComposer",
+    hide_emoji_codes: "hideEmojiCodes",
     highlight_mentions: "highlightMentions",
     show_name_colors: "showNameColours",
     keep_room_list_open: "keepSidebarOpen",

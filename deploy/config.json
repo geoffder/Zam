@@ -9,6 +9,7 @@
     "update_check": false,
     "shared_emoji_room": "#emoji:matrix.shakeandwake.xyz",
     "appearance": {
-        "floating_message_box": true
+        "floating_message_box": true,
+        "hide_emoji_codes": true
     }
 }
