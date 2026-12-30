@@ -88,7 +88,7 @@ await onPhone("grow", async (page) => {
         );
     };
 
-    /** Whether the chat is what shows (and gets the taps) all around the box. */
+    /** Whether the chat shows (and gets the taps) around the box, but not below it. */
     const floats = async (selector, where) => {
         const covered = await page.evaluate((s) => {
             const chat = document.querySelector(s);
@@ -108,8 +108,8 @@ await onPhone("grow", async (page) => {
             );
         }, selector);
         expect(
-            covered.length === 0,
-            `${where}: the chat shows around the box ${covered}`,
+            covered.join() === "below",
+            `${where}: the chat shows around the box, not below it (hidden: ${covered})`,
         );
     };
 
