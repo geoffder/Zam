@@ -30,12 +30,15 @@ await onPhone("grow", async (page) => {
     const look = (selector) =>
         page.evaluate((s) => {
             const view = document.querySelector(s);
-            const { bottom } = view.getBoundingClientRect();
+            const covered = parseFloat(
+                view.style.getPropertyValue("--covered-end"),
+            );
+            const bottom = view.getBoundingClientRect().bottom - covered;
             const row = [...view.querySelectorAll("[data-event-id]")]
                 .filter((r) => r.getBoundingClientRect().top < bottom - 4)
                 .at(-1);
             return {
-                height: view.clientHeight,
+                height: view.clientHeight - covered,
                 row: row.dataset.eventId,
                 end: row.getBoundingClientRect().bottom - bottom,
                 gap: view.scrollHeight - view.scrollTop - view.clientHeight,
@@ -85,8 +88,34 @@ await onPhone("grow", async (page) => {
         );
     };
 
+    /** Whether the chat is what shows (and gets the taps) all around the box. */
+    const floats = async (selector, where) => {
+        const covered = await page.evaluate((s) => {
+            const chat = document.querySelector(s);
+            const box = [...document.querySelectorAll("main .input-box")]
+                .at(-1)
+                .getBoundingClientRect();
+            const middle = (box.top + box.bottom) / 2;
+            const points = {
+                left: [box.left - 3, middle],
+                right: [box.right + 3, middle],
+                above: [innerWidth / 2, box.top - 3],
+                below: [innerWidth / 2, box.bottom + 3],
+            };
+            return Object.keys(points).filter(
+                (side) =>
+                    !chat.contains(document.elementFromPoint(...points[side])),
+            );
+        }, selector);
+        expect(
+            covered.length === 0,
+            `${where}: the chat shows around the box ${covered}`,
+        );
+    };
+
     await openCommunity(page);
     await openRoom(page, "general");
+    await floats(TIMELINE, "a chat");
     await grows(TIMELINE, 0, "at the newest message");
     await grows(TIMELINE, 30, "scrolled up a little");
     await grows(TIMELINE, 500, "scrolled up");
@@ -98,6 +127,7 @@ await onPhone("grow", async (page) => {
         .first()
         .tap();
     await page.waitForTimeout(2500);
+    await floats(THREAD, "a thread");
     await grows(THREAD, 0, "at the end of a thread");
     await grows(THREAD, 300, "scrolled up in a thread");
 });

@@ -50,7 +50,11 @@ await onPhone(
             page.evaluate((selector) => {
                 const { offsetTop, height } = window.visualViewport;
                 const timeline = document.querySelector(selector);
-                const view = timeline.getBoundingClientRect();
+                const end =
+                    timeline.getBoundingClientRect().bottom -
+                    parseFloat(
+                        timeline.style.getPropertyValue("--covered-end"),
+                    );
                 const field = document
                     .querySelector("main .composer-editor")
                     .getBoundingClientRect();
@@ -64,9 +68,7 @@ await onPhone(
                     ),
                     lastRow: rows
                         .filter(
-                            (row) =>
-                                row.getBoundingClientRect().top <
-                                view.bottom - 4,
+                            (row) => row.getBoundingClientRect().top < end - 4,
                         )
                         .at(-1)?.dataset.eventId,
                 };
