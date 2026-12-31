@@ -253,6 +253,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.hideEmptyHome": "Ocultar Inicio cuando esté vacío",
     "appearanceSettings.hideEmptyHomeDesc":
         "Mientras todas tus salas estén en espacios",
+    "appearanceSettings.homeAllRooms": "Mostrar todos los chats en Inicio",
+    "appearanceSettings.homeAllRoomsDesc":
+        "Añade un botón # para las salas que no están en ningún espacio",
     "appearanceSettings.keepRoomListOpen": "Mantener abierta la lista de salas",
     "appearanceSettings.roomListStyle": "Estilo de la lista de salas",
     "appearanceSettings.roomListStyleHint":
@@ -670,6 +673,46 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Llamadas y pantalla en H.264 con NVENC. Requiere reiniciar.",
     "gpuDebug.featureStatus": "Estado de las funciones",
     "gpuDebug.details": "Detalles",
+    "gpuExperiments.title": "Experimentos de GPU",
+    "gpuExperiments.intro":
+        "Para probar problemas de vídeo. Los cambios se aplican tras reiniciar. Si Zam no sigue abierto 15 segundos, el siguiente inicio los omite.",
+    "gpuExperiments.paused":
+        "El último inicio con estas opciones falló, así que están desactivadas. Cambia una para volver a intentarlo.",
+    "gpuExperiments.driver": "Controlador de vídeo y capa de Vulkan",
+    "gpuExperiments.chromium": "Chromium",
+    "gpuExperiments.logs": "Registros",
+    "gpuExperiments.on": "Activado",
+    "gpuExperiments.test": "Probar la reproducción de vídeo",
+    "gpuExperiments.testHint":
+        "Reproduce cinco clips cortos y comprueba la imagen. Todos deberían mostrar barras roja, verde y azul.",
+    "gpuExperiments.run": "Iniciar",
+    "gpuExperiments.testing": "Probando…",
+    "gpuExperiments.report": "Informe",
+    "gpuExperiments.reportHint":
+        "Resultados, detalles de la GPU, opciones y registro en un solo texto. Puede contener nombres de servidores.",
+    "gpuExperiments.tenBitHint":
+        "nv12: fotogramas de 8 bits (predeterminado en NVIDIA). p010: 10 bits completos. relabel: fotogramas de 8 bits presentados como 10 bits. off: sin vídeo de 10 bits en la GPU.",
+    "gpuExperiments.sandboxHint": "Menos seguro. Solo para una prueba rápida.",
+    "gpuExperiments.keepAfterCrash": "Mantener Vulkan tras los fallos",
+    "gpuExperiments.keepAfterCrashHint":
+        "Si no, Zam vuelve a la ruta GL tras dos fallos de la GPU durante un vídeo.",
+    "gpuExperiments.log": "Guardar la salida en un registro",
+    "gpuExperiments.logHint":
+        "Actívalo junto con cualquiera de los registros de abajo.",
+    "gpuExperiments.allLogs": "Activar todos los registros",
+    "gpuExperiments.showLog": "Mostrar registro",
+    "gpuExperiments.clearLog": "Vaciar registro",
+    "gpuExperiments.logEmpty": "El registro está vacío.",
+    "gpuExperiments.extraEnv": "Variables de entorno adicionales",
+    "gpuExperiments.extraEnvHint":
+        "NOMBRE=valor, separadas por espacios. Solo se aceptan NVD_, ZAM_VK_, __GL_ y algunas más.",
+    "gpuExperiments.extraFeatures": "Funciones adicionales de Chromium",
+    "gpuExperiments.extraDisabledFeatures":
+        "Funciones de Chromium que desactivar",
+    "gpuExperiments.extraSwitches": "Parámetros adicionales de Chromium",
+    "gpuExperiments.extraSwitchesHint":
+        "Separados por espacios. Solo se aceptan los de gráficos y vídeo.",
+    "gpuExperiments.reset": "Restablecer todo",
     "gpuDebug.nvidiaVideo": "Decodificación de vídeo NVIDIA",
     "gpuDebug.nvidiaVideoHint":
         "Automático usa Vulkan, salvo en Wayland, donde está apagado",
@@ -799,6 +842,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "debugSettings.preUploadAttachments": "Subir adjuntos antes de enviar",
     "debugSettings.preUploadAttachmentsHint":
         "Envío más rápido. Lo que quites también cuenta en tu límite.",
+    "debugSettings.lowMemoryDecoding": "Decodificar fotos con poca memoria",
+    "debugSettings.lowMemoryDecodingHint":
+        "Decodifica las fotos cifradas de una en una. Menos memoria, más lento.",
     "debugSettings.matrixUriRoomLinks": "Enlaces a salas como URI matrix:",
     "debugSettings.matrixUriRoomLinksHint":
         "En vez de matrix.to. Algunos clientes no los abren.",
@@ -3472,6 +3518,7 @@ const messages: Partial<Record<MessageKey, string>> = {
 
     // src/lib/components/layout/SpaceSidebar.svelte
     "spaceSidebar.directMessages": "Mensajes directos",
+    "spaceSidebar.outsideSpaces": "Salas fuera de espacios",
     "spaceSidebar.home": "Inicio",
     "spaceSidebar.addASpace": "Añadir un espacio",
     "spaceSidebar.exploreRooms": "Explorar salas",
@@ -5292,6 +5339,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.hideMutedUnread":
         "Ocultar los puntos de no leído en las salas silenciadas",
     "settingsSearch.splitHomeDms": "Separar los mensajes directos de Inicio",
+    "settingsSearch.homeAllRooms": "Mostrar todos los chats en Inicio",
     "settingsSearch.keepRoomListOpen": "Mantener abierta la lista de salas",
     "settingsSearch.roomListStyle": "Estilo de la lista de salas",
     "settingsSearch.customEmotes": "Emotes personalizados",
@@ -5341,6 +5389,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.orderHints": "Pistas de orden de mensajes",
     "settingsSearch.disableGallerySend": "No enviar galerías",
     "settingsSearch.preUploadAttachments": "Subir adjuntos antes de enviar",
+    "settingsSearch.lowMemoryDecoding": "Decodificar fotos con poca memoria",
     "settingsSearch.stickyCallMembership": "Membresía de llamada sticky",
     "settingsSearch.pushDiagnostics": "Diagnóstico de notificaciones push",
     "settingsSearch.desktopPush": "Notificaciones con Zam cerrado",
@@ -6263,7 +6312,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imageEditor.openFailed": "No se pudo abrir esta imagen.",
     "imageEditor.saveFailed": "No se pudo guardar la imagen editada.",
     "imageEditor.edit": "Recortar y girar",
-    "imageEditor.editNamed": "Recortar y girar {name}",
     "packImageCreator.createEmoji": "Crear emoji",
     "packImageCreator.createSticker": "Crear sticker",
     "packImageCreator.changeImage": "Cambiar imagen",

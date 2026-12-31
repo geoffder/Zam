@@ -262,6 +262,9 @@ export const en = {
     "appearanceSettings.hideEmptyHome": "Hide Home when it is empty",
     "appearanceSettings.hideEmptyHomeDesc":
         "While all your rooms are in spaces",
+    "appearanceSettings.homeAllRooms": "Show all chats in Home",
+    "appearanceSettings.homeAllRoomsDesc":
+        "Adds a # button for rooms that are not in a space",
     "appearanceSettings.spaceClickOverview": "Show space overview",
     "appearanceSettings.spaceClickOverviewDesc":
         "Instead of opening the last room",
@@ -704,6 +707,44 @@ export const en = {
         "H.264 calls and screen shares with NVENC. Needs a restart.",
     "gpuDebug.featureStatus": "Feature status",
     "gpuDebug.details": "Details",
+    "gpuExperiments.title": "GPU experiments",
+    "gpuExperiments.intro":
+        "For testing video problems. Changes apply after a restart. If Zam doesn't stay open for 15 seconds, the next start leaves them out.",
+    "gpuExperiments.paused":
+        "The last start with these options failed, so they are off. Change one to try again.",
+    "gpuExperiments.driver": "Video driver and Vulkan layer",
+    "gpuExperiments.chromium": "Chromium",
+    "gpuExperiments.logs": "Logs",
+    "gpuExperiments.on": "On",
+    "gpuExperiments.test": "Test video playback",
+    "gpuExperiments.testHint":
+        "Plays five short clips and checks the picture. Every clip should show red, green and blue bars.",
+    "gpuExperiments.run": "Run",
+    "gpuExperiments.testing": "Testing…",
+    "gpuExperiments.report": "Report",
+    "gpuExperiments.reportHint":
+        "Test results, GPU details, options and the log in one text. It can contain server names.",
+    "gpuExperiments.tenBitHint":
+        "nv12: 8-bit frames (default on NVIDIA). p010: full 10-bit. relabel: 8-bit frames passed off as 10-bit. off: no 10-bit video on the GPU.",
+    "gpuExperiments.sandboxHint": "Less secure. Only for a quick test.",
+    "gpuExperiments.keepAfterCrash": "Keep Vulkan after crashes",
+    "gpuExperiments.keepAfterCrashHint":
+        "Otherwise Zam goes back to the GL path after two GPU crashes during video.",
+    "gpuExperiments.log": "Save output to a log",
+    "gpuExperiments.logHint": "Turn this on with any of the logs below.",
+    "gpuExperiments.allLogs": "Turn on all logs",
+    "gpuExperiments.showLog": "Show log",
+    "gpuExperiments.clearLog": "Clear log",
+    "gpuExperiments.logEmpty": "The log is empty.",
+    "gpuExperiments.extraEnv": "Extra environment variables",
+    "gpuExperiments.extraEnvHint":
+        "NAME=value, separated by spaces. Only NVD_, ZAM_VK_, __GL_ and a few others are accepted.",
+    "gpuExperiments.extraFeatures": "Extra Chromium features",
+    "gpuExperiments.extraDisabledFeatures": "Chromium features to turn off",
+    "gpuExperiments.extraSwitches": "Extra Chromium switches",
+    "gpuExperiments.extraSwitchesHint":
+        "Separated by spaces. Only graphics and video switches are accepted.",
+    "gpuExperiments.reset": "Reset all",
     "settingsNav.keybinds": "Keybinds",
     "settingsSearch.keyboardShortcuts": "Keyboard shortcuts",
     "keybinds.intro":
@@ -818,6 +859,9 @@ export const en = {
     "debugSettings.preUploadAttachments": "Upload attachments before sending",
     "debugSettings.preUploadAttachmentsHint":
         "Faster sending. Removed files still use your upload quota.",
+    "debugSettings.lowMemoryDecoding": "Low-memory photo decoding",
+    "debugSettings.lowMemoryDecodingHint":
+        "Decodes encrypted photos one at a time. Less memory, but slower.",
     "debugSettings.matrixUriRoomLinks": "Room links as matrix: URIs",
     "debugSettings.matrixUriRoomLinksHint":
         "Instead of matrix.to. Some clients can't open them.",
@@ -3433,6 +3477,7 @@ export const en = {
 
     // src/lib/components/layout/SpaceSidebar.svelte
     "spaceSidebar.directMessages": "Direct messages",
+    "spaceSidebar.outsideSpaces": "Rooms outside spaces",
     "spaceSidebar.home": "Home",
     "spaceSidebar.addASpace": "Add a space",
     "spaceSidebar.exploreRooms": "Explore rooms",
@@ -5170,6 +5215,7 @@ export const en = {
     "settingsSearch.reduceMotion": "Reduce motion",
     "settingsSearch.hideMutedUnread": "Hide unread dots for muted rooms",
     "settingsSearch.splitHomeDms": "Separate Direct Messages from Home",
+    "settingsSearch.homeAllRooms": "Show all chats in Home",
     "settingsSearch.spaceClickOverview":
         "Show space overview instead of opening a room",
     "settingsSearch.keepRoomListOpen": "Keep room list open",
@@ -5216,6 +5262,7 @@ export const en = {
     "settingsSearch.orderHints": "Message order hints",
     "settingsSearch.disableGallerySend": "Don't send galleries",
     "settingsSearch.preUploadAttachments": "Upload attachments before sending",
+    "settingsSearch.lowMemoryDecoding": "Low-memory photo decoding",
     "settingsSearch.stickyCallMembership": "Sticky call membership",
     "settingsSearch.pushDiagnostics": "Push diagnostics",
     "settingsSearch.desktopPush": "Notifications while Zam is closed",
@@ -5980,7 +6027,6 @@ export const en = {
     "imageEditor.openFailed": "Couldn't open this picture.",
     "imageEditor.saveFailed": "Couldn't save the edited picture.",
     "imageEditor.edit": "Crop and rotate",
-    "imageEditor.editNamed": "Crop and rotate {name}",
     "packImageCreator.createEmoji": "Create emoji",
     "packImageCreator.createSticker": "Create sticker",
     "packImageCreator.changeImage": "Change image",

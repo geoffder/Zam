@@ -7,6 +7,7 @@
 // sync lands. See stores/customizationSync.svelte for the transport.
 import { t } from "$lib/i18n";
 import { setCaptureProtection } from "$lib/desktopCapture";
+import { onIosDevice } from "$lib/utils/mobileNative";
 import { MIN_SOUND_INTERVAL_MS } from "$lib/utils/soundboard";
 import {
     parseReceiptOverrides,
@@ -179,6 +180,9 @@ if (appearance.theme && !deploymentTheme) {
     console.warn("config.json: appearance.theme is not a theme, ignoring it");
 }
 setDefaultPreset(deploymentTheme);
+/** Its defaults for on/off settings outside "appearance". */
+const deploymentSettings: Partial<Record<string, boolean>> =
+    runtimeConfig().settings ?? {};
 
 /** A non-negative number setting (local-only), or `fallback`. */
 function readNonNegative(key: string, fallback: number): number {
@@ -192,7 +196,8 @@ function readNonNegative(key: string, fallback: number): number {
     }
 }
 
-function readBool(key: string, fallback: boolean): boolean {
+function readBool(key: string, builtIn: boolean): boolean {
+    const fallback = deploymentSettings[key] ?? builtIn;
     try {
         const v = localStorage.getItem(STORAGE_PREFIX + key);
         return v === null ? fallback : v === "true";
@@ -248,9 +253,11 @@ export function readSplitHomeDmsFor(userId: string | null): boolean {
     return readScoped(STORAGE_PREFIX + "splitHomeDms", userId) === "true";
 }
 
-function readAccountBool(key: string, fallback: boolean): boolean {
+function readAccountBool(key: string, builtIn: boolean): boolean {
     const value = readAccountString(key);
-    return value === null ? fallback : value === "true";
+    return value === null
+        ? (deploymentSettings[key] ?? builtIn)
+        : value === "true";
 }
 
 function writeAccountBool(key: string, value: boolean): void {
@@ -534,10 +541,7 @@ export const settingsState = $state({
     ),
     /** Draw a custom emoji in the message box without its `:shortcode:`.
      *  Default OFF. Rides customization sync. */
-    hideEmojiCodes: readBool(
-        "hideEmojiCodes",
-        appearance.hideEmojiCodes ?? false,
-    ),
+    hideEmojiCodes: readBool("hideEmojiCodes", false),
     /** Yellow highlight on mentions, replies and highlight-rule matches in the
      *  timeline. Default ON. Rides customization sync. */
     highlightMentions: readBool(
@@ -667,6 +671,10 @@ export const settingsState = $state({
      *  only posts the event (see media.ts startPreUpload). Files removed before
      *  sending still count toward the server's upload limit. Default ON. Local-only. */
     preUploadAttachments: readBool("preUploadAttachments", true),
+    // Debug: full-size photos are decoded one at a time for their small copies
+    // (utils/tileImage). On by default where the system kills a page that uses
+    // too much memory.
+    lowMemoryDecoding: readBool("lowMemoryDecoding", onIosDevice()),
     /** Debug: room links from the # autocomplete use matrix: URIs instead of
      *  matrix.to links. */
     matrixUriRoomLinks: readBool("matrixUriRoomLinks", false),
@@ -902,6 +910,12 @@ export const settingsState = $state({
     hideEmptyHome: readAccountBool(
         "hideEmptyHome",
         appearance.hideEmptyHome ?? false,
+    ),
+    /** Home lists every chat, and a # button the rooms in no space
+     *  (Appearance); per account. */
+    homeShowsAllRooms: readAccountBool(
+        "homeShowsAllRooms",
+        appearance.homeShowsAllRooms ?? false,
     ),
     /** Muted rooms show no unread dot (Appearance); per account. */
     hideMutedUnread: readAccountBool("hideMutedUnread", false),
@@ -1158,7 +1172,10 @@ function customizationChanged(): void {
 function isDeploymentDefault(key: keyof ClientCustomization): boolean {
     if (key === "theme")
         return !!deploymentTheme && !settingsState.activePreset;
-    return key in appearance && readString(key) === null;
+    return (
+        (key in appearance || key in deploymentSettings) &&
+        readString(key) === null
+    );
 }
 
 /** The Customization panel's settings, in account-data wire form. The
@@ -1598,10 +1615,14 @@ export function reloadAccountSettings(): void {
         "splitHomeDms",
         appearance.splitHomeDms ?? false,
     );
-    settingsState.hideEmptyHome = readAccountBool(
+    ((settingsState.hideEmptyHome = readAccountBool(
         "hideEmptyHome",
         appearance.hideEmptyHome ?? false,
-    );
+    )),
+        (settingsState.homeShowsAllRooms = readAccountBool(
+            "homeShowsAllRooms",
+            appearance.homeShowsAllRooms ?? false,
+        )));
     settingsState.hideMutedUnread = readAccountBool("hideMutedUnread", false);
     settingsState.spaceClickOverview = readAccountBool(
         "spaceClickOverview",
@@ -1992,6 +2013,11 @@ export function setMatrixUriRoomLinks(value: boolean): void {
     writeBool("matrixUriRoomLinks", value);
 }
 
+export function setLowMemoryDecoding(value: boolean): void {
+    settingsState.lowMemoryDecoding = value;
+    writeBool("lowMemoryDecoding", value);
+}
+
 export function setPreUploadAttachments(value: boolean): void {
     settingsState.preUploadAttachments = value;
     writeBool("preUploadAttachments", value);
@@ -2323,6 +2349,11 @@ export function setRoomSortOrder(
     else next[view][scope] = order;
     settingsState.roomSortOrders = next;
     writeAccountString("roomSortOrders", JSON.stringify(next));
+}
+
+export function setHomeShowsAllRooms(value: boolean): void {
+    settingsState.homeShowsAllRooms = value;
+    writeAccountBool("homeShowsAllRooms", value);
 }
 
 export function setSplitHomeDms(value: boolean): void {

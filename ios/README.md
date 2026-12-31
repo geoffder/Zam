@@ -11,17 +11,19 @@ notification service extension is kept in the project for a store build but stri
 
 ```
 ios/App/App.xcodeproj          -- targets: App, NotificationService, ShareExtension
-ios/App/App/                   -- the app: AppDelegate, ZamViewController (plugin registration),
+ios/App/App/                   -- the app: AppDelegate (and SceneDelegate), ZamViewController (plugin registration),
                                   NotificationActions, ShareInbox, Plugins/, Info.plist, entitlements
 ios/App/NotificationService/   -- UNNotificationServiceExtension for APNs (store builds only;
                                   stripped from the sideloaded IPA)
 ios/App/ShareExtension/        -- share sheet: stages items into the App Group
 ios/App/Shared/                -- AppGroup.swift, MatrixSession.swift, compiled into all three targets
+ios/App/Signed/                -- entitlements for builds signed with your own team (see below)
+ios/Zam.xcconfig               -- bundle id, App Group and entitlements every target reads
 ios/App/CapApp-SPM/            -- Capacitor-generated SPM package (Package.swift); managed by the CLI
 ios/App/App/public/            -- web build copied in by `npx cap sync ios` (gitignored)
 ```
 
-`debug.xcconfig` sets `CAPACITOR_DEBUG = true`. `capacitor-cordova-ios-plugins/` is
+`debug.xcconfig` sets `CAPACITOR_DEBUG = true` and includes `Zam.xcconfig`. `capacitor-cordova-ios-plugins/` is
 generated and empty.
 
 ## Build
@@ -37,7 +39,7 @@ Notes:
 - New Swift files are not picked up automatically. Add each one to its target in Xcode (the App
   target for `App/App/*.swift` and `Plugins/`, both extensions for their own folders, and all three
   for `Shared/`).
-- `App.entitlements` omits `aps-environment` for free-account sideloading. If you ever sign for App Store or TestFlight, add `aps-environment` back in the Xcode target / profile.
+- `App.entitlements` omits `aps-environment` for free-account sideloading. A build signed with your own team uses `Signed/App.entitlements`, which has it (see "Apple push").
 
 ## Entitlements and App Group
 
@@ -47,6 +49,27 @@ Notes:
 - `App.entitlements` only requests `com.apple.security.application-groups` so AltStore / SideStore can sign with a free Apple ID (APNs and communication entitlements are omitted).
 - `ios.yml` strips `NotificationService.appex` before packaging the sideloaded `.ipa` so only `App`, `ShareExtension`, and `ScreenShareExtension` consume App ID slots (3 total, within the free Apple ID limit).
 - `gen-altstore-source.mjs` reads `Info.plist` usage strings and the entitlement keys from `App.entitlements` and `ShareExtension.entitlements`, so AltStore sees the same permissions the IPA declares.
+- The targets take their bundle ids (`$(ZAM_BUNDLE_ID)` plus a suffix for each extension) and
+  entitlements files from `ios/Zam.xcconfig`. The App Group is in `ZAM_APP_GROUP` too: the app's
+  Info.plist publishes it as `ZamAppGroup`, which `AppGroup.id` uses when there is no
+  `ALTAppGroups`.
+
+## Signing with your own team
+
+The defaults above belong to the official app, so a build signed with your own Apple developer team
+needs its own ids. Put them in `ios/Local.xcconfig`, which `Zam.xcconfig` includes and git ignores:
+
+```
+ZAM_BUNDLE_ID = org.example.zam
+ZAM_APP_GROUP = group.org.example.zam
+DEVELOPMENT_TEAM = ABCDE12345
+CODE_SIGN_ENTITLEMENTS = Signed/$(TARGET_NAME).entitlements
+```
+
+The files under `App/Signed/` name the App Group as `$(ZAM_APP_GROUP)`, which Xcode fills in when
+it signs. The files next to each target keep the literal id because `ios.yml` and
+`scripts/repack-ios-ipa.py` sign the sideloaded IPA with them directly. Leave `Local.xcconfig` out,
+and nothing changes.
 
 ## Web to native storage
 
@@ -127,14 +150,30 @@ and call (Join, Dismiss) categories. They apply only to notifications Zam posts 
 sideloaded build means none from push: Bark, ntfy and PWA notifications belong to those apps.
 Taps on Zam's own notifications reach `src/lib/utils/iosNotificationAction.ts`.
 
-### Store build (APNs, not shipped)
+### Apple push (builds signed with your own team)
 
-For an App Store / TestFlight build signed with the project's team: add `aps-environment` back, keep
-`NotificationService.appex` in the IPA, and register an APNs pusher (app id `moe.crafty.matrix.ios`,
-`apnsPayload` in `push.ts`). The extension fetches the event with the account named by `zam_tag`,
-applies the suppression rules of `MatrixMessagingService.java`, logs to `push-log.txt` in the App
-Group, and mirrors `MAX_FUTURE_SKEW_MS` / `MAX_GRACE_MS` (checked by
-`scripts/check-active-session-sync.mjs`). That path is not wired up in `push.ts` today.
+A build signed with `App/Signed/App.entitlements` (see "Signing with your own team") has
+`aps-environment` and the communication and time-sensitive notification entitlements, keeps
+`NotificationService.appex`, and gets APNs pushes. Nothing at build time tells the web layer which
+build it is in, so `initPush` registers for APNs first (`src/lib/iosApns.ts`): a token means APNs,
+and an error (no `aps-environment`) means the sideloaded relays above. Settings -> Notifications then
+asks for the system permission instead of offering Bark, ntfy or the PWA.
+
+The pusher goes to `VITE_PUSH_GATEWAY_URL` with app id `VITE_IOS_APNS_APP_ID` (default
+`moe.crafty.matrix.ios`), which must be a Sygnal `apns` app for your bundle id and APNs key
+(`apnsPayload` in `push.ts`). Xcode signs a development build with `aps-environment` `development`,
+so that app needs `platform: sandbox`; an App Store or TestFlight export switches to production.
+The extension fetches the event with the account named by `zam_tag`, applies the suppression rules of
+`MatrixMessagingService.java`, logs to `push-log.txt` in the App Group, and mirrors
+`MAX_FUTURE_SKEW_MS` / `MAX_GRACE_MS` (checked by `scripts/check-active-session-sync.mjs`).
+
+Encrypted messages are decrypted on the phone. The extension cannot open the page's crypto store, so
+`src/lib/pushKeys.ts` hands it the message keys through `PushKeysPlugin` (`App/Plugins/`): the keys
+of the conversations in the timelines, each new key as it arrives, and the key to the account's
+server-side backup. `Shared/PushDecrypt.swift` keeps them in the App Group, encrypted with a key in
+the keychain, and only reads with them (Megolm, plus the `m.megolm_backup.v1.curve25519-aes-sha2`
+backup for messages whose key reached another device first). It never creates, sends or uses up a key, so the
+page's own encryption state cannot get out of step. Signing out clears them.
 
 ## Share
 

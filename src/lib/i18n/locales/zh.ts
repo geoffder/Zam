@@ -226,6 +226,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.splitHomeDmsDesc": "在空间栏中使用单独的按钮",
     "appearanceSettings.hideEmptyHome": "主页为空时隐藏",
     "appearanceSettings.hideEmptyHomeDesc": "当你的所有房间都在空间中时",
+    "appearanceSettings.homeAllRooms": "在主页显示所有聊天",
+    "appearanceSettings.homeAllRoomsDesc":
+        "添加 # 按钮，用于不在任何空间中的房间",
     "appearanceSettings.keepRoomListOpen": "保持房间列表打开",
     "appearanceSettings.roomListStyle": "房间列表样式",
     "appearanceSettings.roomListStyleHint":
@@ -659,6 +662,44 @@ const messages: Partial<Record<MessageKey, string>> = {
         "使用 NVENC 编码 H.264 通话和屏幕共享，需要重启",
     "gpuDebug.featureStatus": "功能状态",
     "gpuDebug.details": "详情",
+    "gpuExperiments.title": "GPU 实验",
+    "gpuExperiments.intro":
+        "用于排查视频问题。更改在重启后生效。如果 Zam 未能保持打开 15 秒，下次启动将忽略这些选项。",
+    "gpuExperiments.paused":
+        "上次使用这些选项启动失败，因此已停用。更改任意一项即可重试。",
+    "gpuExperiments.driver": "视频驱动和 Vulkan 层",
+    "gpuExperiments.chromium": "Chromium",
+    "gpuExperiments.logs": "日志",
+    "gpuExperiments.on": "开",
+    "gpuExperiments.test": "测试视频播放",
+    "gpuExperiments.testHint":
+        "播放五段短片并检查画面。每段都应显示红、绿、蓝三色条。",
+    "gpuExperiments.run": "运行",
+    "gpuExperiments.testing": "正在测试…",
+    "gpuExperiments.report": "报告",
+    "gpuExperiments.reportHint":
+        "将测试结果、GPU 详情、选项和日志合并为一段文本。其中可能包含服务器名称。",
+    "gpuExperiments.tenBitHint":
+        "nv12：8 位帧（NVIDIA 默认）。p010：完整 10 位。relabel：将 8 位帧标记为 10 位。off：不在 GPU 上播放 10 位视频。",
+    "gpuExperiments.sandboxHint": "安全性较低，仅用于快速测试。",
+    "gpuExperiments.keepAfterCrash": "崩溃后继续使用 Vulkan",
+    "gpuExperiments.keepAfterCrashHint":
+        "否则，视频播放期间 GPU 崩溃两次后，Zam 会退回 GL。",
+    "gpuExperiments.log": "将输出保存到日志",
+    "gpuExperiments.logHint": "请与下方的日志一起开启。",
+    "gpuExperiments.allLogs": "开启所有日志",
+    "gpuExperiments.showLog": "显示日志",
+    "gpuExperiments.clearLog": "清空日志",
+    "gpuExperiments.logEmpty": "日志为空。",
+    "gpuExperiments.extraEnv": "额外的环境变量",
+    "gpuExperiments.extraEnvHint":
+        "NAME=值，以空格分隔。仅接受 NVD_、ZAM_VK_、__GL_ 等少数变量。",
+    "gpuExperiments.extraFeatures": "额外的 Chromium 功能",
+    "gpuExperiments.extraDisabledFeatures": "要关闭的 Chromium 功能",
+    "gpuExperiments.extraSwitches": "额外的 Chromium 开关",
+    "gpuExperiments.extraSwitchesHint":
+        "以空格分隔。仅接受图形和视频相关的开关。",
+    "gpuExperiments.reset": "全部重置",
     "settingsNav.keybinds": "快捷键",
     "settingsSearch.spaceClickOverview": "显示空间概览，而不是打开房间",
     "settingsSearch.keyboardShortcuts": "键盘快捷键",
@@ -773,6 +814,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "debugSettings.preUploadAttachments": "发送前上传附件",
     "debugSettings.preUploadAttachmentsHint":
         "发送更快，但移除的文件仍计入上传限额",
+    "debugSettings.lowMemoryDecoding": "低内存照片解码",
+    "debugSettings.lowMemoryDecodingHint":
+        "逐张解码加密照片，占用内存更少，但速度较慢",
     "debugSettings.matrixUriRoomLinks": "房间链接使用 matrix: URI",
     "debugSettings.matrixUriRoomLinksHint":
         "代替 matrix.to，部分客户端无法打开",
@@ -3169,6 +3213,7 @@ const messages: Partial<Record<MessageKey, string>> = {
 
     // src/lib/components/layout/SpaceSidebar.svelte
     "spaceSidebar.directMessages": "私信",
+    "spaceSidebar.outsideSpaces": "空间之外的房间",
     "spaceSidebar.home": "主页",
     "spaceSidebar.addASpace": "添加空间",
     "spaceSidebar.exploreRooms": "探索房间",
@@ -4727,6 +4772,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.reduceMotion": "减少动态效果",
     "settingsSearch.hideMutedUnread": "隐藏已静音房间的未读圆点",
     "settingsSearch.splitHomeDms": "将私信与主页分开",
+    "settingsSearch.homeAllRooms": "在主页显示所有聊天",
     "settingsSearch.keepRoomListOpen": "保持房间列表打开",
     "settingsSearch.roomListStyle": "房间列表样式",
     "settingsSearch.customEmotes": "自定义表情",
@@ -4769,6 +4815,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.orderHints": "消息顺序提示",
     "settingsSearch.disableGallerySend": "不发送图库",
     "settingsSearch.preUploadAttachments": "发送前上传附件",
+    "settingsSearch.lowMemoryDecoding": "低内存照片解码",
     "settingsSearch.stickyCallMembership": "粘性通话成员身份",
     "settingsSearch.pushDiagnostics": "推送诊断",
     "settingsSearch.desktopPush": "Zam 关闭时的通知",
@@ -5557,7 +5604,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imageEditor.openFailed": "无法打开此图片。",
     "imageEditor.saveFailed": "无法保存编辑后的图片。",
     "imageEditor.edit": "裁剪并旋转",
-    "imageEditor.editNamed": "裁剪并旋转 {name}",
     "packImageCreator.createEmoji": "创建表情",
     "packImageCreator.createSticker": "创建贴纸",
     "packImageCreator.changeImage": "更换图片",

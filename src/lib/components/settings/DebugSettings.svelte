@@ -3,6 +3,7 @@
     import { t } from "$lib/i18n";
     import ExtendedProfileDebug from "$lib/components/settings/ExtendedProfileDebug.svelte";
     import GpuDebug from "$lib/components/settings/GpuDebug.svelte";
+    import GpuExperiments from "$lib/components/settings/GpuExperiments.svelte";
     import ToggleSwitch from "$lib/components/ui/ToggleSwitch.svelte";
     import { pluginRegistry } from "$lib/stores/plugins.svelte";
     import { pluginMount } from "$lib/plugins/pluginMount";
@@ -43,6 +44,7 @@
         setShowAllEvents,
         setOrderHints,
         setDisableGallerySend,
+        setLowMemoryDecoding,
         setPreUploadAttachments,
         setMatrixUriRoomLinks,
         setNativeMessageMenuOnDesktop,
@@ -643,6 +645,16 @@
                 checked={settingsState.preUploadAttachments}
                 onChange={setPreUploadAttachments}
                 label={t("debugSettings.preUploadAttachments")}
+            />
+        </SettingRow>
+        <SettingRow
+            title={t("debugSettings.lowMemoryDecoding")}
+            hint={t("debugSettings.lowMemoryDecodingHint")}
+        >
+            <ToggleSwitch
+                checked={settingsState.lowMemoryDecoding}
+                onChange={setLowMemoryDecoding}
+                label={t("debugSettings.lowMemoryDecoding")}
             />
         </SettingRow>
         <SettingRow
@@ -1263,4 +1275,6 @@
             />
         </SettingRow>
     </section>
+
+    <GpuExperiments />
 </div>

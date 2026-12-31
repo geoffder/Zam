@@ -54,7 +54,8 @@
          *  whether it sits on the unplayed poster or the playing video. The
          *  box it sits in is `relative group/vid`. */
         overlay?: Snippet<["poster" | "player"]>;
-        /** The star in the Lightbox a GIF opens in, as MessageItem saves it. */
+        /** The star in the Lightbox a GIF opens in, as MessageItem saves it.
+         *  Unset when the file gets no star, here or in `overlay`. */
         favourite?: ComponentProps<typeof LazyLightbox>["favourite"];
     }
     let { content, filename, overlay, favourite }: Props = $props();
@@ -221,6 +222,12 @@
         if (!videoStreamEncrypted) return;
         videoStreamEncrypted = false;
         videoStreamReady = false;
+        // A sequence was already downloaded whole and checked, and the bytes
+        // that path would play are not relabelled as a video.
+        if (isSequence) {
+            videoFailed = true;
+            return;
+        }
         // The file did arrive whole and verified: play that copy.
         if (encryptedVideoUrl) {
             videoAttempt += 1;
@@ -257,7 +264,7 @@
         if (
             videoSrc?.kind === "encrypted" &&
             !encryptedVideoUrl &&
-            typeof MediaSource !== "undefined"
+            (typeof MediaSource !== "undefined" || isSequence)
         ) {
             videoStreamEncrypted = true;
             videoStreamReady = false;
@@ -453,13 +460,17 @@
     // A HEIF image sequence (.avcs, .heics) plays the same way.
     const isSequence = $derived(isSequenceContent(content));
     const gifCandidate = $derived(isGifVideoInfo(content?.info) || isSequence);
+    // One that failed waits for a click: starting it again by itself would fail
+    // and restart without end, which crashes the page on phones.
     function startGifNearViewport() {
         if (settingsState.autoplayGifVideos && !reducedMotionActive())
             playVideo();
     }
     // With `loop` the element restarts itself and `ended` never fires; this
     // only restarts a clip that ended anyway (a streamed source that did not loop).
+    // A sequence says itself how often it plays (see videoStream.ts).
     function onGifEnded(e: Event) {
+        if (isSequence) return;
         const el = e.currentTarget as HTMLVideoElement;
         el.currentTime = 0;
         void el.play()?.catch(() => {});
@@ -470,8 +481,13 @@
     // the event here so MessageItem's own click handling does not also see it.
     let gifLightboxOpen = $state(false);
     let gifEl = $state<HTMLVideoElement | null>(null);
-    function gifHeldByLightbox(): boolean {
-        return gifLightboxOpen;
+    function gifHeld(): boolean {
+        return gifLightboxOpen || gifFinished();
+    }
+    /** A sequence that has played as often as it should stays on its last
+     *  picture when it is scrolled back into view. */
+    function gifFinished(): boolean {
+        return isSequence && gifEl?.ended === true;
     }
     function openGifLightbox(e: Event) {
         e.stopPropagation();
@@ -480,6 +496,7 @@
     }
     function closeGifLightbox() {
         gifLightboxOpen = false;
+        if (gifFinished()) return;
         void gifEl?.play()?.catch(() => {});
     }
     function onGifKey(e: KeyboardEvent) {
@@ -704,7 +721,7 @@
                 oncanplay={() => (videoStreamReady = true)}
                 onerror={onVideoError}
                 onended={onGifEnded}
-                use:playWhenVisible={gifHeldByLightbox}
+                use:playWhenVisible={gifHeld}
             ></video>
             <span
                 class="absolute bottom-2 start-2 px-1.5 py-0.5 rounded bg-black/60 text-white text-[10px] font-semibold tracking-wide pointer-events-none opacity-0 group-hover/vid:opacity-100 group-data-[touched]/vid:opacity-100 transition-opacity"
@@ -738,7 +755,9 @@
             onclick={downloadVideo}
             title={t("messageItem.download")}
             aria-label={t("messageItem.download")}
-            class="absolute top-1.5 end-9 p-1 rounded-full bg-black/50 text-white hover:bg-black/70 transition-opacity duration-200 opacity-0 group-hover/vid:opacity-100 group-data-[touched]/vid:opacity-100 focus-visible:opacity-100"
+            class="absolute top-1.5 {favourite
+                ? 'end-9'
+                : 'end-1.5'} p-1 rounded-full bg-black/50 text-white hover:bg-black/70 transition-opacity duration-200 opacity-0 group-hover/vid:opacity-100 group-data-[touched]/vid:opacity-100 focus-visible:opacity-100"
         >
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"
                 ><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z" /></svg
@@ -895,7 +914,9 @@
             : 'w-full'}"
         style={videoThumbnailUrl && !videoThumbFailed ? boxStyle : ""}
         onclick={playVideo}
-        use:whenNear={gifCandidate ? startGifNearViewport : null}
+        use:whenNear={gifCandidate && !videoFailed
+            ? startGifNearViewport
+            : null}
     >
         {@render overlay?.("poster")}
         {#if gifCandidate}

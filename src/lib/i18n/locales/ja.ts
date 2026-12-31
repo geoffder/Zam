@@ -250,6 +250,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.hideEmptyHome": "空のときはホームを隠す",
     "appearanceSettings.hideEmptyHomeDesc":
         "すべてのルームがスペースに入っている間",
+    "appearanceSettings.homeAllRooms": "ホームにすべてのチャットを表示",
+    "appearanceSettings.homeAllRoomsDesc":
+        "スペースに属さないルーム用の # ボタンを追加します",
     "appearanceSettings.keepRoomListOpen": "ルーム一覧を開いたままにする",
     "appearanceSettings.roomListStyle": "ルーム一覧のスタイル",
     "appearanceSettings.roomListStyleHint":
@@ -644,6 +647,45 @@ const messages: Partial<Record<MessageKey, string>> = {
         "H.264 の通話と画面共有に NVENC を使用。再起動が必要です。",
     "gpuDebug.featureStatus": "機能の状態",
     "gpuDebug.details": "詳細",
+    "gpuExperiments.title": "GPU の実験",
+    "gpuExperiments.intro":
+        "動画の問題を調べるための設定です。変更は再起動後に反映されます。Zam が 15 秒間開いたままにならなかった場合、次回の起動では無視されます。",
+    "gpuExperiments.paused":
+        "前回、これらの設定での起動に失敗したため、無効になっています。どれかを変更すると再試行します。",
+    "gpuExperiments.driver": "動画ドライバーと Vulkan レイヤー",
+    "gpuExperiments.chromium": "Chromium",
+    "gpuExperiments.logs": "ログ",
+    "gpuExperiments.on": "オン",
+    "gpuExperiments.test": "動画再生をテスト",
+    "gpuExperiments.testHint":
+        "短い動画を 5 本再生して映像を確認します。どれも赤、緑、青の帯が表示されるはずです。",
+    "gpuExperiments.run": "実行",
+    "gpuExperiments.testing": "テスト中…",
+    "gpuExperiments.report": "レポート",
+    "gpuExperiments.reportHint":
+        "テスト結果、GPU の詳細、設定、ログを 1 つのテキストにまとめます。サーバー名が含まれることがあります。",
+    "gpuExperiments.tenBitHint":
+        "nv12: 8 ビットのフレーム (NVIDIA の既定)。p010: 完全な 10 ビット。relabel: 8 ビットのフレームを 10 ビットとして渡す。off: GPU で 10 ビット動画を再生しない。",
+    "gpuExperiments.sandboxHint":
+        "安全性が下がります。短時間のテスト専用です。",
+    "gpuExperiments.keepAfterCrash": "クラッシュ後も Vulkan を使う",
+    "gpuExperiments.keepAfterCrashHint":
+        "オフの場合、動画の再生中に GPU が 2 回クラッシュすると GL に戻ります。",
+    "gpuExperiments.log": "出力をログに保存",
+    "gpuExperiments.logHint": "下のログと一緒にオンにしてください。",
+    "gpuExperiments.allLogs": "すべてのログをオンにする",
+    "gpuExperiments.showLog": "ログを表示",
+    "gpuExperiments.clearLog": "ログを消去",
+    "gpuExperiments.logEmpty": "ログは空です。",
+    "gpuExperiments.extraEnv": "追加の環境変数",
+    "gpuExperiments.extraEnvHint":
+        "NAME=値 をスペースで区切って入力します。NVD_、ZAM_VK_、__GL_ など一部のみ使えます。",
+    "gpuExperiments.extraFeatures": "追加の Chromium 機能",
+    "gpuExperiments.extraDisabledFeatures": "無効にする Chromium 機能",
+    "gpuExperiments.extraSwitches": "追加の Chromium スイッチ",
+    "gpuExperiments.extraSwitchesHint":
+        "スペースで区切って入力します。グラフィックと動画のスイッチのみ使えます。",
+    "gpuExperiments.reset": "すべてリセット",
     "settingsNav.keybinds": "キー割り当て",
     "settingsSearch.spaceClickOverview":
         "ルームを開く代わりにスペースの概要を表示",
@@ -759,6 +801,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "debugSettings.preUploadAttachments": "送信前に添付ファイルをアップロード",
     "debugSettings.preUploadAttachmentsHint":
         "送信が速くなります。削除したファイルも容量に数えられます。",
+    "debugSettings.lowMemoryDecoding": "省メモリで写真をデコード",
+    "debugSettings.lowMemoryDecodingHint":
+        "暗号化された写真を 1 枚ずつデコードします。メモリは減りますが遅くなります。",
     "debugSettings.matrixUriRoomLinks": "ルームリンクを matrix: URI にする",
     "debugSettings.matrixUriRoomLinksHint":
         "matrix.to の代わりに使用。開けないクライアントもあります。",
@@ -3104,6 +3149,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "{value} に参加できませんでした。ルーム一覧の「ルームを探す」から試してください。",
     "spaceLandingPanel.thatRoom": "そのルーム",
     "spaceSidebar.directMessages": "ダイレクトメッセージ",
+    "spaceSidebar.outsideSpaces": "スペース外のルーム",
     "spaceSidebar.home": "ホーム",
     "spaceSidebar.addASpace": "スペースを追加",
     "spaceSidebar.exploreRooms": "ルームを探す",
@@ -4631,6 +4677,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.reduceMotion": "モーションを減らす",
     "settingsSearch.hideMutedUnread": "ミュートしたルームの未読マークを隠す",
     "settingsSearch.splitHomeDms": "ホームからダイレクトメッセージを分ける",
+    "settingsSearch.homeAllRooms": "ホームにすべてのチャットを表示",
     "settingsSearch.keepRoomListOpen": "ルームリストを開いたままにする",
     "settingsSearch.roomListStyle": "ルーム一覧のスタイル",
     "settingsSearch.customEmotes": "カスタム絵文字",
@@ -4674,6 +4721,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.orderHints": "メッセージ順序のヒント",
     "settingsSearch.disableGallerySend": "ギャラリーを送信しない",
     "settingsSearch.preUploadAttachments": "送信前に添付ファイルをアップロード",
+    "settingsSearch.lowMemoryDecoding": "省メモリで写真をデコード",
     "settingsSearch.stickyCallMembership": "スティッキー通話メンバーシップ",
     "settingsSearch.pushDiagnostics": "プッシュの診断",
     "settingsSearch.desktopPush": "Zam を閉じているときの通知",
@@ -5677,7 +5725,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imageEditor.openFailed": "この画像を開けませんでした。",
     "imageEditor.saveFailed": "編集した画像を保存できませんでした。",
     "imageEditor.edit": "切り抜いて回転",
-    "imageEditor.editNamed": "{name} を切り抜いて回転",
     "packImageCreator.createEmoji": "絵文字を作成",
     "packImageCreator.createSticker": "スタンプを作成",
     "packImageCreator.changeImage": "画像を変更",

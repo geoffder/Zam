@@ -249,6 +249,9 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Приховувати головну, коли вона порожня",
     "appearanceSettings.hideEmptyHomeDesc":
         "Поки всі ваші кімнати перебувають у просторах",
+    "appearanceSettings.homeAllRooms": "Показувати всі чати на головній",
+    "appearanceSettings.homeAllRoomsDesc":
+        "Додає кнопку # для кімнат, що не входять до просторів",
     "appearanceSettings.keepRoomListOpen": "Тримати список кімнат відкритим",
     "appearanceSettings.roomListStyle": "Вигляд списку кімнат",
     "appearanceSettings.roomListStyleHint":
@@ -720,6 +723,45 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Дзвінки та показ екрана H.264 через NVENC. Потрібен перезапуск.",
     "gpuDebug.featureStatus": "Стан функцій",
     "gpuDebug.details": "Подробиці",
+    "gpuExperiments.title": "Експерименти з GPU",
+    "gpuExperiments.intro":
+        "Для перевірки проблем із відео. Зміни діють після перезапуску. Якщо Zam не пропрацює 15 секунд, під час наступного запуску їх буде пропущено.",
+    "gpuExperiments.paused":
+        "Останній запуск із цими параметрами не вдався, тому їх вимкнено. Змініть будь-який, щоб спробувати знову.",
+    "gpuExperiments.driver": "Відеодрайвер і шар Vulkan",
+    "gpuExperiments.chromium": "Chromium",
+    "gpuExperiments.logs": "Журнали",
+    "gpuExperiments.on": "Увімк.",
+    "gpuExperiments.test": "Перевірити відтворення відео",
+    "gpuExperiments.testHint":
+        "Відтворює п'ять коротких роликів і перевіряє зображення. У кожному мають бути червона, зелена й синя смуги.",
+    "gpuExperiments.run": "Запустити",
+    "gpuExperiments.testing": "Перевірка…",
+    "gpuExperiments.report": "Звіт",
+    "gpuExperiments.reportHint":
+        "Результати, відомості про GPU, параметри й журнал одним текстом. Він може містити назви серверів.",
+    "gpuExperiments.tenBitHint":
+        "nv12: 8-бітні кадри (типово на NVIDIA). p010: повні 10 біт. relabel: 8-бітні кадри під виглядом 10-бітних. off: без 10-бітного відео на GPU.",
+    "gpuExperiments.sandboxHint": "Менш безпечно. Лише для швидкої перевірки.",
+    "gpuExperiments.keepAfterCrash": "Залишати Vulkan після збоїв",
+    "gpuExperiments.keepAfterCrashHint":
+        "Інакше після двох збоїв GPU під час відео Zam повернеться до GL.",
+    "gpuExperiments.log": "Зберігати вивід у журнал",
+    "gpuExperiments.logHint": "Вмикайте разом із журналами нижче.",
+    "gpuExperiments.allLogs": "Увімкнути всі журнали",
+    "gpuExperiments.showLog": "Показати журнал",
+    "gpuExperiments.clearLog": "Очистити журнал",
+    "gpuExperiments.logEmpty": "Журнал порожній.",
+    "gpuExperiments.extraEnv": "Додаткові змінні середовища",
+    "gpuExperiments.extraEnvHint":
+        "ІМ'Я=значення через пробіл. Приймаються лише NVD_, ZAM_VK_, __GL_ і деякі інші.",
+    "gpuExperiments.extraFeatures": "Додаткові функції Chromium",
+    "gpuExperiments.extraDisabledFeatures":
+        "Функції Chromium, які слід вимкнути",
+    "gpuExperiments.extraSwitches": "Додаткові ключі Chromium",
+    "gpuExperiments.extraSwitchesHint":
+        "Через пробіл. Приймаються лише ключі графіки та відео.",
+    "gpuExperiments.reset": "Скинути все",
     "settingsNav.keybinds": "Гарячі клавіші",
     "settingsSearch.spaceClickOverview":
         "Показувати огляд простору замість відкриття кімнати",
@@ -842,6 +884,9 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Завантажувати вкладення до надсилання",
     "debugSettings.preUploadAttachmentsHint":
         "Швидше надсилання. Видалені файли теж витрачають ліміт.",
+    "debugSettings.lowMemoryDecoding": "Ощадливе декодування фото",
+    "debugSettings.lowMemoryDecodingHint":
+        "Зашифровані фото декодуються по одному. Менше пам'яті, але повільніше.",
     "debugSettings.matrixUriRoomLinks": "Посилання на кімнати як URI matrix:",
     "debugSettings.matrixUriRoomLinksHint":
         "Замість matrix.to. Деякі клієнти їх не відкривають.",
@@ -3482,6 +3527,7 @@ const messages: Partial<Record<MessageKey, string>> = {
 
     // src/lib/components/layout/SpaceSidebar.svelte
     "spaceSidebar.directMessages": "Особисті повідомлення",
+    "spaceSidebar.outsideSpaces": "Кімнати поза просторами",
     "spaceSidebar.home": "Домівка",
     "spaceSidebar.addASpace": "Додати простір",
     "spaceSidebar.exploreRooms": "Огляд кімнат",
@@ -5222,6 +5268,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Приховувати крапки непрочитаного в кімнатах без звуку",
     "settingsSearch.splitHomeDms":
         "Відокремити особисті повідомлення від головної",
+    "settingsSearch.homeAllRooms": "Показувати всі чати на головній",
     "settingsSearch.keepRoomListOpen": "Тримати список кімнат відкритим",
     "settingsSearch.roomListStyle": "Вигляд списку кімнат",
     "settingsSearch.customEmotes": "Власні емодзі",
@@ -5268,6 +5315,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.disableGallerySend": "Не надсилати галереї",
     "settingsSearch.preUploadAttachments":
         "Завантажувати вкладення до надсилання",
+    "settingsSearch.lowMemoryDecoding": "Ощадливе декодування фото",
     "settingsSearch.stickyCallMembership": "Sticky-участь у дзвінках",
     "settingsSearch.pushDiagnostics": "Діагностика push",
     "settingsSearch.desktopPush": "Сповіщення, коли Zam закрито",
@@ -6173,7 +6221,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "imageEditor.openFailed": "Не вдалося відкрити це зображення.",
     "imageEditor.saveFailed": "Не вдалося зберегти відредаговане зображення.",
     "imageEditor.edit": "Обрізати і повернути",
-    "imageEditor.editNamed": "Обрізати і повернути: {name}",
     "packImageCreator.createEmoji": "Створити емодзі",
     "packImageCreator.createSticker": "Створити стікер",
     "packImageCreator.changeImage": "Змінити зображення",

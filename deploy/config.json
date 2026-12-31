@@ -8,7 +8,9 @@
     "webpush_app_id": "xyz.shakeandwake.chat.webpush",
     "update_check": false,
     "appearance": {
-        "floating_message_box": true,
+        "floating_message_box": true
+    },
+    "default_settings": {
         "hide_emoji_codes": true
     }
 }

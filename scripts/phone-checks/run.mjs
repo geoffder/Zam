@@ -94,8 +94,8 @@ function prepareSite() {
             disable_federation: true,
             appearance: {
                 floating_message_box: true,
-                hide_emoji_codes: true,
             },
+            default_settings: { hide_emoji_codes: true },
         }),
     );
     return site;
