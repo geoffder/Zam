@@ -30,14 +30,15 @@ export async function api(token, method, path, body) {
 
 /**
  * Runs `check` with a signed-in phone and ends the process with the result.
- * `beforeLoad` runs in the page before Zam does.
+ * `beforeLoad` runs in the page before Zam does. `engine` is Safari's unless
+ * the check needs something that only another browser can fake.
  */
 export async function onPhone(
     name,
     check,
-    { user = "tester", beforeLoad } = {},
+    { user = "tester", beforeLoad, engine = webkit, launch = {} } = {},
 ) {
-    const browser = await webkit.launch();
+    const browser = await engine.launch(launch);
     const context = await browser.newContext(devices["iPhone 13"]);
     if (beforeLoad) await context.addInitScript(beforeLoad);
     const page = await context.newPage();

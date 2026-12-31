@@ -26,6 +26,7 @@ npm run check:phone -- --reset            # start over with a new server and new
 | `home`     | The setting hides Home next to Direct messages while it is empty, and a room outside the spaces brings it back                                                                    |
 | `compose`  | Custom emoji show in the message box in place of their code. Types, deletes, copies and sends around them                                                                         |
 | `settings` | Opens a room's settings from the chat's menu and from its name, and goes back to the chat. Explore rooms has no server field                                                      |
+| `badge`    | The app icon badge and the notifications go away when Zam comes back, for chats read elsewhere and for group chats. In Chromium, as only that can fake a push                     |
 
 A failed check leaves a screenshot in `~/.cache/zam-phone-checks/checks/out/`.
 
@@ -40,6 +41,6 @@ browsers and Synapse (a few GB) and fills a test server with made-up chats. All 
 
 - It is Safari's engine on Linux, not an iPhone. There is no momentum scrolling and no real
   keyboard, so a pass doesn't prove that it feels right on a phone.
-- Encrypted chats, calls and notifications aren't covered.
+- Encrypted chats and calls aren't covered, nor how an iPhone shows notifications.
 - Some selectors follow Zam's markup and button names. If every check fails right after an update,
   look at `phone.mjs` first.
