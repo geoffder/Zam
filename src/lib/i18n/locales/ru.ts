@@ -577,6 +577,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "customPackSettings.shortcode": "короткий код",
     "customPackSettings.sticker": "Стикер",
     "customPackSettings.remove": "Удалить: {toLowerCase}",
+    "customPackSettings.removeDetail":
+        "В уже отправленных сообщениях оно останется.",
     "customPackSettings.image": "Изображение",
     "customPackSettings.chooseAtLeastOneUsage":
         "Выберите хотя бы одно применение.",

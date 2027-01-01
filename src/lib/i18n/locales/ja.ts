@@ -549,6 +549,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "customPackSettings.shortcode": "ショートコード",
     "customPackSettings.sticker": "ステッカー",
     "customPackSettings.remove": "{toLowerCase} を削除",
+    "customPackSettings.removeDetail":
+        "送信済みのメッセージには引き続き表示されます。",
     "customPackSettings.image": "画像",
     "customPackSettings.chooseAtLeastOneUsage":
         "用途を1つ以上選択してください。",

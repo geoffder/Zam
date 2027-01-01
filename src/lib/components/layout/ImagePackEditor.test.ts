@@ -6,6 +6,7 @@ import type { CustomImagePack } from "$lib/matrix/client";
 const packs = vi.hoisted(() => ({ value: [] as unknown[] }));
 const removeRoomEmoteImage = vi.hoisted(() => vi.fn());
 const renameRoomEmote = vi.hoisted(() => vi.fn());
+const importImagesToUserPack = vi.hoisted(() => vi.fn());
 const showErrorToast = vi.hoisted(() => vi.fn());
 
 vi.mock("$lib/matrix/client", async (importOriginal) => ({
@@ -14,6 +15,7 @@ vi.mock("$lib/matrix/client", async (importOriginal) => ({
     getRoomStateAvatar: () => null,
     removeRoomEmoteImage,
     renameRoomEmote,
+    importImagesToUserPack,
 }));
 vi.mock("$lib/stores/toasts.svelte", async (importOriginal) => ({
     ...(await importOriginal<typeof import("$lib/stores/toasts.svelte")>()),
@@ -58,6 +60,7 @@ beforeEach(() => {
         ({ cancel() {}, finished: Promise.resolve() }) as unknown as Animation;
     removeRoomEmoteImage.mockReset().mockResolvedValue(undefined);
     renameRoomEmote.mockReset().mockResolvedValue(undefined);
+    importImagesToUserPack.mockReset().mockResolvedValue([]);
     showErrorToast.mockReset();
 });
 
@@ -141,6 +144,14 @@ describe("searching a pack", () => {
         type(searchField()!, "zebra");
         expect(shown()).toEqual([]);
         expect(document.body.textContent).toContain("No results");
+    });
+
+    it("leaves what the pack's own buttons do alone", async () => {
+        await render(pack(many("party", "sad")));
+        type(searchField()!, "party");
+        press("Add to mine");
+        await settle();
+        expect(importImagesToUserPack.mock.calls[0][0]).toHaveLength(17);
     });
 
     it("isn't offered for a handful of images", async () => {
@@ -232,6 +243,24 @@ describe("renaming an image", () => {
         expect(renameRoomEmote).not.toHaveBeenCalled();
         expect(showErrorToast).toHaveBeenCalledOnce();
         expect(nameField()).not.toBeNull();
+    });
+
+    it("refuses a taken name that the search hides", async () => {
+        await render(pack(many("party", "sad")));
+        type(searchField()!, "party");
+        await rename("party", "sad");
+        expect(renameRoomEmote).not.toHaveBeenCalled();
+        expect(showErrorToast).toHaveBeenCalledOnce();
+    });
+
+    it("keeps the image in view until the next search", async () => {
+        await render(pack(many("party", "sad")));
+        type(searchField()!, "party");
+        await rename("party", "fiesta");
+        expect(shown()).toEqual([":fiesta:"]);
+
+        type(searchField()!, "part");
+        expect(shown()).toEqual([]);
     });
 
     it("puts the old name back when saving fails", async () => {

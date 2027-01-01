@@ -587,6 +587,8 @@ export const en = {
     "customPackSettings.shortcode": "shortcode",
     "customPackSettings.sticker": "Sticker",
     "customPackSettings.remove": "Remove {toLowerCase}",
+    "customPackSettings.removeDetail":
+        "Messages it was already sent in still show it.",
     "customPackSettings.image": "Image",
     "customPackSettings.chooseAtLeastOneUsage": "Choose at least one usage.",
     "customPackSettings.failedToRemove": "Failed to remove {singular}",

@@ -585,6 +585,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "customPackSettings.shortcode": "Kürzel",
     "customPackSettings.sticker": "Sticker",
     "customPackSettings.remove": "Entfernen: {toLowerCase}",
+    "customPackSettings.removeDetail":
+        "In bereits gesendeten Nachrichten wird es weiterhin angezeigt.",
     "customPackSettings.image": "Bild",
     "customPackSettings.chooseAtLeastOneUsage":
         "Wähle mindestens eine Verwendung.",

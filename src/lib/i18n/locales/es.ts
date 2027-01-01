@@ -578,6 +578,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "customPackSettings.shortcode": "código corto",
     "customPackSettings.sticker": "Sticker",
     "customPackSettings.remove": "Quitar {toLowerCase}",
+    "customPackSettings.removeDetail":
+        "Los mensajes en los que ya se envió seguirán mostrándolo.",
     "customPackSettings.image": "Imagen",
     "customPackSettings.chooseAtLeastOneUsage": "Elige al menos un uso.",
     "customPackSettings.failedToRemove": "No se pudo quitar {singular}",

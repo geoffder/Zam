@@ -32,6 +32,7 @@
         sortEmotePacks,
     } from "$lib/utils/imagePacks";
     import { normalizeImageShortcodeName } from "$lib/utils/packRename";
+    import { PACK_SEARCH_FROM, packNameMatcher } from "$lib/utils/packSearch";
     import { showErrorToast } from "$lib/stores/toasts.svelte";
     import PackHeader from "$lib/components/ui/PackHeader.svelte";
     import PackImageRow from "$lib/components/ui/PackImageRow.svelte";
@@ -291,22 +292,34 @@
     } | null>(null);
 
     // The search field, once there are enough images to look through.
-    const SEARCH_FROM = 12;
     let query = $state("");
     const searchable = $derived(
-        emotePacks.reduce((n, pack) => n + pack.images.length, 0) > SEARCH_FROM,
+        emotePacks.reduce((n, pack) => n + pack.images.length, 0) >
+            PACK_SEARCH_FROM,
     );
+    // Images renamed during this search stay in view, or they would seem gone
+    // when the new name doesn't match.
+    let renamedKeys = $state<string[]>([]);
+    $effect(() => {
+        void query;
+        renamedKeys = [];
+    });
+    // The images to show, next to their whole pack: what is done with a pack
+    // must not depend on the search.
     const shownPacks = $derived.by(() => {
-        const q = normalizeImageShortcodeName(query).toLowerCase();
-        if (!searchable || !q) return emotePacks;
+        if (!searchable || !query.trim())
+            return emotePacks.map((pack) => ({ pack, images: pack.images }));
+        const matches = packNameMatcher(query);
         return emotePacks
             .map((pack) => ({
-                ...pack,
-                images: pack.images.filter((item) =>
-                    item.shortcode.toLowerCase().includes(q),
+                pack,
+                images: pack.images.filter(
+                    (item) =>
+                        matches(item.shortcode) ||
+                        renamedKeys.includes(renameKey(pack, item.shortcode)),
                 ),
             }))
-            .filter((pack) => pack.images.length > 0);
+            .filter(({ images }) => images.length > 0);
     });
 
     async function doRemoveEmote(pack: CustomImagePack, shortcode: string) {
@@ -439,8 +452,8 @@
         }
     }
 
-    function renameKey(pack: CustomImagePack, item: CustomPackImage): string {
-        return `${pack.id}:${item.shortcode}`;
+    function renameKey(pack: CustomImagePack, shortcode: string): string {
+        return `${pack.id}:${shortcode}`;
     }
 
     /** Rename an emoji or sticker. The new name shows at once; a failure puts
@@ -468,6 +481,7 @@
         const stateKey = packKey(pack);
         const before = emotePacks;
         emoteActionPending = `${stateKey}:${item.shortcode}:rename`;
+        renamedKeys.push(renameKey(pack, next));
         emotePacks = sortEmotePacks(
             emotePacks.map((p) =>
                 !p.inherited &&
@@ -617,7 +631,7 @@
     {/if}
 
     <div class="space-y-4">
-        {#each shownPacks as pack (pack.id)}
+        {#each shownPacks as { pack, images } (pack.id)}
             <div>
                 <PackHeader
                     name={pack.name}
@@ -740,11 +754,11 @@
                         </div>
                     </div>
                 {/if}
-                {#each pack.images as item (pack.id + ":" + item.shortcode)}
+                {#each images as item (pack.id + ":" + item.shortcode)}
                     <PackImageRow
                         image={item}
                         renaming={canEditPack(pack) &&
-                            renamingKey === renameKey(pack, item)}
+                            renamingKey === renameKey(pack, item.shortcode)}
                         busy={emoteActionPending !== null}
                         onRename={(name) => saveRename(pack, item, name)}
                         onCancelRename={() => (renamingKey = null)}
@@ -819,7 +833,10 @@
                         {#if canEditPack(pack)}
                             <button
                                 onclick={() => {
-                                    renamingKey = renameKey(pack, item);
+                                    renamingKey = renameKey(
+                                        pack,
+                                        item.shortcode,
+                                    );
                                 }}
                                 disabled={emoteActionPending !== null}
                                 class="px-2 py-1 rounded text-xs text-zam-textMuted hover:text-zam-textPrimary hover:bg-hover disabled:opacity-50"
