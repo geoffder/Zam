@@ -383,6 +383,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callParticipantMenu.userVolume": "Гучність користувача",
     "callParticipantMenu.soundboardVolume": "Гучність саундборду",
     "callParticipantMenu.shareVolume": "Гучність показу",
+    "callParticipantMenu.suppressNoise":
+        "Приглушувати фоновий шум співрозмовника",
+    "callParticipantMenu.noiseAlreadyFiltered":
+        "Не потрібно: застосунок співрозмовника вже це робить",
     "callParticipantMenu.hideVideo": "Сховати відео",
     "callParticipantMenu.muteShare": "Вимкнути звук демонстрації екрана",
     "callParticipantMenu.kicking": "Виключення…",
@@ -1299,6 +1303,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Не вдалося вимкнути шифрування вибраних GIF. Нічого не змінено.",
     "gifPicker.searchFavourites": "Пошук у вибраному…",
     "gifPicker.searchKlipy": "Пошук у KLIPY…",
+    "gifPicker.searchTenor": "Пошук у Tenor…",
     "gifPicker.searchFavourites2": "Пошук у вибраному",
     "gifPicker.searchGifs": "Пошук GIF",
     "gifPicker.gifResults": "Результати GIF",
@@ -1314,6 +1319,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "gifPicker.gifResult": "Результат GIF {value}",
     "gifPicker.favourite": "Додати до вибраного",
     "gifPicker.poweredByKlipy": "Працює на KLIPY",
+    "gifPicker.searchGifsOn": "Шукати GIF на",
+    "gifPicker.poweredByTenor": "Працює на Tenor",
 
     // src/lib/components/layout/ImagePackEditor.svelte
     "imagePackEditor.addImage": "Додати зображення",
@@ -1468,6 +1475,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Завантаження звертається до сайту, на якому це розміщено, і розкриває вашу IP-адресу",
     "linkPreview.loadPreviewMedia": "Завантажити медіа для перегляду",
     "linkPreview.playVideo": "Відтворити відео",
+    "linkPreview.showPostFrom": "Показати допис із {site}",
     "linkPreview.replyingTo": "У відповідь",
     "linkPreview.showMore": "Показати більше",
     "linkPreview.showLess": "Згорнути",
@@ -2497,6 +2505,14 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginsSettings.thirdPartyReposRunFullTrust":
         "Репозиторії третіх сторін виконують код з повною довірою та повним доступом до вашого облікового запису й повідомлень. Додавайте лише ті репозиторії, яким довіряєте.",
     "pluginsSettings.ownerRepoOrGithubUrl": "owner/repo або URL GitHub",
+    "pluginsSettings.repoHost": "Хостинг репозиторію",
+    "pluginsSettings.repoHostGithub": "GitHub",
+    "pluginsSettings.repoHostCustom": "Інший",
+    "pluginsSettings.customRepoUrl": "https://git.example.com/owner/repo",
+    "pluginsSettings.customRepoHint":
+        "Репозиторій на сервері Forgejo або Gitea. Сервер має дозволяти міждоменні запити (CORS).",
+    "pluginsSettings.customRepoUnreachable":
+        "Не вдалося з'єднатися з {host}. Перевірте, що він доступний і дозволяє міждоменні запити (CORS).",
     "pluginsSettings.addRepo": "Додати репозиторій",
     "pluginsSettings.syncPlugins": "Синхронізація плагінів",
     "pluginsSettings.disableAllPlugins": "Вимкнути всі плагіни",
@@ -4296,6 +4312,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "Цей домашній сервер не підтримує sliding sync, тому натомість використовується класична синхронізація.",
     "client.notLoggedIn": "Вхід не виконано",
+    "client.creatorsNotInvited":
+        "Кімнату створено, але цих людей не вдалося запросити: {users}",
     "client.creatorsNeedRoomV12":
         "Додаткові творці потребують кімнати версії 12 або новішої, а цей сервер її не пропонує.",
     "client.oauthProviderChanged":
@@ -4565,6 +4583,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "repo.repoCannotBeEmpty": "Репозиторій не може бути порожнім",
     "repo.invalidRepoMustMatchAZa":
         "Недійсний репозиторій: має відповідати [A-Za-z0-9][A-Za-z0-9._-]*",
+    "repo.customRepoNeedsHttps":
+        "Репозиторії поза GitHub мають використовувати https://",
+    "repo.invalidRepoHost": "Неправильна адреса сервера",
 
     // src/lib/plugins/repoList.ts
     "repoList.enterARepoOwnerRepoOr":
@@ -4572,6 +4593,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "repoList.thatIsTheOfficialRepoAlready":
         "Це офіційний репозиторій (уже включений).",
     "repoList.thatRepoIsAlreadyAdded": "Цей репозиторій уже додано.",
+    "repoList.enterACustomRepoUrl":
+        "Введіть адресу репозиторію, наприклад https://git.example.com/owner/repo.",
+    "repoList.notAGithubRepo":
+        "Це не репозиторій GitHub. Для інших серверів виберіть «Інший».",
 
     // src/lib/stores/gifSearch.svelte.ts
     "gifSearch.couldNotLoadGifsTryAgain":

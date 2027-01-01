@@ -1,5 +1,6 @@
 <script lang="ts">
     import Select from "$lib/components/ui/Select.svelte";
+    import OptionSelector from "$lib/components/ui/OptionSelector.svelte";
     import SettingRow from "$lib/components/settings/SettingRow.svelte";
     import { t } from "$lib/i18n";
     import { onMount } from "svelte";
@@ -35,6 +36,7 @@
         mergeRepoList,
         canAddRepo,
         sortInstalledPlugins,
+        type RepoHostKind,
     } from "$lib/plugins/repoList";
     import {
         normalizeRepoRef,
@@ -411,15 +413,23 @@
         }
     }
 
-    // Repos add
+    // Repos add: on GitHub (owner/repo or a GitHub URL), or a custom
+    // Forgejo or Gitea server (its https URL).
     let repoInput = $state("");
     let repoError = $state("");
+    let repoHostKind = $state<RepoHostKind>("github");
+
+    function setRepoHostKind(kind: RepoHostKind) {
+        repoHostKind = kind;
+        repoError = "";
+    }
 
     function submitAddRepo() {
         const res = canAddRepo(
             pluginRepos.refs,
             repoInput,
             import.meta.env.DEV,
+            repoHostKind,
         );
         if (!res.ok) {
             repoError = res.reason ?? t("pluginsSettings.cannotAddThisRepo");
@@ -594,11 +604,13 @@
         })();
     });
 
-    /** `owner/repo` for the installed row; the raw ref if it doesn't parse. */
+    /** `owner/repo` for the installed row, after the server when it isn't
+     *  GitHub; the raw ref if it doesn't parse. */
     function repoLabel(ref: string): string {
         try {
             const r = normalizeRepoRef(ref);
-            return `${r.owner}/${r.repo}`;
+            const ownerRepo = `${r.owner}/${r.repo}`;
+            return r.host ? `${r.host}/${ownerRepo}` : ownerRepo;
         } catch {
             return ref;
         }
@@ -1277,7 +1289,12 @@
                                         <div
                                             class="setting-row items-start py-2.5"
                                         >
-                                            <div class="flex-1 min-w-0">
+                                            <!-- A column as tall as the row, so the
+                                                 swatches can stay at its bottom
+                                                 (theme-swatches in app.css). -->
+                                            <div
+                                                class="flex-1 min-w-0 self-stretch flex flex-col"
+                                            >
                                                 <p
                                                     class="text-sm font-medium text-zam-textPrimary"
                                                 >
@@ -1294,7 +1311,7 @@
                                                     {theme.description}
                                                 </p>
                                                 <div
-                                                    class="flex gap-1 mt-1.5"
+                                                    class="theme-swatches flex gap-1 pt-1.5"
                                                     aria-hidden="true"
                                                 >
                                                     {#each [palette.accent, palette.background, palette.backgroundSecondary, palette.textPrimary] as swatch, i (i)}
@@ -1508,12 +1525,40 @@
                 <p class="text-xs text-zam-textMuted">
                     {t("pluginsSettings.thirdPartyReposRunFullTrust")}
                 </p>
+                <OptionSelector
+                    value={repoHostKind}
+                    options={[
+                        {
+                            value: "github",
+                            label: t("pluginsSettings.repoHostGithub"),
+                        },
+                        {
+                            value: "custom",
+                            label: t("pluginsSettings.repoHostCustom"),
+                        },
+                    ]}
+                    onChange={setRepoHostKind}
+                    ariaLabel={t("pluginsSettings.repoHost")}
+                />
+                {#if repoHostKind === "custom"}
+                    <p class="text-xs text-zam-textMuted">
+                        {t("pluginsSettings.customRepoHint")}
+                    </p>
+                {/if}
                 <div class="flex gap-2">
                     <input
                         enterkeyhint="done"
-                        type="text"
+                        type={repoHostKind === "custom" ? "url" : "text"}
+                        autocapitalize="off"
+                        autocomplete="off"
+                        spellcheck="false"
                         bind:value={repoInput}
-                        placeholder={t("pluginsSettings.ownerRepoOrGithubUrl")}
+                        placeholder={repoHostKind === "custom"
+                            ? t("pluginsSettings.customRepoUrl")
+                            : t("pluginsSettings.ownerRepoOrGithubUrl")}
+                        aria-label={repoHostKind === "custom"
+                            ? t("pluginsSettings.customRepoUrl")
+                            : t("pluginsSettings.ownerRepoOrGithubUrl")}
                         class="field flex-1"
                         onkeydown={(e) => {
                             if (e.key === "Enter") submitAddRepo();

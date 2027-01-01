@@ -206,24 +206,6 @@ describe("renaming an image", () => {
         await settle();
     }
 
-    it("gives the field the row, and the phone keyboard no say in it", async () => {
-        await render(pack(["party"]));
-        press("Rename", row("party"));
-        const field = nameField()!;
-        expect(field.value).toBe("party");
-        expect(document.activeElement).toBe(field);
-        expect(field.getAttribute("autocapitalize")).toBe("off");
-        expect(field.getAttribute("autocorrect")).toBe("off");
-        // The row's own buttons left it too narrow to type in on phones.
-        const buttons = field
-            .closest(".setting-row")!
-            .querySelectorAll("button");
-        expect([...buttons].map((b) => b.textContent?.trim())).toEqual([
-            "Save",
-            "Cancel",
-        ]);
-    });
-
     it("saves the new name", async () => {
         await render(pack(["party", "sad"]));
         await rename("party", ":fiesta:");

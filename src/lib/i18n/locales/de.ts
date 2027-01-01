@@ -387,6 +387,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callParticipantMenu.mention": "Erwähnen",
     "callParticipantMenu.userVolume": "Benutzerlautstärke",
     "callParticipantMenu.soundboardVolume": "Soundboard-Lautstärke",
+    "callParticipantMenu.suppressNoise": "Hintergrundgeräusche unterdrücken",
+    "callParticipantMenu.noiseAlreadyFiltered":
+        "Nicht nötig: Die App der Person macht das bereits",
     "callParticipantMenu.hideVideo": "Video ausblenden",
     "callParticipantMenu.kicking": "Wird entfernt…",
     "callParticipantMenu.confirmKick": "{name} wirklich entfernen?",
@@ -1183,6 +1186,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Die Verschlüsselung der Favoriten-GIFs konnte nicht ausgeschaltet werden. Es wurde nichts geändert.",
     "gifPicker.searchFavourites": "Favoriten durchsuchen…",
     "gifPicker.searchKlipy": "KLIPY durchsuchen…",
+    "gifPicker.searchTenor": "Tenor durchsuchen…",
     "gifPicker.searchFavourites2": "Favoriten durchsuchen",
     "gifPicker.searchGifs": "GIFs suchen",
     "gifPicker.gifResults": "GIF-Ergebnisse",
@@ -1199,6 +1203,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "gifPicker.gifResult": "GIF-Ergebnis {value}",
     "gifPicker.favourite": "Favorit",
     "gifPicker.poweredByKlipy": "Bereitgestellt von KLIPY",
+    "gifPicker.searchGifsOn": "GIFs suchen auf",
+    "gifPicker.poweredByTenor": "Bereitgestellt von Tenor",
 
     // src/lib/components/layout/ImagePackEditor.svelte
     "imagePackEditor.addImage": "Bild hinzufügen",
@@ -1310,6 +1316,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Beim Laden wird die hostende Website kontaktiert, die dadurch deine IP-Adresse erfährt",
     "linkPreview.loadPreviewMedia": "Vorschaumedien laden",
     "linkPreview.playVideo": "Video abspielen",
+    "linkPreview.showPostFrom": "Beitrag von {site} anzeigen",
     "linkPreview.replyingTo": "Antwort an",
     "linkPreview.showMore": "Mehr anzeigen",
     "linkPreview.showLess": "Weniger anzeigen",
@@ -2351,6 +2358,14 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginsSettings.thirdPartyReposRunFullTrust":
         "Repos von Drittanbietern führen Code mit vollem Vertrauen und vollem Zugriff auf dein Konto und deine Nachrichten aus. Füge nur Repos hinzu, denen du vertraust.",
     "pluginsSettings.ownerRepoOrGithubUrl": "besitzer/repo oder GitHub-URL",
+    "pluginsSettings.repoHost": "Repo-Server",
+    "pluginsSettings.repoHostGithub": "GitHub",
+    "pluginsSettings.repoHostCustom": "Eigener",
+    "pluginsSettings.customRepoUrl": "https://git.example.com/besitzer/repo",
+    "pluginsSettings.customRepoHint":
+        "Ein Repo auf einem Forgejo- oder Gitea-Server. Der Server muss ursprungsübergreifende Anfragen (CORS) erlauben.",
+    "pluginsSettings.customRepoUnreachable":
+        "{host} ist nicht erreichbar. Prüfe, ob der Server online ist und ursprungsübergreifende Anfragen (CORS) erlaubt.",
     "pluginsSettings.addRepo": "Repo hinzufügen",
     "pluginsSettings.syncPlugins": "Plugins synchronisieren",
     "pluginsSettings.disableAllPlugins": "Alle Plugins deaktivieren",
@@ -4312,6 +4327,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "Dieser Heimserver unterstützt kein Sliding Sync, daher wird stattdessen die klassische Synchronisierung verwendet.",
     "client.notLoggedIn": "Nicht angemeldet",
+    "client.creatorsNotInvited":
+        "Der Raum wurde erstellt, aber diese Personen konnten nicht eingeladen werden: {users}",
     "client.creatorsNeedRoomV12":
         "Zusätzliche Ersteller erfordern Raumversion 12 oder neuer, und dieser Server bietet sie nicht an.",
     "client.oauthProviderChanged":
@@ -4585,6 +4602,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "repo.repoCannotBeEmpty": "Das Repo darf nicht leer sein",
     "repo.invalidRepoMustMatchAZa":
         "Ungültiges Repo: muss [A-Za-z0-9][A-Za-z0-9._-]* entsprechen",
+    "repo.customRepoNeedsHttps":
+        "Repos außerhalb von GitHub müssen https:// verwenden",
+    "repo.invalidRepoHost": "Ungültige Serveradresse",
 
     // src/lib/plugins/repoList.ts
     "repoList.enterARepoOwnerRepoOr":
@@ -4592,6 +4612,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "repoList.thatIsTheOfficialRepoAlready":
         "Das ist das offizielle Repo (bereits enthalten).",
     "repoList.thatRepoIsAlreadyAdded": "Dieses Repo ist bereits hinzugefügt.",
+    "repoList.enterACustomRepoUrl":
+        "Gib die Adresse des Repos ein, z. B. https://git.example.com/besitzer/repo.",
+    "repoList.notAGithubRepo":
+        "Das ist kein GitHub-Repo. Wähle „Eigener“ für andere Server.",
 
     // src/lib/stores/gifSearch.svelte.ts
     "gifSearch.couldNotLoadGifsTryAgain":

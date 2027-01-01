@@ -47,6 +47,7 @@ export function blocksFrom(
     reported: readonly (readonly number[])[],
     insets: Insets,
     vw: number,
+    vh = Infinity,
 ): Box[] {
     const boxes = reported
         .filter((r) => r.length === 4 && r.every(Number.isFinite))
@@ -80,12 +81,21 @@ export function blocksFrom(
         const inStrip = boxes.filter(
             (b) => b.left < strip.right && b.right > strip.left,
         );
-        const status = inStrip.some((b) => b.right - b.left >= inset * 0.8);
+        // A block low on that side (the camera of a closed iPhone Duo held
+        // sideways, in the bottom corner) takes the strip only beside itself:
+        // reaching up from it to the top would push in every line on the way.
+        const isLow = (b: Box) => b.top + b.bottom > vh;
+        const low = inStrip.filter(isLow);
+        for (const b of low)
+            boxes.push({ ...strip, top: b.top, bottom: b.bottom });
+        const high = inStrip.filter((b) => !isLow(b));
+        if (low.length > 0 && high.length === 0) continue;
+        const status = high.some((b) => b.right - b.left >= inset * 0.8);
         boxes.push({
             ...strip,
             top: 0,
             bottom: status
-                ? Math.max(...inStrip.map((b) => b.bottom))
+                ? Math.max(...high.map((b) => b.bottom))
                 : SIDE_BLOCK_H,
         });
     }
@@ -257,6 +267,7 @@ export function startEdgeToEdge(): void {
             w.__zamOcclusions ?? [],
             insets,
             window.innerWidth,
+            window.innerHeight,
         );
         for (const el of applied.keys())
             if (!el.isConnected) applied.delete(el);
@@ -331,6 +342,76 @@ const clips = (el: Element) => {
     return o === "hidden" || o === "clip";
 };
 
+/** Space kept between a revealed field and the keyboard, in CSS pixels. */
+const REVEAL_MARGIN = 12;
+
+/**
+ * How far to scroll a box so that `field` shows within `view` (both in
+ * viewport coordinates): positive scrolls down, negative up, 0 when it
+ * already shows. A field taller than the view keeps its top in sight.
+ */
+export function revealScroll(
+    field: { top: number; bottom: number },
+    view: { top: number; bottom: number },
+    margin = REVEAL_MARGIN,
+): number {
+    const top = view.top + margin;
+    const bottom = view.bottom - margin;
+    if (field.top < top) return field.top - top;
+    if (field.bottom > bottom)
+        return Math.min(field.bottom - bottom, field.top - top);
+    return 0;
+}
+
+const scrolls = (el: Element) => {
+    const o = getComputedStyle(el).overflowY;
+    return (
+        (o === "auto" || o === "scroll") && el.scrollHeight > el.clientHeight
+    );
+};
+
+/**
+ * Scroll the focused field's list so it shows above the keyboard. With the
+ * app resized to what the keyboard leaves (and the page pinned at the top),
+ * iOS doesn't do this itself, so a field low on a page stayed under the
+ * keyboard. Only real scroll boxes move: the page and clipping boxes are
+ * pinned by keepBarsInView.
+ */
+function revealFocused(): void {
+    const field = document.activeElement;
+    if (
+        !(field instanceof HTMLElement) ||
+        !(
+            field instanceof HTMLInputElement ||
+            field instanceof HTMLTextAreaElement ||
+            field.isContentEditable
+        )
+    )
+        return;
+    let box = field.parentElement;
+    while (box && box !== document.body && !scrolls(box))
+        box = box.parentElement;
+    if (!box || box === document.body) return;
+    const r = box.getBoundingClientRect();
+    const k = (window as unknown as { __zamKeyboard?: { top: number } | null })
+        .__zamKeyboard;
+    const floor = k ? k.top : (window.visualViewport?.height ?? r.bottom);
+    const by = revealScroll(field.getBoundingClientRect(), {
+        top: Math.max(r.top, 0),
+        bottom: Math.min(r.bottom, floor),
+    });
+    if (by !== 0) box.scrollTop += by;
+}
+
+// After the resize has been laid out; and once more when the keyboard has
+// finished rising, as WebKit can settle the layout late.
+let revealTimer: ReturnType<typeof setTimeout> | undefined;
+function revealFocusedSoon(): void {
+    requestAnimationFrame(revealFocused);
+    clearTimeout(revealTimer);
+    revealTimer = setTimeout(revealFocused, 300);
+}
+
 /**
  * Focusing a field or jumping to a message can scroll boxes that only clip
  * their content, or the page itself, and nobody can scroll those back: the
@@ -378,6 +459,11 @@ export function keepBarsInView(onChange: () => void): void {
             : vv.scale === 1 && window.innerHeight - vv.height > 120;
         const left = native ? native.top : vv.height;
         document.documentElement.toggleAttribute("data-keyboard", open);
+        // For overlays outside the app (full-screen settings, see app.css).
+        document.documentElement.style.setProperty(
+            "--keyboard-top",
+            open ? `${left}px` : null,
+        );
         if (app) {
             app.style.height = open ? `${left}px` : "";
             app.style.bottom = open ? "auto" : "0px";
@@ -388,9 +474,15 @@ export function keepBarsInView(onChange: () => void): void {
         }
         window.scrollTo(0, 0);
         onChange();
+        if (open) revealFocusedSoon();
     };
     vv.addEventListener("resize", fit);
     window.addEventListener("zam-keyboard", fit);
+    // A field tapped while the keyboard is already up gets no new report.
+    document.addEventListener("focusin", () => {
+        if (document.documentElement.hasAttribute("data-keyboard"))
+            revealFocusedSoon();
+    });
     vv.addEventListener("scroll", () => {
         if (vv.scale === 1 && vv.offsetTop > 0) window.scrollTo(0, 0);
     });

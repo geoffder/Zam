@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { renderPlainTextWithTwemoji } from "$lib/utils/twemojiText";
     import MenuAttentionDot from "$lib/components/layout/MenuAttentionDot.svelte";
     import { hiddenSenderText } from "$lib/stores/softIgnore.svelte";
     import { untrack } from "svelte";
@@ -374,6 +375,7 @@
             searchedQuery = parsed;
         }
         let local: Promise<void>;
+        const asksPeer = !hasLocalIndex && encryptedIds.length > 0;
         if (hasLocalIndex) {
             local = (
                 encryptedIds.length === 1
@@ -420,7 +422,7 @@
                 },
                 (e) => console.warn("Local search failed", e),
             );
-        } else if (encryptedIds.length > 0) {
+        } else if (asksPeer) {
             peerStatus = "searching";
             local = searchPeerIndex(encryptedIds, query, {
                 signal: abort.signal,
@@ -465,7 +467,9 @@
                 buildServerSearchFilter(serverScope, parsed),
             ),
         );
-        await local;
+        // Another device can take long to answer. Its results are added when they
+        // come, unless they are all there will be.
+        if (!asksPeer || outcome.status === "error") await local;
         // Superseded by a room switch or a newer request — the run that
         // replaced us owns `searching`, `results` and `error` now.
         if (outcome.status === "stale") return;
@@ -888,10 +892,12 @@
                     name: spaceName,
                 })}
             >
-                {t("messageSearchPanel.thisSpaceTitle", { name: spaceName })}
+                {@html renderPlainTextWithTwemoji(
+                    t("messageSearchPanel.thisSpaceTitle", { name: spaceName }),
+                )}
             </p>
         {/if}
-        {#if searching && rows.length === 0}
+        {#if (searching || (peerStatus === "searching" && !error)) && rows.length === 0}
             <div class="flex flex-col items-center gap-2 mt-8 px-4">
                 <div
                     class="w-5 h-5 border-2 border-zam-accent border-t-transparent rounded-full animate-spin"
@@ -950,7 +956,11 @@
             <p class="text-xs text-zam-textMuted px-4 mt-2">
                 {t("messageSearchPanel.resultCount", { count: resultCount })}
             </p>
-            {#if peerStatus === "responded"}
+            {#if peerStatus === "searching"}
+                <p class="text-xs text-zam-textMuted px-4 mt-0.5">
+                    {t("messageSearchPanel.searchingOtherDevice")}
+                </p>
+            {:else if peerStatus === "responded"}
                 <p class="text-xs text-zam-textMuted px-4 mt-0.5">
                     {usedLocal && isEventIndexActive()
                         ? t("messageSearchPanel.includesOtherDevice")
@@ -998,7 +1008,7 @@
                             />
                             <span
                                 class="text-xs font-semibold text-zam-textPrimary truncate"
-                                >{name}</span
+                                >{@html renderPlainTextWithTwemoji(name)}</span
                             >
                             <span
                                 class="text-xs text-zam-textMuted ms-auto flex-shrink-0"
@@ -1009,7 +1019,9 @@
                             <div
                                 class="text-[11px] text-zam-textMuted truncate mb-0.5"
                             >
-                                #{getRoomDisplayName(eventRoom)}
+                                #{@html renderPlainTextWithTwemoji(
+                                    getRoomDisplayName(eventRoom),
+                                )}
                             </div>
                         {/if}
                         <p

@@ -105,6 +105,7 @@ import {
     setSlidingSyncEnabled,
 } from "$lib/matrix/slidingSyncPref";
 import { accountFetch } from "$lib/accountFetch";
+import { createNativeApiFetch } from "$lib/matrix/nativeApiFetch";
 import { discoverOAuthMetadata, type PendingOAuth } from "$lib/matrix/oauth";
 import type { OAuthSessionInfo, StoredAccount } from "$lib/utils/accounts";
 import { plainExpiresAt, plainOauth } from "$lib/utils/swAuthMessage";
@@ -126,6 +127,7 @@ import {
     type JoinRoomPreview,
 } from "$lib/utils/joinProgress";
 import { ANCHOR_WINDOW_TTL_MS } from "$lib/utils/roomPrefetch";
+import { targetThenRest } from "$lib/utils/jumpHold";
 import {
     BUSY_PRESENCE_FEATURE,
     BUSY_PRESENCE_VALUES,
@@ -409,6 +411,8 @@ import {
     withMessageRelation,
     threadRootForQuickReply,
 } from "$lib/utils/threadContent";
+import { originalRelation } from "$lib/utils/eventRelation";
+import { guardMemberClears } from "./memberClearGuard";
 import {
     belongsToMainTimeline,
     summarizeThread,
@@ -920,14 +924,14 @@ function handleTokenRefresh(
 
 /**
  * Dev only: a fetch that waits `localStorage["zam:devLatencyMs"]` ms before
- * each request, to measure startup under WAN latency. Undefined in production
- * builds (the body is dropped by the DEV guard).
+ * each request, to measure startup under WAN latency. `send` itself in
+ * production builds (the body is dropped by the DEV guard).
  */
 /** Identifies the client whose requests feed the usage-limit store. */
 let usageLimitOwner: object | null = null;
 
-function devLatencyFetch(): typeof fetch | undefined {
-    if (!import.meta.env.DEV) return undefined;
+function devLatencyFetch(send: typeof fetch): typeof fetch {
+    if (!import.meta.env.DEV) return send;
     return (input, init) => {
         let ms = 0;
         try {
@@ -935,7 +939,7 @@ function devLatencyFetch(): typeof fetch | undefined {
         } catch {
             // No storage: no injected latency.
         }
-        if (!(ms > 0)) return fetch(input, init);
+        if (!(ms > 0)) return send(input, init);
         // Waits on a MessageChannel loop, not setTimeout: a page the browser
         // treats as backgrounded during boot aligns timers to 1 s, which
         // turned a 200 ms delay into about 1 s and skewed the measurement.
@@ -947,7 +951,7 @@ function devLatencyFetch(): typeof fetch | undefined {
                     ? resolve()
                     : ch.port2.postMessage(0);
             ch.port2.postMessage(0);
-        }).then(() => fetch(input, init));
+        }).then(() => send(input, init));
     };
 }
 
@@ -1039,6 +1043,7 @@ async function createAuthenticatedClient(opts: {
               dbName: getSyncDbName(opts.userId, opts.deviceId),
           })
         : null;
+    if (store) guardMemberClears(store);
 
     // Offer SAS (emoji) AND QR verification. Set at createClient time so the
     // crypto layer advertises them from the first key upload (Layer 1).
@@ -1057,7 +1062,6 @@ async function createAuthenticatedClient(opts: {
         latestTokens.delete(opts.userId);
         delete clientOpts.refreshToken;
     }
-    const devFetch = devLatencyFetch();
     // Every request goes through the usage-limit watch (UsageLimitBanner);
     // a request still in flight from a client replaced since reports nothing.
     resetUsageLimits();
@@ -1066,7 +1070,13 @@ async function createAuthenticatedClient(opts: {
     // Sync is sent at high priority (requestLanes.ts) so media never queues it.
     const watchedFetch = limitWatchingFetch(
         withSyncPriorityFetch(
-            devFetch ?? ((input, init) => fetch(input, init)),
+            devLatencyFetch(
+                createNativeApiFetch(
+                    window.desktop?.pluginFetch,
+                    (input, init) => fetch(input, init),
+                    location.origin,
+                ),
+            ),
         ),
         (signal, url) => {
             if (usageLimitOwner === limitOwner) reportUsageLimit(signal, url);
@@ -2608,7 +2618,7 @@ function discardRowlessFailedEchoes(room: Room): void {
             ev.status !== EventStatus.NOT_SENT ||
             isRenderableTimelineEvent(ev) ||
             !belongsToMainTimeline({
-                relatesTo: ev.getOriginalContent()?.["m.relates_to"],
+                relatesTo: originalRelation(ev),
                 eventId: ev.getId() ?? "",
             })
         )
@@ -4370,7 +4380,7 @@ function isRenderableTimelineEvent(e: MatrixEvent): boolean {
     // content so an edited reply is still recognised as a thread reply.
     if (
         !belongsToMainTimeline({
-            relatesTo: e.getOriginalContent()?.["m.relates_to"],
+            relatesTo: originalRelation(e),
             eventId: e.getId() ?? "",
         })
     )
@@ -4667,7 +4677,7 @@ export function getLatestTimelineEvent(room: Room): MatrixEvent | undefined {
 // MessageItem are unaffected.
 
 function eventThreadRoot(event: MatrixEvent): string | null {
-    const rel = event.getOriginalContent()?.["m.relates_to"];
+    const rel = originalRelation(event);
     return rel?.rel_type === "m.thread" ? (rel.event_id ?? null) : null;
 }
 
@@ -4684,7 +4694,7 @@ export function getThreadMessages(
         isThreadReplyContent({
             type: e.getType(),
             isRedacted: e.isRedacted(),
-            relatesTo: e.getOriginalContent()?.["m.relates_to"],
+            relatesTo: originalRelation(e),
             rootEventId,
         });
     // SDK-native: the per-thread timeline. Thread.events includes the root as
@@ -5971,10 +5981,9 @@ export async function sendFormattedMessage(
  * Send a fully-built message content object for the offline outbox
  * (stores/outbox). 2-arg sendMessage form ONLY (the 3-arg overload treats a
  * $-prefixed string as a thread id — CLAUDE.md landmine). On failure the SDK
- * has synthesized a NOT_SENT local echo; snapshot pending echoes before the
- * send so we cancel ONLY the echo our own send created — never a concurrent
- * file/thread/direct send's failed echo (which would make that other message
- * silently vanish).
+ * has synthesized a NOT_SENT local echo; cancel ONLY the one with our own
+ * transaction id — never a concurrent file/thread/direct send's failed echo
+ * (which would make that other message silently vanish).
  */
 export async function sendOutboxMessage(
     roomId: string,
@@ -5982,31 +5991,49 @@ export async function sendOutboxMessage(
     // Live sends from the notification quick reply pass the "Hide edit
     // history" setting; the offline queue never does.
     hideHistory = false,
+    // The outbox passes the same id on every retry, also after a restart, so
+    // a send that reached the server without us hearing of it is not repeated.
+    txnId?: string,
 ): Promise<string> {
     if (!matrixClient) throw new Error(t("client.notLoggedIn"));
     const client = matrixClient;
-    const room = client.getRoom(roomId);
-    // Snapshot the echoes that already exist so that, on failure, we cancel
-    // ONLY the NOT_SENT echo our own send just created — never a concurrent
-    // file/thread/direct send's failed echo (which would make that other
-    // message silently vanish).
-    const before = new Set(
-        (room?.getPendingEvents() ?? []).map((e) => e.getId()),
-    );
+    if (txnId) {
+        // An earlier try may have arrived through sync already. Sending again
+        // would leave a local echo that nothing resolves.
+        const room = client.getRoom(roomId);
+        const delivered = room
+            ? liveChainEvents(room).find(
+                  (e) =>
+                      e.getUnsigned().transaction_id === txnId &&
+                      !isLocalEchoId(e.getId()),
+              )
+            : undefined;
+        if (delivered) return delivered.getId()!;
+    }
+    const ownTxnId = txnId ?? client.makeTxnId();
     try {
         return await sendMaybeHidden(client, roomId, content, {
             enabled: hideHistory,
+            txnId: ownTxnId,
             isCurrent: () => matrixClient === client,
         });
     } catch (err) {
-        const pending = client.getRoom(roomId)?.getPendingEvents() ?? [];
-        for (let i = pending.length - 1; i >= 0; i--) {
-            const ev = pending[i];
-            if (ev.status === EventStatus.NOT_SENT && !before.has(ev.getId())) {
-                forgetHiddenSend(ev);
-                client.cancelPendingEvent(ev);
-                break;
-            }
+        const room = client.getRoom(roomId);
+        const echo = room
+            ?.getPendingEvents()
+            .find(
+                (e) =>
+                    e.status === EventStatus.NOT_SENT &&
+                    e.getTxnId() === ownTxnId,
+            );
+        if (echo) {
+            forgetHiddenSend(echo);
+            client.cancelPendingEvent(echo);
+            // The SDK keeps a cancelled echo's transaction id, and refuses a
+            // new send with it ("known txnId").
+            (
+                room as unknown as { txnToEvent: Map<string, MatrixEvent> }
+            ).txnToEvent.delete(ownTxnId);
         }
         throw err;
     }
@@ -7234,7 +7261,33 @@ export async function upgradeRoomToVersion(
         version,
         creators.length ? creators : undefined,
     );
+    await inviteCreators(replacement_room, creators);
     return replacement_room;
+}
+
+/**
+ * Invite a new room's extra creators: being named as one doesn't bring anybody
+ * in. Not through createRoom's own `invite`, where one bad invite can fail the
+ * request after the server has made the room. The room stands whatever happens
+ * here, so the ones that fail are shown in a toast.
+ */
+async function inviteCreators(
+    roomId: string,
+    creators: readonly string[],
+): Promise<void> {
+    const failed: string[] = [];
+    await Promise.all(
+        creators.map((userId) =>
+            inviteUser(roomId, userId).catch((err) => {
+                console.warn("[room] couldn't invite a creator", err);
+                failed.push(userId);
+            }),
+        ),
+    );
+    if (failed.length)
+        showErrorToast(
+            t("client.creatorsNotInvited", { users: failed.join(", ") }),
+        );
 }
 
 /**
@@ -8003,20 +8056,11 @@ export async function loadRoomMembersIfNeeded(room: Room): Promise<void> {
             // in an earlier session and never asks the server again, so anyone
             // who joined or changed their name or avatar since kept a
             // placeholder. Drop that cache first so this session's first load
-            // is fresh. Only clears the stored copy, never the live state.
-            //
-            // Only when there IS a stored copy (null means none): the
-            // IndexedDB backend builds its delete range from the stored keys,
-            // and with none it throws inside the store's degradable wrapper,
-            // which deletes the whole sync cache and drops to a MemoryStore for
-            // the session. The catch below never sees that.
-            const store = matrixClient?.store;
-            const stored = await store
-                ?.getOutOfBandMembers(room.roomId)
-                .catch(() => null);
-            if (store && stored) {
-                await store.clearOutOfBandMembers(room.roomId).catch(() => {});
-            }
+            // is fresh. Only clears the stored copy, never the live state
+            // (and does nothing when there is none: memberClearGuard.ts).
+            await matrixClient?.store
+                .clearOutOfBandMembers(room.roomId)
+                .catch(() => {});
             await room.loadMembersIfNeeded();
         })();
         freshMemberLoads.set(room, load);
@@ -8539,7 +8583,7 @@ export function onTimelineEvent(
         const isLiveAppend = data?.liveEvent === true;
         const isReplacement = isEditEvent(event);
         const isMainTimeline = belongsToMainTimeline({
-            relatesTo: event.getOriginalContent()?.["m.relates_to"],
+            relatesTo: originalRelation(event),
             eventId: event.getId() ?? "",
         });
         if (
@@ -8636,7 +8680,7 @@ export function onThreadReplyEvent(
         const isLiveAppend = data?.liveEvent === true;
         // Only diverted thread replies (exactly the events onTimelineEvent excludes).
         const isMainTimeline = belongsToMainTimeline({
-            relatesTo: event.getOriginalContent()?.["m.relates_to"],
+            relatesTo: originalRelation(event),
             eventId: event.getId() ?? "",
         });
         if (isMainTimeline) return;
@@ -8654,10 +8698,12 @@ export function onThreadReplyEvent(
     return () => matrixClient?.off(RoomEvent.Timeline, handler as never);
 }
 
-export function onLocalEchoUpdated(callback: (room: Room) => void): () => void {
+export function onLocalEchoUpdated(
+    callback: (room: Room, event: MatrixEvent) => void,
+): () => void {
     if (!matrixClient) return () => {};
-    const handler = (_event: MatrixEvent, room: Room | undefined) => {
-        if (room) callback(room);
+    const handler = (event: MatrixEvent, room: Room | undefined) => {
+        if (room) callback(room, event);
     };
     matrixClient.on(RoomEvent.LocalEchoUpdated, handler as never);
     return () =>
@@ -10135,10 +10181,18 @@ export async function createContextWindow(
 
 const CONTEXT_WINDOW_SIZE = 50;
 
+/** How long a jump waits for its target row to decrypt before giving up on it.
+ *  Rows still being decrypted are left out of the view, so a window shown before
+ *  the target is ready leaves the jump with no target. */
+const JUMP_TARGET_DECRYPT_TIMEOUT_MS = 10_000;
+/** How long a jump lets the rest of its window decrypt before showing it. */
+const JUMP_REST_DECRYPT_TIMEOUT_MS = 250;
+
 async function loadContextWindow(
     room: Room,
     eventId: string,
     windowSize: number,
+    targetFirst = false,
 ): Promise<TimelineWindow | null> {
     if (!matrixClient) return null;
     // A private timeline set, NOT the room's unfiltered one. Sync appends via
@@ -10162,8 +10216,22 @@ async function loadContextWindow(
     // load() resolves even when the event's timeline could not be fetched; an
     // empty window means we have nothing to show, so treat it as unavailable.
     if (window.getEvents().length === 0) return null;
-    if (matrixClient)
-        await awaitBatchDecryption(matrixClient, window.getEvents());
+    if (matrixClient) {
+        if (targetFirst) {
+            const events = window.getEvents();
+            await targetThenRest(
+                awaitBatchDecryption(
+                    matrixClient,
+                    events.filter((e) => e.getId() === eventId),
+                    JUMP_TARGET_DECRYPT_TIMEOUT_MS,
+                ),
+                awaitBatchDecryption(matrixClient, events),
+                JUMP_REST_DECRYPT_TIMEOUT_MS,
+            );
+        } else {
+            await awaitBatchDecryption(matrixClient, window.getEvents());
+        }
+    }
     contextWindowRooms.set(window, room);
     windowTimelineSets.set(window, timelineSet);
     return window;
@@ -10253,6 +10321,102 @@ export async function prefetchContextWindow(
     });
     if (!win && prefetchedWindows.get(roomId) === entry)
         prefetchedWindows.delete(roomId);
+}
+
+/** A jump window is kept this long before it counts as stale. */
+const JUMP_WINDOW_TTL_MS = 30_000;
+
+/** The one window a jump is loading or has loaded. Kept apart from
+ *  prefetchedWindows, so a jump never evicts a room's unread window. */
+let jumpWindow: {
+    roomId: string;
+    eventId: string;
+    client: MatrixClient;
+    at: number;
+    window: Promise<TimelineWindow | null>;
+} | null = null;
+onSessionTeardown(() => {
+    jumpWindow = null;
+});
+
+/** Starts loading the jump window for `eventId`, unless one is already loading
+ *  or the event is already shown. */
+function startJumpWindow(room: Room, eventId: string): void {
+    const client = matrixClient;
+    if (!client) return;
+    const held = jumpWindow;
+    if (
+        held &&
+        held.client === client &&
+        held.roomId === room.roomId &&
+        held.eventId === eventId &&
+        Date.now() - held.at < JUMP_WINDOW_TTL_MS
+    )
+        return;
+    if (getPrefetchedAnchor(room.roomId) === eventId) return;
+    jumpWindow = {
+        roomId: room.roomId,
+        eventId,
+        client,
+        at: Date.now(),
+        window: loadContextWindow(
+            room,
+            eventId,
+            CONTEXT_WINDOW_SIZE,
+            true,
+        ).catch(() => null),
+    };
+}
+
+/**
+ * Starts loading the window a jump to `eventId` will show. Started when a jump
+ * button is hovered or pressed, and by the jump itself, so the window loads
+ * alongside the thread lookup.
+ */
+export function prefetchJump(roomId: string, eventId: string): void {
+    const room = lookupRoom(roomId);
+    if (!matrixClient || !room || room.getMyMembership() !== "join") return;
+    if (isInLiveTimeline(room, eventId) || !isInitialSyncComplete()) return;
+    if (isSyncStale()) return;
+    void resolveQuickReplyThreadRoot(roomId, eventId);
+    startJumpWindow(room, eventId);
+}
+
+/** The window for a jump to `eventId`: the jump's own window when it matches,
+ *  else a prefetched one, else a fresh load. Registers the window's timeline
+ *  set the same way createContextWindow does. */
+export async function createJumpWindow(
+    room: Room,
+    eventId: string,
+): Promise<TimelineWindow | null> {
+    const client = matrixClient;
+    if (!client) return null;
+    const held = jumpWindow;
+    let pending: Promise<TimelineWindow | null> | null = null;
+    if (
+        held &&
+        held.client === client &&
+        held.roomId === room.roomId &&
+        held.eventId === eventId &&
+        Date.now() - held.at < JUMP_WINDOW_TTL_MS
+    ) {
+        pending = held.window;
+        jumpWindow = null;
+    } else {
+        pending = takePrefetchedWindow(
+            room.roomId,
+            eventId,
+            CONTEXT_WINDOW_SIZE,
+        );
+    }
+    let win = pending ? await pending.catch(() => null) : null;
+    if (!win)
+        win = await loadContextWindow(room, eventId, CONTEXT_WINDOW_SIZE, true);
+    if (win) {
+        const set = windowTimelineSets.get(win);
+        if (set) rememberContextTimelineSet(room.roomId, set);
+    }
+    return win;
 }
 
 /**
@@ -11736,6 +11900,7 @@ export async function createRoom(
         ...(initialState.length ? { initial_state: initialState as any } : {}),
     });
     const roomId = result.room_id;
+    await inviteCreators(roomId, creators);
     // The room now EXISTS. A failed space link must not be reported as a
     // failed creation — that is what makes the user retry into a duplicate.
     const followUp = spaceId
@@ -14892,19 +15057,22 @@ export async function kickUser(
     await matrixClient.kick(roomId, userId, reason);
 }
 
-/** May we disconnect `userId` from the room's voice call? Our rank must meet
- *  the room's kick level and outrank theirs. The receiving clients check the
- *  same rule when they apply the kick. Never for ourselves or a non-member. */
+/** May we disconnect `userId` from the room's voice call? Uses the shared rule
+ *  in `canDisconnectFromVoice`: the explicit `com.zam.call.kick` level, or the
+ *  room kick level when there is none, and our rank must outrank theirs. The
+ *  receiving clients apply the same rule. Never for ourselves (the menu offers
+ *  no self-disconnect) or a non-member. */
 export function canDisconnectFromVoiceInRoom(
     room: Room,
     userId: string,
 ): boolean {
-    if (userId === matrixClient?.getUserId()) return false;
+    const me = matrixClient?.getUserId();
+    if (userId === me) return false;
     if (!room.getMember(userId)) return false;
     return canDisconnectFromVoice(
-        getMyPowerRank(room),
-        getUserPowerRank(room, userId),
-        getRoomPowerLevels(room).kick,
+        { userId: me ?? "", rank: getMyPowerRank(room) },
+        { userId, rank: getUserPowerRank(room, userId) },
+        getRoomPowerLevels(room),
     );
 }
 
@@ -16212,8 +16380,7 @@ export interface DecryptedTimelineMeta {
      * content for clients that put it there (which is why `getRelation()` reads
      * wire content at all), or the decrypted clear content for matrix-js-sdk
      * senders, whose `makeEncrypted` replaces the wire content wholesale. So
-     * both halves are consulted, and `getEventThreadRootId()` — clear content
-     * only — is not sufficient here.
+     * both halves are consulted (utils/eventRelation).
      */
     threadRootId: string | null;
     /**
@@ -16301,8 +16468,7 @@ export function onDecryptedTimelineEvent(
         // decrypted. Consult BOTH, or an encrypted edit or thread reply gets
         // misfiled as a plain message.
         if (isEditEvent(event)) return;
-        const relatesTo =
-            event.getRelation() ?? event.getOriginalContent()?.["m.relates_to"];
+        const relatesTo = originalRelation(event);
         // NOT a filter any more (NOTIF-02). A thread reply used to be dropped
         // here on the assumption that onThreadReplyEvent would carry it, but
         // that subscription gates on the cleartext event type and an encrypted
@@ -16409,8 +16575,7 @@ async function recoverSkippedEvents(
         const eventId = event.getId();
         if (!eventId || event.isRedacted()) continue;
         if (isEditEvent(event)) continue;
-        const relatesTo =
-            event.getRelation() ?? event.getOriginalContent()?.["m.relates_to"];
+        const relatesTo = originalRelation(event);
         const type = event.getType();
         const custom = !event.isState() && isCustomNotifyType(type);
         if (
@@ -17365,6 +17530,8 @@ export {
     refreshShareSmoothing,
     shareBitrateHeldAt,
     participantHasShareAudio,
+    participantFiltersOwnNoise,
+    setParticipantDenoise,
     setParticipantLocalMute,
     setParticipantShareMute,
     setShareWatched,

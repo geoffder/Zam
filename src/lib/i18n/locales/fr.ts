@@ -388,6 +388,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callParticipantMenu.mention": "Mentionner",
     "callParticipantMenu.userVolume": "Volume de l'utilisateur",
     "callParticipantMenu.soundboardVolume": "Volume de la table de sons",
+    "callParticipantMenu.suppressNoise": "Supprimer son bruit de fond",
+    "callParticipantMenu.noiseAlreadyFiltered":
+        "Inutile : son application le fait déjà",
     "callParticipantMenu.hideVideo": "Masquer la vidéo",
     "callParticipantMenu.kicking": "Expulsion…",
     "callParticipantMenu.confirmKick": "Confirmer l'expulsion de {name} ?",
@@ -1183,6 +1186,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Impossible de désactiver le chiffrement de vos GIF favoris. Rien n'a été modifié.",
     "gifPicker.searchFavourites": "Rechercher dans les favoris…",
     "gifPicker.searchKlipy": "Rechercher sur KLIPY…",
+    "gifPicker.searchTenor": "Rechercher sur Tenor…",
     "gifPicker.searchFavourites2": "Rechercher dans les favoris",
     "gifPicker.searchGifs": "Rechercher des GIF",
     "gifPicker.gifResults": "Résultats GIF",
@@ -1199,6 +1203,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "gifPicker.gifResult": "Résultat GIF {value}",
     "gifPicker.favourite": "Favori",
     "gifPicker.poweredByKlipy": "Propulsé par KLIPY",
+    "gifPicker.searchGifsOn": "Rechercher des GIF sur",
+    "gifPicker.poweredByTenor": "Propulsé par Tenor",
 
     // src/lib/components/layout/ImagePackEditor.svelte
     "imagePackEditor.addImage": "Ajouter une image",
@@ -1306,6 +1312,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Le charger contacte le site qui l'héberge, ce qui révèle votre adresse IP",
     "linkPreview.loadPreviewMedia": "Charger le média de l'aperçu",
     "linkPreview.playVideo": "Lire la vidéo",
+    "linkPreview.showPostFrom": "Afficher la publication de {site}",
     "linkPreview.replyingTo": "En réponse à",
     "linkPreview.showMore": "Afficher plus",
     "linkPreview.showLess": "Afficher moins",
@@ -2335,6 +2342,15 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginsSettings.thirdPartyReposRunFullTrust":
         "Les dépôts tiers exécutent du code en toute confiance, avec un accès complet à votre compte et à vos messages. N'ajoutez que des dépôts de confiance.",
     "pluginsSettings.ownerRepoOrGithubUrl": "propriétaire/dépôt ou URL GitHub",
+    "pluginsSettings.repoHost": "Hébergeur du dépôt",
+    "pluginsSettings.repoHostGithub": "GitHub",
+    "pluginsSettings.repoHostCustom": "Autre",
+    "pluginsSettings.customRepoUrl":
+        "https://git.example.com/proprietaire/depot",
+    "pluginsSettings.customRepoHint":
+        "Un dépôt sur un serveur Forgejo ou Gitea. Le serveur doit autoriser les requêtes cross-origin (CORS).",
+    "pluginsSettings.customRepoUnreachable":
+        "Impossible de joindre {host}. Vérifiez qu'il est en ligne et autorise les requêtes cross-origin (CORS).",
     "pluginsSettings.addRepo": "Ajouter le dépôt",
     "pluginsSettings.syncPlugins": "Synchroniser les plugins",
     "pluginsSettings.disableAllPlugins": "Désactiver tous les plugins",
@@ -4293,6 +4309,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "Ce serveur d'accueil ne prend pas en charge la synchronisation glissante ; la synchronisation classique est utilisée.",
     "client.notLoggedIn": "Non connecté",
+    "client.creatorsNotInvited":
+        "Le salon a été créé, mais ces personnes n'ont pas pu être invitées : {users}",
     "client.creatorsNeedRoomV12":
         "Les créateurs supplémentaires nécessitent la version 12 de salon ou une version ultérieure, que ce serveur ne propose pas.",
     "client.oauthProviderChanged":
@@ -4565,6 +4583,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "repo.repoCannotBeEmpty": "Le dépôt ne peut pas être vide",
     "repo.invalidRepoMustMatchAZa":
         "Dépôt invalide : doit correspondre à [A-Za-z0-9][A-Za-z0-9._-]*",
+    "repo.customRepoNeedsHttps":
+        "Les dépôts hors de GitHub doivent utiliser https://",
+    "repo.invalidRepoHost": "Adresse de serveur invalide",
 
     // src/lib/plugins/repoList.ts
     "repoList.enterARepoOwnerRepoOr":
@@ -4572,6 +4593,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "repoList.thatIsTheOfficialRepoAlready":
         "C'est le dépôt officiel (déjà inclus).",
     "repoList.thatRepoIsAlreadyAdded": "Ce dépôt est déjà ajouté.",
+    "repoList.enterACustomRepoUrl":
+        "Saisissez l'adresse du dépôt, par exemple https://git.example.com/proprietaire/depot.",
+    "repoList.notAGithubRepo":
+        "Ce n'est pas un dépôt GitHub. Choisissez Autre pour les autres serveurs.",
 
     // src/lib/stores/gifSearch.svelte.ts
     "gifSearch.couldNotLoadGifsTryAgain":

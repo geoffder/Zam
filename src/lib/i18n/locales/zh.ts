@@ -343,6 +343,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callParticipantMenu.userVolume": "用户音量",
     "callParticipantMenu.soundboardVolume": "音效板音量",
     "callParticipantMenu.shareVolume": "共享音量",
+    "callParticipantMenu.suppressNoise": "抑制对方的背景噪音",
+    "callParticipantMenu.noiseAlreadyFiltered": "无需开启：对方的应用已在降噪",
     "callParticipantMenu.hideVideo": "隐藏视频",
     "callParticipantMenu.muteShare": "静音屏幕共享",
     "callParticipantMenu.kicking": "正在移出…",
@@ -1192,6 +1194,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "privateData.disableFailed": "无法关闭收藏 GIF 的加密，未做任何更改。",
     "gifPicker.searchFavourites": "搜索收藏…",
     "gifPicker.searchKlipy": "搜索 KLIPY…",
+    "gifPicker.searchTenor": "搜索 Tenor…",
     "gifPicker.searchFavourites2": "搜索收藏",
     "gifPicker.searchGifs": "搜索 GIF",
     "gifPicker.gifResults": "GIF 结果",
@@ -1207,6 +1210,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "gifPicker.gifResult": "GIF 结果 {value}",
     "gifPicker.favourite": "收藏",
     "gifPicker.poweredByKlipy": "由 KLIPY 提供支持",
+    "gifPicker.searchGifsOn": "GIF 搜索来源",
+    "gifPicker.poweredByTenor": "由 Tenor 提供支持",
 
     // src/lib/components/layout/ImagePackEditor.svelte
     "imagePackEditor.addImage": "添加图片",
@@ -1347,6 +1352,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "加载时会连接托管它的网站，这会暴露你的 IP 地址",
     "linkPreview.loadPreviewMedia": "加载预览媒体",
     "linkPreview.playVideo": "播放视频",
+    "linkPreview.showPostFrom": "显示来自 {site} 的帖子",
     "linkPreview.replyingTo": "回复",
     "linkPreview.showMore": "显示更多",
     "linkPreview.showLess": "收起",
@@ -2268,6 +2274,14 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginsSettings.thirdPartyReposRunFullTrust":
         "第三方仓库运行完全受信任的代码，可以完全访问你的账户和消息。只添加你信任的仓库。",
     "pluginsSettings.ownerRepoOrGithubUrl": "owner/repo 或 GitHub URL",
+    "pluginsSettings.repoHost": "仓库托管",
+    "pluginsSettings.repoHostGithub": "GitHub",
+    "pluginsSettings.repoHostCustom": "自定义",
+    "pluginsSettings.customRepoUrl": "https://git.example.com/owner/repo",
+    "pluginsSettings.customRepoHint":
+        "Forgejo 或 Gitea 服务器上的仓库。服务器必须允许跨域请求（CORS）。",
+    "pluginsSettings.customRepoUnreachable":
+        "无法连接 {host}。请检查它是否在线并允许跨域请求（CORS）。",
     "pluginsSettings.addRepo": "添加仓库",
     "pluginsSettings.syncPlugins": "同步插件",
     "pluginsSettings.disableAllPlugins": "停用所有插件",
@@ -3913,6 +3927,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "此主服务器不支持滑动同步，因此改用经典同步。",
     "client.notLoggedIn": "未登录",
+    "client.creatorsNotInvited": "房间已创建，但无法邀请以下用户：{users}",
     "client.creatorsNeedRoomV12":
         "额外的创建者需要房间版本 12 或更高，而此服务器不提供该版本。",
     "client.oauthProviderChanged": "服务器的登录提供方已更改。请重试。",
@@ -4144,12 +4159,17 @@ const messages: Partial<Record<MessageKey, string>> = {
     "repo.repoCannotBeEmpty": "仓库不能为空",
     "repo.invalidRepoMustMatchAZa":
         "仓库无效：必须匹配 [A-Za-z0-9][A-Za-z0-9._-]*",
+    "repo.customRepoNeedsHttps": "GitHub 以外的仓库必须使用 https://",
+    "repo.invalidRepoHost": "服务器地址无效",
 
     // src/lib/plugins/repoList.ts
     "repoList.enterARepoOwnerRepoOr":
         "请输入仓库（owner/repo 或 GitHub URL）。",
     "repoList.thatIsTheOfficialRepoAlready": "这是官方仓库（已包含在内）。",
     "repoList.thatRepoIsAlreadyAdded": "该仓库已添加。",
+    "repoList.enterACustomRepoUrl":
+        "请输入仓库地址，例如 https://git.example.com/owner/repo。",
+    "repoList.notAGithubRepo": "这不是 GitHub 仓库。其他服务器请选择“自定义”。",
 
     // src/lib/stores/gifSearch.svelte.ts
     "gifSearch.couldNotLoadGifsTryAgain": "无法加载 GIF，请重试。",

@@ -384,6 +384,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callParticipantMenu.mention": "Mencionar",
     "callParticipantMenu.userVolume": "Volumen del usuario",
     "callParticipantMenu.soundboardVolume": "Volumen del panel de sonidos",
+    "callParticipantMenu.suppressNoise": "Suprimir su ruido de fondo",
+    "callParticipantMenu.noiseAlreadyFiltered":
+        "No hace falta: su aplicación ya lo hace",
     "callParticipantMenu.hideVideo": "Ocultar vídeo",
     "callParticipantMenu.kicking": "Expulsando…",
     "callParticipantMenu.confirmKick": "¿Confirmar la expulsión de {name}?",
@@ -1178,6 +1181,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "No se pudo desactivar el cifrado de tus GIF favoritos. No se cambió nada.",
     "gifPicker.searchFavourites": "Buscar en favoritos…",
     "gifPicker.searchKlipy": "Buscar en KLIPY…",
+    "gifPicker.searchTenor": "Buscar en Tenor…",
     "gifPicker.searchFavourites2": "Buscar en favoritos",
     "gifPicker.searchGifs": "Buscar GIF",
     "gifPicker.gifResults": "Resultados de GIF",
@@ -1194,6 +1198,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "gifPicker.gifResult": "Resultado de GIF {value}",
     "gifPicker.favourite": "Favorito",
     "gifPicker.poweredByKlipy": "Con la tecnología de KLIPY",
+    "gifPicker.searchGifsOn": "Buscar GIF en",
+    "gifPicker.poweredByTenor": "Con la tecnología de Tenor",
 
     // src/lib/components/layout/ImagePackEditor.svelte
     "imagePackEditor.addImage": "Añadir imagen",
@@ -1345,6 +1351,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Al cargarlo se contacta con el sitio que lo aloja, lo que revela tu dirección IP",
     "linkPreview.loadPreviewMedia": "Cargar el contenido de la vista previa",
     "linkPreview.playVideo": "Reproducir vídeo",
+    "linkPreview.showPostFrom": "Mostrar la publicación de {site}",
     "linkPreview.replyingTo": "En respuesta a",
     "linkPreview.showMore": "Mostrar más",
     "linkPreview.showLess": "Mostrar menos",
@@ -2370,6 +2377,15 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Los repositorios de terceros ejecutan código de plena confianza con acceso total a tu cuenta y tus mensajes. Añade solo repositorios en los que confíes.",
     "pluginsSettings.ownerRepoOrGithubUrl":
         "propietario/repositorio o URL de GitHub",
+    "pluginsSettings.repoHost": "Servidor del repositorio",
+    "pluginsSettings.repoHostGithub": "GitHub",
+    "pluginsSettings.repoHostCustom": "Otro",
+    "pluginsSettings.customRepoUrl":
+        "https://git.example.com/propietario/repositorio",
+    "pluginsSettings.customRepoHint":
+        "Un repositorio en un servidor Forgejo o Gitea. El servidor debe permitir solicitudes de origen cruzado (CORS).",
+    "pluginsSettings.customRepoUnreachable":
+        "No se pudo conectar con {host}. Comprueba que esté en línea y permita solicitudes de origen cruzado (CORS).",
     "pluginsSettings.addRepo": "Añadir repositorio",
     "pluginsSettings.syncPlugins": "Sincronizar plugins",
     "pluginsSettings.disableAllPlugins": "Desactivar todos los plugins",
@@ -4357,6 +4373,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "Este servidor base no admite la sincronización deslizante, así que se usa la sincronización clásica.",
     "client.notLoggedIn": "No has iniciado sesión",
+    "client.creatorsNotInvited":
+        "La sala se creó, pero no se pudo invitar a estas personas: {users}",
     "client.creatorsNeedRoomV12":
         "Los creadores adicionales requieren la versión de sala 12 o posterior, y este servidor no la ofrece.",
     "client.oauthProviderChanged":
@@ -4627,6 +4645,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "repo.repoCannotBeEmpty": "El repositorio no puede estar vacío",
     "repo.invalidRepoMustMatchAZa":
         "Repositorio no válido: debe coincidir con [A-Za-z0-9][A-Za-z0-9._-]*",
+    "repo.customRepoNeedsHttps":
+        "Los repositorios fuera de GitHub deben usar https://",
+    "repo.invalidRepoHost": "Dirección de servidor no válida",
 
     // src/lib/plugins/repoList.ts
     "repoList.enterARepoOwnerRepoOr":
@@ -4634,6 +4655,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "repoList.thatIsTheOfficialRepoAlready":
         "Ese es el repositorio oficial (ya está incluido).",
     "repoList.thatRepoIsAlreadyAdded": "Ese repositorio ya está añadido.",
+    "repoList.enterACustomRepoUrl":
+        "Escribe la dirección del repositorio, como https://git.example.com/propietario/repositorio.",
+    "repoList.notAGithubRepo":
+        "Ese no es un repositorio de GitHub. Elige Otro para otros servidores.",
 
     // src/lib/stores/gifSearch.svelte.ts
     "gifSearch.couldNotLoadGifsTryAgain":

@@ -4,6 +4,8 @@ this is Zam, a Matrix client for desktop, web, and mobile (APK and PWA)
 
 it's pretty good
 
+the website is https://zam.crafty.moe/, with downloads for every platform
+
 feel free to try it out :) a copy is hosted at https://matrix.crafty.moe/ which you can install as a progressive webapp (the recommended way to install this client on iOS)
 
 you can find other packaged versions on the [releases page](https://github.com/az4521/Zam/releases/latest), and there's a Flatpak repo at https://az4521.github.io/Zam/
@@ -133,3 +135,9 @@ the default homeserver url for the login page when viewed as a webapp. currently
 ### INSTALLED_APP_DEFAULT_HOMESERVER
 
 the default homeserver url for the login page when installed as a pwa, electron app, or apk. currently set to https://matrix.org
+
+---
+
+## license
+
+Zam is licensed under the GNU General Public License, version 3 only (`GPL-3.0-only`). see [LICENSE](LICENSE). third-party software and models that ship inside it are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -21,6 +21,14 @@ port of that account's own (`accountRequests.cjs`, `AccountRequest.java`, `Proxy
 rather than fall back to the shared connection. The push worker does the same over its port to main
 (`sessionFetch` in `sw.js`), and native Android code names the account in `ZamProxy.open(url, account)`.
 
+**Homeserver requests without preflights.** The page is on another origin than the homeserver, and a
+browser remembers a CORS preflight per exact URL. Every sync (`pos`), sent message and receipt has a new
+URL, so each cost two round trips. On the desktop `nativeApiFetch.ts` sends `/_matrix/client/` requests
+(not media) through the `pluginFetch.cjs` bridge, which has no preflights and uses the same session and
+proxy. On Android `PreflightAnswer.java` answers the page's own preflights inside the app; the real
+answer is still checked. iOS and the web still pay for them, unless the web app is on the homeserver's
+own origin.
+
 **GPU experiments** (`gpuDebug.cjs`, bottom of Settings > Debug) are switches a tester can try without a
 new release. They are saved as `debugOptions` in `gpu-prefs.json` and apply on the next start: Chromium
 switches and features in `main.cjs`, environment variables through `gpu-debug.env`, which the Flatpak
@@ -127,6 +135,9 @@ changing the page's height. On older iOS none of this runs.
 - **Calls.** CallKit runs in `CallServicePlugin.swift`. There is no PushKit VoIP ringing: incoming
   calls arrive as time-sensitive notifications, and CallKit rings only while the app is in the
   background.
+- **Haptics.** WebKit has no Vibration API. `src/lib/iosHaptics.ts` defines `navigator.vibrate` in the iOS
+  app and plays it as taps through `HapticsPlugin.swift`, with the duration as the strength. Callers use
+  `navigator.vibrate?.(ms)` everywhere. Not in the PWA or Safari.
 - **Frame rate.** Info.plist sets `CADisableMinimumFrameDurationOnPhone`, which lets a ProMotion
   iPhone run the app's animations above 60 Hz.
 - **Proxy.** `ProxyPlugin` needs iOS 17 (`WKWebsiteDataStore.proxyConfigurations`). Below 17 the

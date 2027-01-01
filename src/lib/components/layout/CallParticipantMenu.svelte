@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { renderPlainTextWithTwemoji } from "$lib/utils/twemojiText";
     import {
         isUserIgnored,
         setUserIgnored,
@@ -31,8 +32,10 @@
         setVoiceInputDevice,
         setVoiceOutputDevice,
         participantHasShareAudio,
+        participantFiltersOwnNoise,
     } from "$lib/matrix/client";
     import type { RoomFollowUp } from "$lib/utils/roomCreationOutcome";
+    import { voiceDenoiseSupported } from "$lib/audio/voiceDenoiser";
     import { MAX_PARTICIPANT_VOLUME } from "$lib/utils/participantAudio";
     import { menuGates } from "$lib/utils/callMenu";
     import {
@@ -52,6 +55,7 @@
         setUserSoundVolume,
         setUserLocalMute,
         setUserShareMute,
+        setUserDenoise,
         participantAudioFor,
         setUserVideoHidden,
     } from "$lib/stores/voiceCall.svelte";
@@ -119,6 +123,8 @@
     // Read when the menu opens (or is retargeted): a second slider only
     // matters while they are sharing sound.
     const sharesAudio = $derived(participantHasShareAudio(userId));
+    const filtersOwnNoise = $derived(participantFiltersOwnNoise(userId));
+    const canDenoise = voiceDenoiseSupported();
     const blocked = $derived(isUserBlocked(userId));
     const ignored = $derived(isUserIgnored(userId));
 
@@ -633,6 +639,30 @@
                 {t("callParticipantMenu.muteShare")}
             </button>
         {/if}
+        {#if canDenoise}
+            <button
+                onclick={() => setUserDenoise(userId, !audio.denoise)}
+                aria-pressed={audio.denoise === true}
+                class="w-full text-start px-3 py-1.5 text-sm text-zam-textSecondary hover:bg-hover hover:text-zam-textPrimary transition-colors flex items-center gap-2"
+            >
+                <span class="w-3 flex items-center justify-center">
+                    {#if audio.denoise}<Circle
+                            size={8}
+                            fill="currentColor"
+                        />{/if}
+                </span>
+                <span class="min-w-0">
+                    {t("callParticipantMenu.suppressNoise")}
+                    {#if filtersOwnNoise}
+                        <span class="block text-xs text-zam-textMuted"
+                            >{t(
+                                "callParticipantMenu.noiseAlreadyFiltered",
+                            )}</span
+                        >
+                    {/if}
+                </span>
+            </button>
+        {/if}
         <button
             onclick={() => setUserVideoHidden(userId, !audio.videoHidden)}
             aria-pressed={audio.videoHidden}
@@ -680,11 +710,13 @@
                 onclick={onDisconnect}
                 disabled={pending !== null}
                 class="w-full text-start px-3 py-1.5 text-sm text-zam-danger hover:bg-hover transition-colors truncate disabled:opacity-50"
-                >{pending === "disconnect"
-                    ? t("callParticipantMenu.disconnecting")
-                    : confirming === "disconnect"
-                      ? t("callParticipantMenu.confirmDisconnect", { name })
-                      : t("callParticipantMenu.disconnectFromVoice")}</button
+                >{@html renderPlainTextWithTwemoji(
+                    pending === "disconnect"
+                        ? t("callParticipantMenu.disconnecting")
+                        : confirming === "disconnect"
+                          ? t("callParticipantMenu.confirmDisconnect", { name })
+                          : t("callParticipantMenu.disconnectFromVoice"),
+                )}</button
             >
         {/if}
         {#if gates.canKick}
@@ -692,11 +724,13 @@
                 onclick={onKick}
                 disabled={pending !== null}
                 class="w-full text-start px-3 py-1.5 text-sm text-zam-danger hover:bg-hover transition-colors truncate disabled:opacity-50"
-                >{pending === "kick"
-                    ? t("callParticipantMenu.kicking")
-                    : confirming === "kick"
-                      ? t("callParticipantMenu.confirmKick", { name })
-                      : t("callParticipantMenu.kickFromRoom", { name })}</button
+                >{@html renderPlainTextWithTwemoji(
+                    pending === "kick"
+                        ? t("callParticipantMenu.kicking")
+                        : confirming === "kick"
+                          ? t("callParticipantMenu.confirmKick", { name })
+                          : t("callParticipantMenu.kickFromRoom", { name }),
+                )}</button
             >
         {/if}
         {#if gates.canBan}
@@ -704,11 +738,13 @@
                 onclick={onBan}
                 disabled={pending !== null}
                 class="w-full text-start px-3 py-1.5 text-sm text-zam-danger hover:bg-hover transition-colors truncate disabled:opacity-50"
-                >{pending === "ban"
-                    ? t("callParticipantMenu.banning")
-                    : confirming === "ban"
-                      ? t("callParticipantMenu.confirmBan", { name })
-                      : t("callParticipantMenu.ban", { name })}</button
+                >{@html renderPlainTextWithTwemoji(
+                    pending === "ban"
+                        ? t("callParticipantMenu.banning")
+                        : confirming === "ban"
+                          ? t("callParticipantMenu.confirmBan", { name })
+                          : t("callParticipantMenu.ban", { name }),
+                )}</button
             >
         {/if}
     {/if}

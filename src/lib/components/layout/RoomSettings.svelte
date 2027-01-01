@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { renderPlainTextWithTwemoji } from "$lib/utils/twemojiText";
     import {
         isUserIgnored,
         setUserIgnored,
@@ -13,6 +14,7 @@
     import LoadingMessage from "$lib/components/ui/LoadingMessage.svelte";
     import { t } from "$lib/i18n";
     import { otherServersOffered } from "$lib/config";
+    import { firstCharacter } from "$lib/utils/colors";
     import { isInviteBlockedError } from "$lib/utils/inviteBlocking";
     import type { Room, RoomMember } from "matrix-js-sdk";
     import { tick, untrack } from "svelte";
@@ -1097,6 +1099,7 @@
     const permDefaults = $derived({
         events_default: plEventsDefault,
         state_default: plStateDefault,
+        kick: plKick,
     });
     const permGroups = $derived(
         PERM_GROUP_ORDER.map((group) => ({
@@ -1851,7 +1854,7 @@
                             />
                         {:else}
                             <span class="text-2xl font-bold text-zam-textMuted"
-                                >{room.name?.[0]?.toUpperCase() ?? "#"}</span
+                                >{firstCharacter(room.name, "#")}</span
                             >
                         {/if}
                     </div>
@@ -3312,7 +3315,9 @@
                                         <p
                                             class="text-sm font-medium text-zam-textPrimary truncate"
                                         >
-                                            {memberDisplayName(member)}
+                                            {@html renderPlainTextWithTwemoji(
+                                                memberDisplayName(member),
+                                            )}
                                         </p>
                                         {#if settingsState.showMatrixIds}
                                             <p
@@ -3378,7 +3383,9 @@
                                     <p
                                         class="text-sm font-medium text-zam-textPrimary truncate"
                                     >
-                                        {memberDisplayName(member)}
+                                        {@html renderPlainTextWithTwemoji(
+                                            memberDisplayName(member),
+                                        )}
                                     </p>
                                     {#if settingsState.showMatrixIds}
                                         <p
@@ -3442,7 +3449,9 @@
                                         <p
                                             class="text-sm font-medium text-zam-textPrimary truncate"
                                         >
-                                            {memberDisplayName(member)}{isSelf
+                                            {@html renderPlainTextWithTwemoji(
+                                                memberDisplayName(member),
+                                            )}{isSelf
                                                 ? t("roomSettings.you")
                                                 : ""}
                                         </p>
@@ -3673,14 +3682,14 @@
                                     class="w-full h-full object-cover"
                                 />
                             {:else}
-                                {child.name[0]?.toUpperCase() ?? "#"}
+                                {firstCharacter(child.name, "#")}
                             {/if}
                         </div>
                         <div class="flex-1 min-w-0">
                             <p
                                 class="text-sm font-medium text-zam-textPrimary truncate"
                             >
-                                {child.name}
+                                {@html renderPlainTextWithTwemoji(child.name)}
                             </p>
                             <p class="text-xs text-zam-textMuted truncate">
                                 {child.roomId}
@@ -3815,7 +3824,9 @@
                     id="room-settings-title"
                     class="text-lg font-bold text-zam-textPrimary min-w-0 truncate flex-1"
                 >
-                    {t("roomSettings.settings", { name: room.name })}
+                    {@html renderPlainTextWithTwemoji(
+                        t("roomSettings.settings", { name: room.name }),
+                    )}
                 </h2>
                 <button
                     onclick={onClose}

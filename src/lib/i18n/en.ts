@@ -396,6 +396,9 @@ export const en = {
     "callParticipantMenu.userVolume": "User Volume",
     "callParticipantMenu.soundboardVolume": "Soundboard Volume",
     "callParticipantMenu.shareVolume": "Share Volume",
+    "callParticipantMenu.suppressNoise": "Suppress their background noise",
+    "callParticipantMenu.noiseAlreadyFiltered":
+        "Not needed: their app already does this",
     "callParticipantMenu.hideVideo": "Hide video",
     "callParticipantMenu.muteShare": "Mute screen share",
     "callParticipantMenu.kicking": "Kicking…",
@@ -1270,6 +1273,7 @@ export const en = {
         "Could not turn off encryption for your favourite GIFs. Nothing was changed.",
     "gifPicker.searchFavourites": "Search favourites…",
     "gifPicker.searchKlipy": "Search KLIPY…",
+    "gifPicker.searchTenor": "Search Tenor…",
     "gifPicker.searchFavourites2": "Search favourites",
     "gifPicker.searchGifs": "Search GIFs",
     "gifPicker.gifResults": "GIF results",
@@ -1285,6 +1289,8 @@ export const en = {
     "gifPicker.gifResult": "GIF result {value}",
     "gifPicker.favourite": "Favourite",
     "gifPicker.poweredByKlipy": "Powered by KLIPY",
+    "gifPicker.searchGifsOn": "Search GIFs on",
+    "gifPicker.poweredByTenor": "Powered by Tenor",
 
     // src/lib/components/layout/ImagePackEditor.svelte
     "imagePackEditor.addImage": "Add Image",
@@ -1427,6 +1433,7 @@ export const en = {
         "Loading it contacts the site hosting it, which reveals your IP address",
     "linkPreview.loadPreviewMedia": "Load preview media",
     "linkPreview.playVideo": "Play video",
+    "linkPreview.showPostFrom": "Show the post from {site}",
     "linkPreview.replyingTo": "Replying to",
     "linkPreview.showMore": "Show more",
     "linkPreview.showLess": "Show less",
@@ -2479,6 +2486,14 @@ export const en = {
     "pluginsSettings.thirdPartyReposRunFullTrust":
         "Third-party repos run full-trust code with full access to your account and messages. Only add repos you trust.",
     "pluginsSettings.ownerRepoOrGithubUrl": "owner/repo or GitHub URL",
+    "pluginsSettings.repoHost": "Repo host",
+    "pluginsSettings.repoHostGithub": "GitHub",
+    "pluginsSettings.repoHostCustom": "Custom",
+    "pluginsSettings.customRepoUrl": "https://git.example.com/owner/repo",
+    "pluginsSettings.customRepoHint":
+        "A repo on a Forgejo or Gitea server. The server must allow cross-origin requests (CORS).",
+    "pluginsSettings.customRepoUnreachable":
+        "Couldn't reach {host}. Check that it is online and allows cross-origin requests (CORS).",
     "pluginsSettings.addRepo": "Add repo",
     "pluginsSettings.syncPlugins": "Sync plugins",
     "pluginsSettings.disableAllPlugins": "Disable all plugins",
@@ -4255,6 +4270,8 @@ export const en = {
     "client.thisHomeserverDoesnTSupportSliding":
         "This homeserver doesn't support sliding sync, so classic sync is being used instead.",
     "client.notLoggedIn": "Not logged in",
+    "client.creatorsNotInvited":
+        "The room was made, but these people couldn't be invited: {users}",
     "client.creatorsNeedRoomV12":
         "Additional creators need room version 12 or newer, and this server doesn't offer it.",
     "client.oauthProviderChanged":
@@ -4514,6 +4531,8 @@ export const en = {
     "repo.repoCannotBeEmpty": "Repo cannot be empty",
     "repo.invalidRepoMustMatchAZa":
         "Invalid repo: must match [A-Za-z0-9][A-Za-z0-9._-]*",
+    "repo.customRepoNeedsHttps": "Repos outside GitHub must use https://",
+    "repo.invalidRepoHost": "Invalid server address",
 
     // src/lib/plugins/repoList.ts
     "repoList.enterARepoOwnerRepoOr":
@@ -4521,6 +4540,10 @@ export const en = {
     "repoList.thatIsTheOfficialRepoAlready":
         "That is the official repo (already included).",
     "repoList.thatRepoIsAlreadyAdded": "That repo is already added.",
+    "repoList.enterACustomRepoUrl":
+        "Enter the repo's address, like https://git.example.com/owner/repo.",
+    "repoList.notAGithubRepo":
+        "That isn't a GitHub repo. Choose Custom for other servers.",
 
     // src/lib/stores/gifSearch.svelte.ts
     "gifSearch.couldNotLoadGifsTryAgain": "Couldn't load GIFs - try again.",

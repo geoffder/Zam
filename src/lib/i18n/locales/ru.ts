@@ -385,6 +385,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callParticipantMenu.userVolume": "Громкость пользователя",
     "callParticipantMenu.soundboardVolume": "Громкость звуковой панели",
     "callParticipantMenu.shareVolume": "Громкость демонстрации",
+    "callParticipantMenu.suppressNoise": "Подавлять фоновый шум собеседника",
+    "callParticipantMenu.noiseAlreadyFiltered":
+        "Не требуется: приложение собеседника уже делает это",
     "callParticipantMenu.hideVideo": "Скрыть видео",
     "callParticipantMenu.muteShare": "Заглушить демонстрацию экрана",
     "callParticipantMenu.kicking": "Исключение…",
@@ -1279,6 +1282,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Не удалось отключить шифрование избранных GIF. Ничего не изменено.",
     "gifPicker.searchFavourites": "Поиск по избранному…",
     "gifPicker.searchKlipy": "Поиск в KLIPY…",
+    "gifPicker.searchTenor": "Поиск в Tenor…",
     "gifPicker.searchFavourites2": "Поиск по избранному",
     "gifPicker.searchGifs": "Поиск GIF",
     "gifPicker.gifResults": "Результаты GIF",
@@ -1294,6 +1298,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "gifPicker.gifResult": "Результат GIF {value}",
     "gifPicker.favourite": "В избранное",
     "gifPicker.poweredByKlipy": "Работает на KLIPY",
+    "gifPicker.searchGifsOn": "Искать GIF на",
+    "gifPicker.poweredByTenor": "Работает на Tenor",
 
     // src/lib/components/layout/ImagePackEditor.svelte
     "imagePackEditor.addImage": "Добавить изображение",
@@ -1449,6 +1455,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Загрузка обращается к сайту, на котором оно размещено, и раскрывает ваш IP-адрес",
     "linkPreview.loadPreviewMedia": "Загрузить медиа предпросмотра",
     "linkPreview.playVideo": "Воспроизвести видео",
+    "linkPreview.showPostFrom": "Показать публикацию из {site}",
     "linkPreview.replyingTo": "В ответ",
     "linkPreview.showMore": "Показать больше",
     "linkPreview.showLess": "Свернуть",
@@ -2471,6 +2478,14 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Сторонние репозитории выполняют код с полным доверием и полным доступом к вашей учётной записи и сообщениям. Добавляйте только те, которым доверяете.",
     "pluginsSettings.ownerRepoOrGithubUrl":
         "владелец/репозиторий или URL GitHub",
+    "pluginsSettings.repoHost": "Хостинг репозитория",
+    "pluginsSettings.repoHostGithub": "GitHub",
+    "pluginsSettings.repoHostCustom": "Другой",
+    "pluginsSettings.customRepoUrl": "https://git.example.com/owner/repo",
+    "pluginsSettings.customRepoHint":
+        "Репозиторий на сервере Forgejo или Gitea. Сервер должен разрешать кросс-доменные запросы (CORS).",
+    "pluginsSettings.customRepoUnreachable":
+        "Не удалось связаться с {host}. Проверьте, что он доступен и разрешает кросс-доменные запросы (CORS).",
     "pluginsSettings.addRepo": "Добавить репозиторий",
     "pluginsSettings.syncPlugins": "Синхронизация плагинов",
     "pluginsSettings.disableAllPlugins": "Отключить все плагины",
@@ -4301,6 +4316,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "Этот домашний сервер не поддерживает sliding sync, поэтому используется классическая синхронизация.",
     "client.notLoggedIn": "Вход не выполнен",
+    "client.creatorsNotInvited":
+        "Комната создана, но этих людей не удалось пригласить: {users}",
     "client.creatorsNeedRoomV12":
         "Дополнительным создателям нужна комната версии 12 или новее, а этот сервер её не предоставляет.",
     "client.oauthProviderChanged":
@@ -4570,6 +4587,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "repo.repoCannotBeEmpty": "Репозиторий не может быть пустым",
     "repo.invalidRepoMustMatchAZa":
         "Недопустимый репозиторий: должен соответствовать [A-Za-z0-9][A-Za-z0-9._-]*",
+    "repo.customRepoNeedsHttps":
+        "Репозитории вне GitHub должны использовать https://",
+    "repo.invalidRepoHost": "Неверный адрес сервера",
 
     // src/lib/plugins/repoList.ts
     "repoList.enterARepoOwnerRepoOr":
@@ -4577,6 +4597,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "repoList.thatIsTheOfficialRepoAlready":
         "Это официальный репозиторий (уже включён).",
     "repoList.thatRepoIsAlreadyAdded": "Этот репозиторий уже добавлен.",
+    "repoList.enterACustomRepoUrl":
+        "Введите адрес репозитория, например https://git.example.com/owner/repo.",
+    "repoList.notAGithubRepo":
+        "Это не репозиторий GitHub. Для других серверов выберите «Другой».",
 
     // src/lib/stores/gifSearch.svelte.ts
     "gifSearch.couldNotLoadGifsTryAgain":

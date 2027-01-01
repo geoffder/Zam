@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { renderPlainTextWithTwemoji } from "$lib/utils/twemojiText";
     import { hiddenSender } from "$lib/stores/softIgnore.svelte";
     import {
         galleryAvailable,
@@ -170,6 +171,7 @@
         markPickerSwitch,
     } from "$lib/components/messages/PickerDock.svelte";
     import Avatar from "$lib/components/ui/Avatar.svelte";
+    import TypingDots from "$lib/components/ui/TypingDots.svelte";
     import { roomsState } from "$lib/stores/rooms.svelte";
     import { getAvailableSoundPacks } from "$lib/matrix/soundboard";
     import type { Sound } from "$lib/utils/soundboard";
@@ -3540,9 +3542,12 @@
     <div class="h-4 mb-1 flex floating:!pointer-events-none">
         {#if typingUsers.length > 0}
             <p
-                class="truncate rounded px-1 text-xs leading-4 text-zam-textMuted floating:bg-zam-background"
+                class="flex min-w-0 items-center gap-1.5 rounded px-1 text-xs leading-4 text-zam-textMuted floating:bg-zam-background"
             >
-                {typingText()}
+                <TypingDots />
+                <span class="truncate">
+                    {@html renderPlainTextWithTwemoji(typingText())}
+                </span>
             </p>
         {/if}
     </div>
@@ -3591,7 +3596,9 @@
             </svg>
             <div class="flex-1 min-w-0 text-xs flex items-baseline gap-2">
                 <span class="text-zam-accent font-semibold flex-shrink-0">
-                    {t("messageInput.replyingTo", { replyTargetName })}
+                    {@html renderPlainTextWithTwemoji(
+                        t("messageInput.replyingTo", { replyTargetName }),
+                    )}
                 </span>
                 <span class="text-zam-textMuted min-w-0 truncate"
                     >{getReplyPreview()}</span
@@ -3898,11 +3905,15 @@
                         <span
                             class="text-sm text-zam-textPrimary font-medium truncate shrink-0 max-w-[60%]"
                         >
-                            {candidate.room.name}
+                            {@html renderPlainTextWithTwemoji(
+                                candidate.room.name,
+                            )}
                         </span>
                         {#if candidate.room.path.length}
                             <span class="text-xs text-zam-textMuted truncate">
-                                {candidate.room.path.join(" › ")}
+                                {@html renderPlainTextWithTwemoji(
+                                    candidate.room.path.join(" › "),
+                                )}
                             </span>
                         {/if}
                     {:else if candidate.kind === "group"}
@@ -3935,7 +3946,9 @@
                         <span
                             class="text-sm text-zam-textPrimary font-medium truncate"
                         >
-                            {member.rawDisplayName || member.userId}
+                            {@html renderPlainTextWithTwemoji(
+                                member.rawDisplayName || member.userId,
+                            )}
                         </span>
                         <span class="text-xs text-zam-textMuted truncate">
                             {member.userId}

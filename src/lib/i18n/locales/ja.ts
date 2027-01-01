@@ -372,6 +372,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callParticipantMenu.userVolume": "ユーザーの音量",
     "callParticipantMenu.soundboardVolume": "サウンドボードの音量",
     "callParticipantMenu.shareVolume": "共有音量",
+    "callParticipantMenu.suppressNoise": "相手の背景ノイズを抑制",
+    "callParticipantMenu.noiseAlreadyFiltered":
+        "相手のアプリですでに処理されているため不要です",
     "callParticipantMenu.hideVideo": "ビデオを非表示",
     "callParticipantMenu.muteShare": "画面共有をミュート",
     "callParticipantMenu.kicking": "キック中…",
@@ -1110,6 +1113,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "お気に入りGIFの暗号化をオフにできませんでした。変更はありません。",
     "gifPicker.searchFavourites": "お気に入りを検索…",
     "gifPicker.searchKlipy": "KLIPY を検索…",
+    "gifPicker.searchTenor": "Tenor を検索…",
     "gifPicker.searchFavourites2": "お気に入りを検索",
     "gifPicker.searchGifs": "GIF を検索",
     "gifPicker.gifResults": "GIF の検索結果",
@@ -1125,6 +1129,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "gifPicker.gifResult": "GIF の結果 {value}",
     "gifPicker.favourite": "お気に入り",
     "gifPicker.poweredByKlipy": "KLIPY 提供",
+    "gifPicker.searchGifsOn": "GIFの検索先",
+    "gifPicker.poweredByTenor": "Tenor 提供",
     "imagePackEditor.addImage": "画像を追加",
     "imagePackEditor.newPack": "新しいパック",
     "imagePackEditor.packName": "パック名",
@@ -1260,6 +1266,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "読み込むと配信元のサイトに接続するため、あなたの IP アドレスが伝わります",
     "linkPreview.loadPreviewMedia": "プレビューを読み込む",
     "linkPreview.playVideo": "動画を再生",
+    "linkPreview.showPostFrom": "{site} の投稿を表示",
     "linkPreview.replyingTo": "返信先:",
     "linkPreview.showMore": "もっと見る",
     "linkPreview.showLess": "閉じる",
@@ -2212,6 +2219,14 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginsSettings.thirdPartyReposRunFullTrust":
         "第三者のリポジトリは、アカウントとメッセージへの完全なアクセス権を持つ全信頼のコードを実行します。信頼できるリポジトリだけを追加してください。",
     "pluginsSettings.ownerRepoOrGithubUrl": "owner/repo または GitHub URL",
+    "pluginsSettings.repoHost": "リポジトリのホスト",
+    "pluginsSettings.repoHostGithub": "GitHub",
+    "pluginsSettings.repoHostCustom": "カスタム",
+    "pluginsSettings.customRepoUrl": "https://git.example.com/owner/repo",
+    "pluginsSettings.customRepoHint":
+        "Forgejo または Gitea サーバー上のリポジトリ。サーバーがクロスオリジンリクエスト(CORS)を許可している必要があります。",
+    "pluginsSettings.customRepoUnreachable":
+        "{host} に接続できませんでした。オンラインで、クロスオリジンリクエスト(CORS)を許可しているか確認してください。",
     "pluginsSettings.addRepo": "リポジトリを追加",
     "pluginsSettings.syncPlugins": "プラグインを同期",
     "pluginsSettings.disableAllPlugins": "すべてのプラグインを無効化",
@@ -3867,6 +3882,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "client.thisHomeserverDoesnTSupportSliding":
         "このホームサーバーはsliding syncに対応していないため、代わりに従来のsyncを使用します。",
     "client.notLoggedIn": "ログインしていません",
+    "client.creatorsNotInvited":
+        "ルームは作成されましたが、次のユーザーを招待できませんでした: {users}",
     "client.creatorsNeedRoomV12":
         "追加の作成者にはルームバージョン12以降が必要ですが、このサーバーは提供していません。",
     "client.oauthProviderChanged":
@@ -4109,12 +4126,19 @@ const messages: Partial<Record<MessageKey, string>> = {
     "repo.repoCannotBeEmpty": "リポジトリは空にできません",
     "repo.invalidRepoMustMatchAZa":
         "無効なリポジトリ: [A-Za-z0-9][A-Za-z0-9._-]* に一致する必要があります",
+    "repo.customRepoNeedsHttps":
+        "GitHub 以外のリポジトリは https:// を使う必要があります",
+    "repo.invalidRepoHost": "サーバーのアドレスが無効です",
     "repoList.enterARepoOwnerRepoOr":
         "リポジトリを入力してください(owner/repo または GitHub URL)。",
     "repoList.thatIsTheOfficialRepoAlready":
         "それは公式リポジトリです(すでに含まれています)。",
     "repoList.thatRepoIsAlreadyAdded":
         "そのリポジトリはすでに追加されています。",
+    "repoList.enterACustomRepoUrl":
+        "リポジトリのアドレスを入力してください(例: https://git.example.com/owner/repo)。",
+    "repoList.notAGithubRepo":
+        "GitHub のリポジトリではありません。ほかのサーバーは「カスタム」を選んでください。",
     "gifSearch.couldNotLoadGifsTryAgain":
         "GIFを読み込めませんでした。もう一度お試しください。",
     "gifSearch.couldnTReachKlipyTryAgain":
